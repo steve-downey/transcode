@@ -587,7 +587,19 @@ which needs the pin moved past <code>b79ff35</code>.</li>
 <li>1 is <code>make_dynamic_encoder</code>, declared in the synopsis and
 not described.</li>
 </ul>
-<p>The last five are transcode markup to fix.</p></li>
+<p>The last five are transcode markup to fix.</p>
+<p><strong>Back at zero on 2026-11-27.</strong> The four
+<code>detail::</code> types are marked <code>\expos</code> and described
+in their classes' <em>Remarks</em> (<a
+href="https://github.com/steve-downey/transcode/pull/175">#175</a>). The
+pin moved to specgen <code>bdd04d9</code> and both namespaces are marked
+<code>\specified</code> (<a
+href="https://github.com/steve-downey/transcode/pull/176">#176</a>),
+which cleared the 81 qualifier findings. The
+<code>make_dynamic_encoder</code> finding was a specgen defect, not
+markup: <a
+href="https://github.com/steve-downey/specgen/issues/441">specgen#441</a>,
+fixed in the same pin.</p></li>
 <li><p><del><strong>specgen#94 — <code>--new-root</code> takes one
 name.</strong></del> <strong>Closed and adopted.</strong> The flag
 repeats now, so <code>generate.sh</code> renders with
@@ -632,28 +644,51 @@ href="https://github.com/steve-downey/specgen/issues/94">#94</a>) before
 it could take both of this paper's roots. <strong>The <code>sed</code>
 is gone</strong>; <code>generate.sh</code> passes the roots instead. The
 build is warning-free either way.</p></li>
-<li><p><strong><a
+<li><p><del><strong><a
 href="https://github.com/steve-downey/specgen/issues/432">specgen#432</a>
 — description spans are renamed to exposition-only names they do not
-name.</strong> Filed 2026-11-23 against specgen <code>fbacede</code>,
-the candidate for the next pin. Its new rewrite of backticked spans
-double-wraps a span the author already wrote as <code>$iterator$</code>
-(giving <code>$$iterator$$</code>), matches a qualified name
-(<code>whatwg::decoder&lt;E&gt;</code> becomes
+name.</strong></del> <strong>Closed and adopted</strong> (closed
+2026-11-24; pinned at <code>bdd04d9</code>). Filed 2026-11-23 against
+specgen <code>fbacede</code>, the candidate for the next pin. Its new
+rewrite of backticked spans double-wraps a span the author already wrote
+as <code>$iterator$</code> (giving <code>$$iterator$$</code>), matches a
+qualified name (<code>whatwg::decoder&lt;E&gt;</code> becomes
 <code>whatwg::$decoder$&lt;E&gt;</code>, because
 <code>dynamic_decoder</code> has an exposition-only
 <code>decoder_</code>), and matches a call (<code>end()</code> becomes
-<code>$end$()</code>, because the iterator has an <code>end_</code>).
-Blocks moving <code>papers/wording/specgen-ref</code>.</p></li>
-<li><p><strong><a
+<code>$end$()</code>, because the iterator has an <code>end_</code>). It
+blocked moving <code>papers/wording/specgen-ref</code>.</p></li>
+<li><p><del><strong><a
 href="https://github.com/steve-downey/specgen/issues/433">specgen#433</a>
 — a fenced header synopsis emits undocumented out-of-line
-definitions.</strong> Filed 2026-11-23 against <code>fbacede</code>. The
-<code>[transcode.syn]</code> fragment gains a stray code block holding
-every member of the omitted <code>random_access_decode_view</code> and
+definitions.</strong></del> <strong>Closed and adopted</strong> (closed
+2026-11-24; pinned at <code>bdd04d9</code>). Filed 2026-11-23 against
+<code>fbacede</code>. The <code>[transcode.syn]</code> fragment gains a
+stray code block holding every member of the omitted
+<code>random_access_decode_view</code> and
 <code>random_access_encode_view</code> and the iconv iterators' private
-constructors, the latter with an empty name. Blocks moving
+constructors, the latter with an empty name. It blocked moving
 <code>specgen-ref</code>.</p></li>
+<li><p><del><strong><a
+href="https://github.com/steve-downey/specgen/issues/441">specgen#441</a>
+— a function redeclared as a friend is keyed to the
+friend.</strong></del> <strong>Closed and adopted</strong> (closed
+2026-11-27; pinned at <code>bdd04d9</code>). Filed 2026-11-24.
+<code>whatwg::make_dynamic_encoder</code> is declared at namespace scope
+and befriended by <code>dynamic_encoder</code>. Its item rendered with
+<code>friend</code>, the namespace-scope declaration was missing from
+the <code>[transcode.syn]</code> synopsis, and <code>--validate</code>
+reported it as undescribed. An <code>\omit</code> on the friend
+declaration did not help.</p></li>
+<li><p><strong><a
+href="https://github.com/steve-downey/specgen/issues/446">specgen#446</a>
+— item declarations wrapped at 120 columns are clipped in the
+PDF.</strong> Filed 2026-11-26 against <code>bdd04d9</code>, the current
+pin. specgen wraps item declarations at 120 columns, while the
+mpark/wg21 PDF shows about 100 and does not wrap.
+<code>text_decoder</code> in <code>[transcode.codec.reqs]</code> stops
+at <code>const unsigned c</code>, and LaTeX reports no overfull box. The
+HTML scrolls and is complete. Regenerate when it lands.</p></li>
 </ul>
 <h2 id="risks">Risks</h2>
 <ul>
@@ -672,6 +707,6 @@ change under us. The committed fragments plus
 <code>make wording-check</code> make that visible as a diff rather than
 as a silent divergence.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/phase5-index.md">docs/plans/phase5-index.md</a> at 68c60a74662c.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/phase5-index.md">docs/plans/phase5-index.md</a> at 23ba3c8d7804.</footer>
 </body>
 </html>
