@@ -11,6 +11,8 @@ project(
     VERSION 0.1.0
 )
 
+include(cmake/beman-runtime-rpath.cmake)
+
 if(
     CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
     AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "13"
