@@ -25,7 +25,10 @@
 #               it is a reporting target and not part of `make wording`.
 #
 # Environment:
-#   SPECGEN                       the specgen executable (default: `specgen`)
+#   SPECGEN                       the specgen executable (default: `specgen`
+#                                 on PATH).  The Make targets set it to the
+#                                 venv's copy, the version pinned in
+#                                 pyproject.toml.
 #   BEMAN_TRANSCODE_BUILD_INCLUDE the build tree's include directory, which is
 #                                 where CMake writes config_generated.hpp.
 #                                 Added to the parse only when it exists; the
@@ -44,7 +47,6 @@ usage() {
 out_dir=
 backend=mpark
 validate=0
-inputs_only=0
 authored_only=0
 while [ $# -gt 0 ]; do
     case $1 in
@@ -65,7 +67,6 @@ while [ $# -gt 0 ]; do
         shift
         ;;
     --validate) validate=1 ;;
-    --inputs) inputs_only=1 ;;
     --authored) authored_only=1 ;;
     -h | --help)
         usage
@@ -96,37 +97,8 @@ esac
 authored_files() {
     cat <<'FILES'
 generate.sh
-inputs-check.sh
 README.md
-specgen-ref
-inputs.sha256
-PENDING
 FILES
-}
-
-# PENDING's header, which survives the truncation below.  A file whose only
-# content is a list of paths says nothing about why the paths are there, and
-# this one needs to say what putting a path in it means.
-pending_header() {
-    cat <<'HEADER'
-# Headers that are knowingly ahead of the committed wording fragments.
-#
-# One repository-relative path per line.  `#` starts a comment.
-#
-# A path here tells `make wording-inputs-check` that this header changed on
-# purpose and the regeneration is coming later in the series.  A path that is
-# not here and has changed anyway fails the check, which is the drift this gate
-# is for.
-#
-# An entry expires.  If a listed header turns out not to have changed, the
-# check fails on that too -- an exemption nobody notices is how a gate stops
-# working.  `make wording` empties this list, because after a regeneration
-# nothing is pending.
-#
-# This does not defer correctness, only the staleness report.
-# `make wording-check` regenerates and diffs, and ignores this file entirely,
-# so a paper revision still cannot go out against stale wording.
-HEADER
 }
 
 if [ "$authored_only" -eq 1 ]; then
@@ -134,65 +106,18 @@ if [ "$authored_only" -eq 1 ]; then
     exit 0
 fi
 
-if [ "$backend" = org ] && [ "$inputs_only" -eq 0 ] && [ -z "$out_dir" ]; then
+if [ "$backend" = org ] && [ -z "$out_dir" ]; then
     echo "generate.sh: --backend org requires --out DIR" >&2
     exit 2
 fi
 
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 repo_root=$(CDPATH='' cd -- "$script_dir/../.." && pwd)
-# Whether this run is the real regeneration or `wording-check`'s scratch one.
-# Only the real one may empty PENDING: the scratch run is a comparison, and a
-# comparison that mutates the thing it is comparing against is not one.
-regenerating_in_place=0
-[ -n "$out_dir" ] || regenerating_in_place=1
 [ -n "$out_dir" ] || out_dir=$script_dir
 mkdir -p "$out_dir"
 out_dir=$(CDPATH='' cd -- "$out_dir" && pwd)
 out_parent=$(dirname -- "$out_dir")
 out_name=$(basename -- "$out_dir")
-
-# The document extent, as specgen defines it (its docs/decisions/document-extent
-# ADR): a document is its root file plus the headers `#include`d *inside* the
-# gathered `.syn` region.  An include outside the region is implementation and
-# cannot reach the wording, so it is not part of the extent and a change to it
-# cannot make the fragments stale.
-#
-# Printing the list is what makes a staleness check possible without the tool:
-# `--inputs` hashes exactly the files the wording is generated from.
-document_files() {
-    while IFS='|' read -r header root; do
-        [ -n "$header" ] || continue
-        printf '%s\n' "$header"
-        awk -v root="$root" '
-            index($0, "\\rSec") && index($0, "[" root "]") { inside = 1; next }
-            index($0, "END [" root "]") { inside = 0 }
-            inside && match($0, /#include <beman\/transcode\/[^>]*>/) {
-                inc = substr($0, RSTART, RLENGTH)
-                sub(/^#include </, "", inc)
-                sub(/>$/, "", inc)
-                print "include/" inc
-            }
-        ' "$repo_root/$header"
-    done <<HEADERS
-$(spec_headers)
-HEADERS
-}
-
-# The hashes of everything the wording is generated from, sorted in the C
-# locale so the file is stable across filesystems *and* machines -- a collating
-# order that ignores punctuation puts codec_concepts.hpp before codec.hpp, and
-# the C locale puts `.` before `_`, so an unpinned sort makes this file depend
-# on the developer's environment and fail in a container that has none.  Committed as papers/wording/inputs.sha256, which
-# is what `make wording-inputs-check` compares against -- a gate that says "the
-# fragments were generated from different headers than these", which is the
-# question CI can answer without a specgen to answer the stronger one.
-wording_input_hashes() {
-    (
-        cd "$repo_root" || exit 1
-        document_files | LC_ALL=C sort -u | xargs --no-run-if-empty sha256sum
-    )
-}
 
 # The spec-facing headers, one specgen document each, in the order their
 # clauses appear in the paper.  Each line is
@@ -227,16 +152,11 @@ include/beman/transcode/null_term.hpp|null.term.syn
 HEADERS
 }
 
-if [ "$inputs_only" -eq 1 ]; then
-    wording_input_hashes
-    exit 0
-fi
-
 specgen=${SPECGEN:-specgen}
 command -v "$specgen" >/dev/null 2>&1 || {
-    echo "generate.sh: '$specgen' not found on PATH." >&2
-    echo "  beman.specgen builds it; see ~/src/specgen/main/docs/building.md." >&2
-    echo "  Set SPECGEN=<path> to use a build tree copy." >&2
+    echo "generate.sh: '$specgen' not found." >&2
+    echo "  'make venv' installs the beman-specgen pinned in pyproject.toml;" >&2
+    echo "  run through the Make targets, or set SPECGEN=<path>." >&2
     exit 1
 }
 
@@ -305,8 +225,6 @@ $(spec_headers)
 HEADERS
 fi
 
-wording_input_hashes >"$stage_dir/inputs.sha256"
-
 # The manifest is document order, and document order is the order pandoc has
 # to concatenate the fragments in, so it is what papers/Makefile consumes.
 if [ "$backend" = mpark ]; then
@@ -332,12 +250,5 @@ for authored in $(authored_files); do
     set -- "$@" ! -name "$authored"
 done
 find "$out_dir" -maxdepth 1 \( -name '*.md' -o -name '*.org' \) "$@" -delete
-rm -f "$out_dir/wording.mk" "$out_dir/inputs.sha256"
+rm -f "$out_dir/wording.mk"
 find "$stage_dir" -maxdepth 1 -type f -exec cp {} "$out_dir/" \;
-
-# The fragments are now current, so nothing is pending.  Emptying the list here
-# rather than asking a contributor to remember is what keeps an exemption from
-# outliving the reason for it.
-if [ "$regenerating_in_place" -eq 1 ]; then
-    pending_header >"$script_dir/PENDING"
-fi

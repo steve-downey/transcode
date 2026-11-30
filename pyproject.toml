@@ -9,6 +9,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  # Generates papers/wording/ from the headers (`make wording`).  The wheel is
+  # published for Linux x86_64 only; elsewhere, build specgen and pass it as
+  # SPECGEN.  A bump can change the generated wording, so its pull request is
+  # where `make wording` runs.
+  "beman-specgen==0.58.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "clang-format==23.1.4",
   "clang-tidy==23.1.4",
   "cmake==4.4.5",

@@ -1,3 +1,7 @@
+```{=latex}
+\begingroup\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\small}
+```
+
 ::: wording
 
 ## Header `<transcode>` synopsis [transcode.syn] {-}
@@ -35,18 +39,16 @@ namespace std {
   // @[transcode.reqs]@, range requirements
 
   template<typename T>
-  concept $legacy-byte-type$ =
-      same_as<T, char> || same_as<T, signed char> || same_as<T, unsigned char> ||
-      same_as<T, byte>; // exposition only
+  concept $legacy-byte-type$ = same_as<T, char> || same_as<T, signed char> ||
+                             same_as<T, unsigned char> || same_as<T, byte>; // exposition only
 
   template<typename R>
   concept legacy_byte_range = ranges::range<R> && !is_array_v<remove_cvref_t<R>> &&
                               $legacy-byte-type$<remove_cv_t<ranges::range_value_t<R>>>;
 
   template<typename R>
-  concept unicode_scalar_range =
-      ranges::input_range<R> && !is_array_v<remove_cvref_t<R>> &&
-      same_as<remove_cv_t<ranges::range_value_t<R>>, char32_t>;
+  concept unicode_scalar_range = ranges::input_range<R> && !is_array_v<remove_cvref_t<R>> &&
+                                 same_as<remove_cv_t<ranges::range_value_t<R>>, char32_t>;
 
   namespace whatwg {
     // @[transcode.whatwg.encoding]@, encodings
@@ -140,10 +142,9 @@ namespace std {
   };
 
   template<typename C>
-  concept single_byte_text_encoder =
-      text_encoder<C> && requires(const C& c, char32_t scalar) {
-        { c.encode_byte(scalar) } -> same_as<optional<unsigned char>>;
-      };
+  concept single_byte_text_encoder = text_encoder<C> && requires(const C& c, char32_t scalar) {
+    { c.encode_byte(scalar) } -> same_as<optional<unsigned char>>;
+  };
 
   template<typename C>
   concept flushable_text_decoder = text_decoder<C> && requires(C& c) {
@@ -151,11 +152,10 @@ namespace std {
   };
 
   template<typename C>
-  concept bom_aware_text_decoder =
-      text_decoder<C> &&
-      requires(C& c, const unsigned char*& iter, const unsigned char* sentinel) {
-        { c.decode_first(iter, sentinel) } -> same_as<decode_result>;
-      };
+  concept bom_aware_text_decoder = text_decoder<C> && requires(C& c, const unsigned char*& iter,
+                                                               const unsigned char* sentinel) {
+    { c.decode_first(iter, sentinel) } -> same_as<decode_result>;
+  };
 
   template<typename C>
   concept flushable_text_encoder = text_encoder<C> && requires(C& c) {
@@ -223,8 +223,7 @@ namespace std {
 
       constexpr optional<decode_result> flush();
 
-      friend constexpr bool operator==(const dynamic_decoder&,
-                                       const dynamic_decoder&) = default;
+      friend constexpr bool operator==(const dynamic_decoder&, const dynamic_decoder&) = default;
     };
 
     class dynamic_encoder {
@@ -241,8 +240,7 @@ namespace std {
 
       constexpr optional<encode_result> flush();
 
-      friend constexpr bool operator==(const dynamic_encoder&,
-                                       const dynamic_encoder&) = default;
+      friend constexpr bool operator==(const dynamic_encoder&, const dynamic_encoder&) = default;
     };
 
     // @[transcode.whatwg.dynamic]@, creating an encoder for an encoding chosen at run time
@@ -252,8 +250,7 @@ namespace std {
 
   // @[transcode.codec.decode]@, class template decode_view
 
-  template<text_decoder Codec, ranges::input_range R,
-           error_mode E = error_mode::replacement>
+  template<text_decoder Codec, ranges::input_range R, error_mode E = error_mode::replacement>
     requires legacy_byte_range<R>
   class decode_view : public ranges::view_interface<decode_view<Codec, R, E>> {
     R $base$;                            // exposition only
@@ -282,14 +279,12 @@ namespace std {
   namespace ranges {
     template<text_decoder Codec, input_range R, error_mode E>
       requires legacy_byte_range<R>
-    inline constexpr bool enable_borrowed_range<decode_view<Codec, R, E>> =
-        borrowed_range<R>;
+    inline constexpr bool enable_borrowed_range<decode_view<Codec, R, E>> = borrowed_range<R>;
   }
 
   // @[transcode.codec.encode]@, class template encode_view
 
-  template<text_encoder Codec, ranges::input_range R,
-           error_mode E = error_mode::replacement>
+  template<text_encoder Codec, ranges::input_range R, error_mode E = error_mode::replacement>
     requires unicode_scalar_range<R>
   class encode_view : public ranges::view_interface<encode_view<Codec, R, E>> {
     R $base$;                            // exposition only
@@ -318,8 +313,7 @@ namespace std {
   namespace ranges {
     template<text_encoder Codec, input_range R, error_mode E>
       requires unicode_scalar_range<R>
-    inline constexpr bool enable_borrowed_range<encode_view<Codec, R, E>> =
-        borrowed_range<R>;
+    inline constexpr bool enable_borrowed_range<encode_view<Codec, R, E>> = borrowed_range<R>;
   }
 
   namespace whatwg {
@@ -338,8 +332,7 @@ namespace std {
 
   // @[transcode.pipeline]@, transcoding pipelines
 
-  template<text_decoder From, text_encoder To>
-  constexpr auto transcode(From from, To to);
+  template<text_decoder From, text_encoder To> constexpr auto transcode(From from, To to);
 
   namespace whatwg {
     // @[transcode.pipeline]@, transcoding pipelines
@@ -358,8 +351,7 @@ namespace std {
 
     // @[transcode.bulk]@, eager bulk conversion
 
-    template<encoding C, legacy_byte_range R>
-    constexpr vector<char32_t> decode_to(R&& source);
+    template<encoding C, legacy_byte_range R> constexpr vector<char32_t> decode_to(R&& source);
 
     template<encoding C, typename Container = string, unicode_scalar_range R>
     constexpr Container encode_to(R&& source);
@@ -372,8 +364,7 @@ namespace std {
 
     // @[transcode.bulk]@, with the encoding chosen at run time
 
-    template<legacy_byte_range R>
-    constexpr vector<char32_t> decode_to(R&& source, encoding e);
+    template<legacy_byte_range R> constexpr vector<char32_t> decode_to(R&& source, encoding e);
 
     template<legacy_byte_range R>
     constexpr optional<vector<char32_t>> decode_to(R&& source, string_view label);
@@ -420,14 +411,12 @@ namespace std {
                                                                          Codec codec);
 
   template<typename Container = string, unicode_scalar_range R, text_encoder Codec>
-  constexpr expected<Container, whatwg::error> encode_to_or_error(R&& source,
-                                                                  Codec codec);
+  constexpr expected<Container, whatwg::error> encode_to_or_error(R&& source, Codec codec);
 
   namespace whatwg {
     // @[transcode.whatwg.sniff]@, byte order mark sniffing
 
-    template<legacy_byte_range R>
-    constexpr optional<encoding> bom_sniff(R&& r) noexcept;
+    template<legacy_byte_range R> constexpr optional<encoding> bom_sniff(R&& r) noexcept;
   }
 
   // @[transcode.iconv]@, iconv adaptors
@@ -443,8 +432,7 @@ namespace std {
 
   template<typename IconvFns, ranges::input_range R>
     requires legacy_byte_range<R>
-  class iconv_transcode_view
-      : public ranges::view_interface<iconv_transcode_view<IconvFns, R>> {
+  class iconv_transcode_view : public ranges::view_interface<iconv_transcode_view<IconvFns, R>> {
     R $base$;            // exposition only
     IconvFns $fns$;      // exposition only
     const char* $from$;  // exposition only
@@ -455,8 +443,8 @@ namespace std {
     class $iterator$; // exposition only
 
     // @[transcode.iconv]@, construction and access
-    explicit iconv_transcode_view(R base, IconvFns fns, const char* from,
-                                  const char* to, span<char> buf);
+    explicit iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to,
+                                  span<char> buf);
 
     const R& base() const& noexcept;
     R base() &&;
@@ -493,37 +481,35 @@ namespace std {
 
   inline auto iconv_transcode(const char* from, const char* to, span<char> buf);
 
-  inline auto iconv_transcode_or_error(const char* from, const char* to,
-                                       span<char> buf);
+  inline auto iconv_transcode_or_error(const char* from, const char* to, span<char> buf);
 
   // @[transcode.iconv]@, eager conversion
 
   template<typename Container = string, typename IconvFns, legacy_byte_range R>
-  Container iconv_transcode_to(R&& source, const char* from, const char* to,
-                               IconvFns fns);
+  Container iconv_transcode_to(R&& source, const char* from, const char* to, IconvFns fns);
 
   template<typename Container = string, legacy_byte_range R>
   Container iconv_transcode_to(R&& source, const char* from, const char* to);
 
   template<typename IconvFns, legacy_byte_range R, output_iterator<char> Output>
-  Output iconv_transcode_into(R&& source, const char* from, const char* to,
-                              Output output, IconvFns fns);
+  Output iconv_transcode_into(R&& source, const char* from, const char* to, Output output,
+                              IconvFns fns);
 
   template<legacy_byte_range R, output_iterator<char> Output>
-  Output iconv_transcode_into(R&& source, const char* from, const char* to,
-                              Output output);
+  Output iconv_transcode_into(R&& source, const char* from, const char* to, Output output);
 
   template<typename Container = string, typename IconvFns, legacy_byte_range R>
-  expected<Container, iconv_error> iconv_transcode_to_or_error(R&& source,
-                                                               const char* from,
-                                                               const char* to,
-                                                               IconvFns fns);
+  expected<Container, iconv_error> iconv_transcode_to_or_error(R&& source, const char* from,
+                                                               const char* to, IconvFns fns);
 
   template<typename Container = string, legacy_byte_range R>
-  expected<Container, iconv_error> iconv_transcode_to_or_error(R&& source,
-                                                               const char* from,
+  expected<Container, iconv_error> iconv_transcode_to_or_error(R&& source, const char* from,
                                                                const char* to);
 }
 ```
 
 :::
+
+```{=latex}
+\endgroup
+```

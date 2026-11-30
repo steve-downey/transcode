@@ -1,3 +1,7 @@
+```{=latex}
+\begingroup\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\small}
+```
+
 ::: wording
 
 ## Header `<null_term>` synopsis [null.term.syn] {-}
@@ -6,8 +10,7 @@
 namespace std {
   struct null_sentinel_t {
     // @[null.term.sentinel]@, comparison
-    template<input_iterator I>
-    friend constexpr bool operator==(const I& it, null_sentinel_t);
+    template<input_iterator I> friend constexpr bool operator==(const I& it, null_sentinel_t);
   };
 
   inline constexpr null_sentinel_t null_sentinel{};
@@ -34,3 +37,7 @@ namespace std {
 ```
 
 :::
+
+```{=latex}
+\endgroup
+```

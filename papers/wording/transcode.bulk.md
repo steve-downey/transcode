@@ -1,3 +1,7 @@
+```{=latex}
+\begingroup\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\small}
+```
+
 ::: wording
 
 ## Eager bulk conversion [transcode.bulk] {-}
@@ -150,7 +154,8 @@ ranges::copy(std::forward<R>(source) | encode(codec), output);
 
 ```cpp
 template<legacy_byte_range R, text_decoder Codec>
-  constexpr expected<vector<char32_t>, whatwg::error> decode_to_or_error(R&& source, Codec codec);
+  constexpr expected<vector<char32_t>, whatwg::error> decode_to_or_error(R&& source,
+                                                                         Codec codec);
 ```
 
 [#]{.pnum} *Returns*: Let `v` be `std::forward<R>(source) | decode_or_error(codec)` ([transcode.codec.decode]).  If an element of `v` holds an error, the error of the first such element; otherwise a `vector<char32_t>` holding the value of each element of `v`, in order.
@@ -167,3 +172,7 @@ template<typename Container = string, unicode_scalar_range R, text_encoder Codec
 [#]{.pnum} *Remarks*: This is `encode_to<Container>(source, codec)` with the errors reported rather than substituted.  The elements of `v` after the first error are not examined, and the encoder is not flushed past it.
 
 :::
+
+```{=latex}
+\endgroup
+```

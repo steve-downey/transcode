@@ -79,7 +79,7 @@ here or anywhere else in the repo, is a link to its anchor.
 | [random-access-specialization](../decisions.md#random-access-specialization) | Not separately specified; a *Remarks* about the range concept instead |
 | [encoding-standard-reference](../decisions.md#encoding-standard-reference) | By reference to the WHATWG Encoding Standard, named in prose |
 | [null-term-header](../decisions.md#null-term-header) | `<null_term>` stays a separate header |
-| [drift-gate](../decisions.md#drift-gate) | A specgen-free hash check per pull request; the real check runs locally |
+| [drift-gate](../decisions.md#drift-gate) | A specgen-free hash check per pull request; the real check runs locally (revised 2026-11-30: `make wording-check` per pull request, with the specgen wheel) |
 | [clause-heading-level](../decisions.md#clause-heading-level) | Flat, accepted; `--base-heading-level` exists (specgen#97, closed) if it is ever revisited |
 
 ## Step index
@@ -352,13 +352,20 @@ fragment.
   declaration was missing from the `[transcode.syn]` synopsis, and
   `--validate` reported it as undescribed.  An `\omit` on the friend
   declaration did not help.
-- **[specgen#446](https://github.com/steve-downey/specgen/issues/446) — item
-  declarations wrapped at 120 columns are clipped in the PDF.**  Filed
+- ~~**[specgen#446](https://github.com/steve-downey/specgen/issues/446) — item
+  declarations wrapped at 120 columns are clipped in the PDF.**~~  **Closed and
+  adopted** (specgen 0.58.0, which wraps wording code at the draft's 97
+  columns and sets the code blocks in a smaller size).  Filed
   2026-11-26 against `bdd04d9`, the current pin.  specgen wraps item
   declarations at 120 columns, while the mpark/wg21 PDF shows about 100 and
   does not wrap.  `text_decoder` in `[transcode.codec.reqs]` stops at
   `const unsigned c`, and LaTeX reports no overfull box.  The HTML scrolls
-  and is complete.  Regenerate when it lands.
+  and is complete.
+- **specgen is a wheel now.**  From 0.58.0 (2026-11-30) the pin is
+  `beman-specgen` in `pyproject.toml` rather than a commit in
+  `papers/wording/specgen-ref`, `make venv` installs it, and CI runs
+  `make wording-check` on every pull request.  See
+  `papers/wording/README.md`.
 
 
 ## Risks

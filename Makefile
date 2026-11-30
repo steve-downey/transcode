@@ -267,40 +267,19 @@ WORDING_GCC_TOOLCHAIN := $(shell \
 	dirname "$$libdir")
 endif
 endif
-WORDING_ENV = BEMAN_TRANSCODE_BUILD_INCLUDE="$(WORDING_BUILD_INCLUDE)" \
+# The specgen pinned in pyproject.toml, installed into the venv by `uv sync`.
+# Override with SPECGEN=<path> to run a build of specgen instead.
+SPECGEN ?= $(abspath $(VENV))/bin/specgen
+WORDING_ENV = SPECGEN="$(SPECGEN)" \
+	BEMAN_TRANSCODE_BUILD_INCLUDE="$(WORDING_BUILD_INCLUDE)" \
 	$(if $(WORDING_GCC_TOOLCHAIN),SPECGEN_GCC_TOOLCHAIN="$(WORDING_GCC_TOOLCHAIN)")
 
 .PHONY: wording
-wording: $(_build_path)/CMakeCache.txt ## Regenerate the paper's wording fragments from the header markup
+wording: $(_build_path)/CMakeCache.txt venv ## Regenerate the paper's wording fragments from the header markup
 	$(WORDING_ENV) papers/wording/generate.sh
 
-.PHONY: wording-inputs-check
-wording-inputs-check: ## Fail if a spec-facing header changed without `make wording`
-	papers/wording/inputs-check.sh
-
-.PHONY: wording-pending-check
-wording-pending-check: ## Fail if any regeneration is still deferred
-	@[ -r papers/wording/PENDING ] || { \
-		echo "papers/wording/PENDING is missing or unreadable" >&2; \
-		exit 2; \
-	}; \
-	entries=$$(sed -e 's/#.*//' -e 's/[[:space:]]*$$//' papers/wording/PENDING | awk 'NF'); \
-	if [ -n "$$entries" ]; then \
-		echo "" >&2; \
-		echo "papers/wording/PENDING is not empty:" >&2; \
-		echo "" >&2; \
-		printf '    %s\n' $$entries >&2; \
-		echo "" >&2; \
-		echo "A deferred regeneration is fine mid-series and is not fine here." >&2; \
-		echo "Run 'make wording' and commit the result before tagging or" >&2; \
-		echo "publishing a paper revision." >&2; \
-		exit 1; \
-	else \
-		echo "no wording regeneration is deferred"; \
-	fi
-
 .PHONY: wording-check
-wording-check: $(_build_path)/CMakeCache.txt ## Fail if the committed wording fragments are not what the headers generate
+wording-check: $(_build_path)/CMakeCache.txt venv ## Fail if the committed wording fragments are not what the headers generate
 	@scratch=$$(mktemp -d); \
 	trap 'rm -rf "$$scratch"' EXIT; \
 	$(WORDING_ENV) papers/wording/generate.sh --out "$$scratch/wording" || { \
@@ -315,7 +294,7 @@ wording-check: $(_build_path)/CMakeCache.txt ## Fail if the committed wording fr
 	fi
 
 .PHONY: wording-validate
-wording-validate: $(_build_path)/CMakeCache.txt ## Report specgen's wording validation findings for each spec-facing header
+wording-validate: $(_build_path)/CMakeCache.txt venv ## Report specgen's wording validation findings for each spec-facing header
 	$(WORDING_ENV) papers/wording/generate.sh --validate
 
 .PHONY: lint
