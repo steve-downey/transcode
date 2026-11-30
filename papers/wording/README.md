@@ -14,8 +14,7 @@ docblock beside the definition, and reaches the paper from there.
 ```sh
 make wording                # rewrite the fragments from the headers
 make wording-check          # fail if the fragments are not what the headers generate
-make wording-inputs-check   # fail if a header moved without a regeneration
-make wording-pending-check  # fail if a regeneration is still deferred
+make wording-validate       # report clauses that describe what the reader cannot see
 ```
 
 Regenerating needs specgen, which is a Python dependency like any other tool
@@ -69,27 +68,13 @@ sank it, and the wheel answers both:
   running it, in a job that can write the Actions cache. A pinned package from
   PyPI is the same kind of dependency as ruff or cmake.
 
-What CI ran in the meantime was `make wording-inputs-check`, which hashes the
-headers the wording is generated from (the document extent: each document root
-plus the headers `#include`d inside its gathered `.syn` region) and compares
-them against `inputs.sha256`. It needs no specgen, and it can only say the
-fragments were generated from these headers, not that they are right.
-
-### Deferring a regeneration
-
-`PENDING` names headers that are knowingly ahead of the fragments, one
-repository-relative path per line, `#` for comments.
-`make wording-inputs-check` reports a changed header that is listed and passes
-it, fails a changed header that is not listed, and fails a listed header that
-did not change, because an exemption nobody notices is how this stops working.
-`make wording` empties the list, and `make wording-pending-check`, run nightly,
-fails while anything is listed. `tools/tests/test_wording_inputs_check.py`
-covers those cases.
-
-The exemption existed because regenerating needed a specgen that was expensive
-to get. `make wording-check` ignores `PENDING` entirely, and it is now the pull
-request gate, so a deferral no longer gets a pull request merged; it only
-quiets the local inputs check in the middle of a series.
+What CI ran in the meantime was a hash of the headers the wording is generated
+from, compared against a committed `inputs.sha256`. It needed no specgen, and
+it could only say the fragments were generated from those headers, not that
+they were right. A `PENDING` list let a series of changes defer the
+regeneration past that check. Both went once `wording-check` could run per pull
+request: it ignored `PENDING` anyway, so a deferral could no longer get a pull
+request merged, and regenerating is one `make wording` away.
 
 ## What is committed and why
 
@@ -100,9 +85,8 @@ too: it lists the fragments in document order, which is the order
 `papers/Makefile` hands them to pandoc, which is the order they appear in the
 paper.
 
-`inputs.sha256` is generated too. `README.md`, `inputs-check.sh` and
-`PENDING` are not: `generate.sh --authored` is the one
-list saying which is which, and both its own cleanup and `wording-check`'s diff
+`README.md` and `generate.sh` are not generated: `generate.sh --authored` is
+the one list saying which is which, and both its own cleanup and `wording-check`'s diff
 read it, so a further authored file breaks neither.
 
 `generate.sh` renders with `--new-root` once per stable-name root this paper

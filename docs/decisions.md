@@ -111,6 +111,9 @@ is invisible to that wildcard.
   `beman-specgen` wheel in `pyproject.toml`, so the authored files are
   `README.md`, `inputs-check.sh` and `PENDING` (plus the generated
   `inputs.sha256`, which the list also excludes from cleanup).
+- 2026-11-30 — `inputs-check.sh`, `PENDING` and `inputs.sha256` are gone with
+  the hash check ([drift-gate](#drift-gate)); the authored files are
+  `README.md` and `generate.sh`.
 
 ---
 
@@ -283,22 +286,18 @@ adaptor over a C string that this proposal happens to need.
 
 **Question:** What stops the committed wording drifting from the headers, and
 where does that check run?
-**Status:** DECIDED 2026-09-09
+**Status:** DECIDED 2026-09-09; REVISED 2026-11-30
 **Decided by:** Steve Downey — "specgen is not available in CI, at least not at
-reasonable cost."
-**Decision:** Two checks. `make wording-inputs-check` runs on every pull
-request and needs no specgen: it hashes the document extent — each root plus the
-headers `#include`d inside its gathered region — against a committed
-`papers/wording/inputs.sha256`. `make wording-check` is the real check,
-regenerating every fragment and diffing, and it runs **locally**, before a paper
-revision goes out.
-**Why:** specgen links LLVM's Clang front end, so a job that runs
-`wording-check` downloads LLVM and builds a tool this repository does not
-otherwise depend on, on every push. The cheap check answers the staleness
-question — the fragments were generated from these headers and not from others
-— and over-reports by construction, because an edit that changes no wording
-still needs a regeneration to say so. That is the trade for a check that costs
-nothing.
+reasonable cost" (2026-09-09); "switch to the wheel now, it helps keep the repo
+levels separate" and "remove the PENDING" (2026-11-30).
+**Decision:** One check. `make wording-check` runs on every pull request: it
+regenerates every fragment with the `beman-specgen` wheel pinned in
+`pyproject.toml` and diffs against what is committed.
+**Why:** The wheel carries specgen's Clang front end and Clang's builtin
+headers, so `make venv` installs it like any other tool, nothing is built, and
+no second repository is checked out. That removes all three reasons the strong
+check was kept local, and with it the case for the hash check and its `PENDING`
+exemption, which existed only because regenerating was expensive.
 **Log:**
 - 2026-09-08 — First attempt: a workflow that installed LLVM and built specgen
   per pull request. It failed three ways. It **did not work** — specgen built and
@@ -319,6 +318,13 @@ nothing.
   locale. Check it with `env PATH=/usr/bin:/bin`.
 - 2026-09-09 — A released specgen binary, or a container image with one in it,
   is what would make the strong check affordable and safe at the same time.
+- 2026-11-30 — It exists: specgen is published as the `beman-specgen` wheel.
+  transcode#183 pins it in `pyproject.toml`, drops `papers/wording/specgen-ref`,
+  and runs `make wording-check` per pull request in place of the hash check.
+- 2026-11-30 — The hash check, `inputs.sha256`, `inputs-check.sh`, `PENDING`,
+  `make wording-inputs-check`, `make wording-pending-check` and the nightly job
+  that ran it are removed. `wording-check` ignored `PENDING`, so once it gated
+  pull requests a deferral could not get one merged.
 
 ---
 

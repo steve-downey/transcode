@@ -430,11 +430,10 @@ Original plan, for reference:
 - Any step that changes a header in the document extent (the root
   `transcode.hpp` or `null_term.hpp`, or anything included inside the
   `[transcode.syn]` region) runs `make wording` and commits the result.
-  `make wording-check` and `make wording-inputs-check` must pass.
+  `make wording-check` must pass.
 - The specgen pinned in `pyproject.toml` (`beman-specgen`) is in `.venv`
   after `make venv`; the Make targets run it. `make wording-check` passed at
   the base commit in about 6 seconds.
-- Do not use `papers/wording/PENDING` to defer regeneration in this run.
 - **specgen renders nested namespaces flat.** Verified 2026-10-28: a
   declaration in `beman::transcoding::whatwg` appears in the synopsis directly
   inside `namespace std {`, and `views::null_term` already renders as plain

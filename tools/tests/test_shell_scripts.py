@@ -110,7 +110,7 @@ def test_run_gitleaks_falls_back_to_pinned_go_module(tmp_path: Path) -> None:
     )
 
 
-def wording_repository(tmp_path: Path) -> tuple[Path, Path, Path]:
+def wording_repository(tmp_path: Path) -> tuple[Path, Path]:
     script = tmp_path / "repo" / "papers" / "wording" / "generate.sh"
     script.parent.mkdir(parents=True)
     shutil.copy2(GENERATE, script)
@@ -118,39 +118,13 @@ def wording_repository(tmp_path: Path) -> tuple[Path, Path, Path]:
     include.mkdir(parents=True)
     (include / "transcode.hpp").write_text("// test input\n")
     (include / "null_term.hpp").write_text("// test input\n")
-    pending = script.parent / "PENDING"
-    pending.write_text("keep this marker\n")
-
     specgen = tmp_path / "specgen"
     write_executable(specgen, "#!/bin/sh\nexit 0\n")
-    return script, pending, specgen
-
-
-def test_generate_scratch_run_preserves_pending(tmp_path: Path) -> None:
-    script, pending, specgen = wording_repository(tmp_path)
-    scratch = tmp_path / "scratch"
-    env = os.environ.copy()
-    env["SPECGEN"] = str(specgen)
-
-    result = run_script(script, "--out", str(scratch), env=env)
-    assert result.returncode == 0, result.stderr
-    assert pending.read_text() == "keep this marker\n"
-
-
-def test_generate_in_place_run_clears_pending_entries(tmp_path: Path) -> None:
-    script, pending, specgen = wording_repository(tmp_path)
-    env = os.environ.copy()
-    env["SPECGEN"] = str(specgen)
-
-    result = run_script(script, env=env)
-    assert result.returncode == 0, result.stderr
-    contents = pending.read_text()
-    assert contents.startswith("# Headers that are knowingly ahead")
-    assert "keep this marker" not in contents
+    return script, specgen
 
 
 def test_generate_failure_preserves_previous_wording(tmp_path: Path) -> None:
-    script, pending, specgen = wording_repository(tmp_path)
+    script, specgen = wording_repository(tmp_path)
     wording = script.parent / "transcode.syn.md"
     manifest = script.parent / "wording.mk"
     wording.write_text("last good wording\n")
@@ -163,4 +137,3 @@ def test_generate_failure_preserves_previous_wording(tmp_path: Path) -> None:
     assert result.returncode != 0
     assert wording.read_text() == "last good wording\n"
     assert manifest.read_text() == "last good manifest\n"
-    assert pending.read_text() == "keep this marker\n"

@@ -79,7 +79,7 @@ here or anywhere else in the repo, is a link to its anchor.
 | [random-access-specialization](../decisions.md#random-access-specialization) | Not separately specified; a *Remarks* about the range concept instead |
 | [encoding-standard-reference](../decisions.md#encoding-standard-reference) | By reference to the WHATWG Encoding Standard, named in prose |
 | [null-term-header](../decisions.md#null-term-header) | `<null_term>` stays a separate header |
-| [drift-gate](../decisions.md#drift-gate) | A specgen-free hash check per pull request; the real check runs locally |
+| [drift-gate](../decisions.md#drift-gate) | A specgen-free hash check per pull request; the real check runs locally (revised 2026-11-30: `make wording-check` per pull request, with the specgen wheel) |
 | [clause-heading-level](../decisions.md#clause-heading-level) | Flat, accepted; `--base-heading-level` exists (specgen#97, closed) if it is ever revisited |
 
 ## Step index

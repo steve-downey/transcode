@@ -278,31 +278,6 @@ WORDING_ENV = SPECGEN="$(SPECGEN)" \
 wording: $(_build_path)/CMakeCache.txt venv ## Regenerate the paper's wording fragments from the header markup
 	$(WORDING_ENV) papers/wording/generate.sh
 
-.PHONY: wording-inputs-check
-wording-inputs-check: ## Fail if a spec-facing header changed without `make wording`
-	papers/wording/inputs-check.sh
-
-.PHONY: wording-pending-check
-wording-pending-check: ## Fail if any regeneration is still deferred
-	@[ -r papers/wording/PENDING ] || { \
-		echo "papers/wording/PENDING is missing or unreadable" >&2; \
-		exit 2; \
-	}; \
-	entries=$$(sed -e 's/#.*//' -e 's/[[:space:]]*$$//' papers/wording/PENDING | awk 'NF'); \
-	if [ -n "$$entries" ]; then \
-		echo "" >&2; \
-		echo "papers/wording/PENDING is not empty:" >&2; \
-		echo "" >&2; \
-		printf '    %s\n' $$entries >&2; \
-		echo "" >&2; \
-		echo "A deferred regeneration is fine mid-series and is not fine here." >&2; \
-		echo "Run 'make wording' and commit the result before tagging or" >&2; \
-		echo "publishing a paper revision." >&2; \
-		exit 1; \
-	else \
-		echo "no wording regeneration is deferred"; \
-	fi
-
 .PHONY: wording-check
 wording-check: $(_build_path)/CMakeCache.txt venv ## Fail if the committed wording fragments are not what the headers generate
 	@scratch=$$(mktemp -d); \
