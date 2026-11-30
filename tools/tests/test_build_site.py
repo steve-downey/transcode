@@ -42,7 +42,7 @@ ROOT = Path(__file__).parent.parent.parent
         "README.md",
         "CONTRIBUTING.md",
         "docs/iconv-testing.md",
-        "docs/plans/phase6-index.md",
+        "docs/plans/bench-comparison.md",
         "docs/benchmarks/README.md",
         "papers/README.md",
         "papers/wording/README.md",
@@ -111,7 +111,10 @@ def _collect_order(relative: str) -> tuple[int, str]:
 
 
 def test_page_output() -> None:
-    assert page_output("docs/plans/phase6-index.md") == "docs/plans/phase6-index.html"
+    assert (
+        page_output("docs/plans/bench-comparison.md")
+        == "docs/plans/bench-comparison.html"
+    )
     assert page_output("README.md") == "README.html"
 
 

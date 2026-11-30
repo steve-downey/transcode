@@ -19,7 +19,7 @@ import beman.transcode;
     #include <beman/transcode/null_term.hpp>
 
     // The header synopsis is the files included between here and the fence
-    // (see docs/plans/phase5-index.md, D1): specgen follows them, and their
+    // (see docs/decisions.md, document-unit): specgen follows them, and their
     // declarations are this header's, in this order.  The order is the one
     // the compiler needs -- a header's dependencies precede it -- and it is
     // also the order the synopsis reads in.  The clause each declaration is

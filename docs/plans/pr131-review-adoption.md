@@ -163,6 +163,24 @@ Still open:
   **Resolved, 2026-11-27**: they are `$decoder-variant$` and
   `$encoder-variant$` (#175).
 
+### Carried over from the SG16 response
+
+The SG16 response's plan (`docs/plans/sg16-index.md`, deleted once the
+response merged; [last version](https://github.com/steve-downey/transcode/blob/e3c74139df5f040d58107d8883128680ee5f8180/docs/plans/sg16-index.md#follow-ups))
+left two follow-ups open:
+
+- The five adaptor functions (`decode`, `decode_or_error`, `encode`,
+  `encode_or_error`, `transcode(from, to)`) are declared `auto` to keep the
+  closure types out of `[transcode.syn]`, and render as `auto` there, whereas
+  variable templates declared `auto` render `$unspecified$`. They should read
+  `$see below$`. [specgen#6](https://github.com/steve-downey/specgen/issues/6)
+  (`\seebelow` on a trailing return type) is closed, so this may now be
+  markup only.
+- Upstream Beman infrastructure: the toolchain files' `RELWITHDEBINFO_INIT`
+  approach yields `-O3 -O2` for every Beman library. This repository works
+  around it with the `_release-o3-base` preset. Reporting it upstream is the
+  maintainer's call.
+
 ## Not actionable
 
 - `decode_result` carries a `whatwg::error` while the concepts are presented

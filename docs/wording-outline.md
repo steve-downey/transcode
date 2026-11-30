@@ -3,16 +3,14 @@
 # Wording outline
 
 The clause tree the paper's wording is generated into, and the map from it back
-to the headers.  This is the contract the markup steps (`docs/plans/p5-step4-*`
-through `p5-step9-*`) follow: a stable name, a title, a depth and an
+to the headers.  This is the contract the header markup follows: a stable name, a title, a depth and an
 expos/omit decision are settled here once, because each of them is
 simultaneously a clause identifier, a fragment filename, an `{- .sref}` span and
 an ordering key.  Changing one later renames a file, a heading and a
 cross-reference at once.
 
 See [`docs/decisions.md`](decisions.md) for the questions this phase has
-settled and `docs/plans/phase5-index.md` for the plan and the state of the
-`beman.specgen` defects the steps below depend on.
+settled.
 
 ## How the tree maps onto fragments
 
