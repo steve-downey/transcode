@@ -2,9 +2,10 @@
 """Each tool runs at one version, whichever of uv or pre-commit invokes it.
 
 pyproject.toml is the source of truth (uv.lock is not committed). Dependabot
-bumps pyproject.toml and the weekly autoupdate bumps
-.pre-commit-config.yaml, independently. These tests fail as soon as one moves
-without the other, so the bump PR is where the two get realigned.
+bumps pyproject.toml and .pre-commit-config.yaml together, in one pull request
+(the python-tools group in .github/dependabot.yml). These tests fail as soon
+as one moves without the other, which is what a bump made by hand, or a
+grouping that stops working, looks like.
 """
 
 import re

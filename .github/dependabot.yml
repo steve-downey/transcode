@@ -4,6 +4,18 @@
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
+
+# A tool that pre-commit runs is pinned twice: in pyproject.toml, which the uv
+# ecosystem reads, and as a hook rev in .pre-commit-config.yaml, which the
+# pre-commit ecosystem reads.  tools/tests/test_tool_versions.py requires the
+# two to agree, so a bump that moves one without the other fails CI.  The two
+# ecosystems share this group so that each bump is one pull request moving
+# both.
+multi-ecosystem-groups:
+  python-tools:
+    schedule:
+      interval: "daily"
+
 updates:
   - package-ecosystem: "github-actions"
     directories:
@@ -26,6 +38,9 @@ updates:
   # file and opens a duplicate pull request for every update.
   - package-ecosystem: "uv"
     directory: "/"
+    multi-ecosystem-group: "python-tools"
+    patterns:
+      - "*"
     # clang-format and clang-tidy are pinned to the same LLVM release, and
     # tools/tests/test_tool_versions.py requires it. Their PyPI wheels are not
     # published together: clang-format 23.1.5 existed while clang-tidy stopped
@@ -35,5 +50,12 @@ updates:
     ignore:
       - dependency-name: "clang-format"
       - dependency-name: "clang-tidy"
-    schedule:
-      interval: "daily"
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    multi-ecosystem-group: "python-tools"
+    patterns:
+      - "*"
+    # The mirrors-clang-format rev moves with the clang-format pin above, by
+    # hand.
+    ignore:
+      - dependency-name: "*mirrors-clang-format*"
