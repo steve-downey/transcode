@@ -4,8 +4,7 @@
 #
 # Regenerate the paper's wording fragments from the marked-up headers.
 #
-# This is the only place beman.specgen is invoked from (see
-# docs/plans/phase5-index.md, "Standing conventions").  Everything it writes
+# This is the only place beman.specgen is invoked from.  Everything it writes
 # into this directory is generated output: the mpark/wg21 fragments and the
 # wording.mk that lists them in document order for papers/Makefile.  Do not
 # edit those by hand; edit the markup in the headers and run this again.

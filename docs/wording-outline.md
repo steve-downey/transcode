@@ -3,16 +3,14 @@
 # Wording outline
 
 The clause tree the paper's wording is generated into, and the map from it back
-to the headers.  This is the contract the markup steps (`docs/plans/p5-step4-*`
-through `p5-step9-*`) follow: a stable name, a title, a depth and an
+to the headers.  This is the contract the header markup follows: a stable name, a title, a depth and an
 expos/omit decision are settled here once, because each of them is
 simultaneously a clause identifier, a fragment filename, an `{- .sref}` span and
 an ordering key.  Changing one later renames a file, a heading and a
 cross-reference at once.
 
 See [`docs/decisions.md`](decisions.md) for the questions this phase has
-settled and `docs/plans/phase5-index.md` for the plan and the state of the
-`beman.specgen` defects the steps below depend on.
+settled.
 
 ## How the tree maps onto fragments
 
@@ -49,7 +47,7 @@ order the compiler needs and need not match.
 | Stable name | Depth | Title | Entities | Generated from |
 |---|---|---|---|---|
 | `transcode.general` | — | General | scope, terms, the byte/scalar model | authored in the paper |
-| `transcode.syn` | 2 | Header `<transcode>` synopsis | everything below, gathered | `transcode.hpp`'s region and the sixteen headers included in it, done 2026-09-07 |
+| `transcode.syn` | 2 | Header `<transcode>` synopsis | everything below, gathered | `transcode.hpp`'s region and the headers included in it, done 2026-09-07 |
 | `transcode.errors` | 2 | Error types | `whatwg::error`, `iconv_error`, `error_mode` | `error.hpp` routes to it, done 2026-09-06 |
 | `transcode.reqs` | 2 | Range requirements | `legacy_byte_range`, `unicode_scalar_range` | `concepts.hpp` routes to it, done 2026-09-06 |
 | `transcode.codec.reqs` | 2 | Codec requirements | `text_decoder`, `text_encoder`, `flushable_text_decoder`, `flushable_text_encoder`, `bom_aware_text_decoder`, `single_byte_text_decoder`, `single_byte_text_encoder`, `decode_result`, `encode_result` | `codec_concepts.hpp`, `codec_result.hpp`, done 2026-09-08 |
@@ -64,12 +62,12 @@ order the compiler needs and need not match.
 | `transcode.whatwg.decoders` | 2 | Decoders | `whatwg::decoder` | `whatwg/decoder.hpp`, added step 08 of the SG16 response |
 | `transcode.whatwg.encoders` | 2 | Encoders | `whatwg::encoder` | `whatwg/encoder.hpp`, added step 10 of the SG16 response |
 | `transcode.whatwg.dynamic` | 2 | Codecs for an encoding chosen at run time | `whatwg::dynamic_decoder`, `whatwg::dynamic_encoder` | `whatwg/dynamic_codec.hpp`, added in Stage 6 of the PR #131 review adoption; the runtime overloads of the bulk helpers are in `transcode.bulk` |
-| `transcode.whatwg.decode` | 2 | Decoding adaptors | the two variable templates `whatwg::decode<C>` / `whatwg::decode_or_error<C>`, each the codec-object adaptor over `whatwg::decoder<C>` | `whatwg/decode_view.hpp`, reduced to the two variables in step 09 of the SG16 response |
-| `transcode.whatwg.encode` | 2 | Encoding adaptors | the two variable templates `whatwg::encode<C>` / `whatwg::encode_or_error<C>`, each the codec-object adaptor over `whatwg::encoder<C>` | `whatwg/encode_view.hpp`, reduced to the two variables in step 12 of the SG16 response |
+| `transcode.whatwg.decode` | 2 | Decoding views | the two variable templates `whatwg::decode<C>` / `whatwg::decode_or_error<C>`, each the codec-object adaptor over `whatwg::decoder<C>` | `whatwg/decode_view.hpp`, reduced to the two variables in step 09 of the SG16 response |
+| `transcode.whatwg.encode` | 2 | Encoding views | the two variable templates `whatwg::encode<C>` / `whatwg::encode_or_error<C>`, each the codec-object adaptor over `whatwg::encoder<C>` | `whatwg/encode_view.hpp`, reduced to the two variables in step 12 of the SG16 response |
 | `transcode.string` | 2 | Eager transcoding | `whatwg::transcode_string`, both overloads | `whatwg/transcode_string.hpp`, done 2026-09-08 |
 | `transcode.bulk` | 2 | Eager bulk conversion | `decode_to`, `encode_to`, `decode_into`, `encode_into`, each in a WHATWG and a pluggable form; `decode_to_or_error`, `encode_to_or_error`, the whole text or the first error, likewise in both forms | `whatwg/bulk.hpp`, `bulk_transcode.hpp`, done 2026-09-08; the `_or_error` pair added 2026-11-09 |
 | `transcode.iconv` | 2 | iconv adaptors | `iconv_functions`, the two views, the closures, `iconv_transcode`, `iconv_transcode_or_error`, `iconv_transcode_to`, `iconv_transcode_into`, `iconv_transcode_to_or_error` | the four `iconv_*.hpp` headers, done 2026-09-08 |
-| `transcode.iconv.iterator` | 3 | The two iconv iterators | `iconv_transcode_view::$iterator$`, `iconv_transcode_or_error_view::$iterator$` | the same headers, done 2026-09-08 |
+| `transcode.iconv.iterator` | 3 | Classes `iconv_transcode_view::iterator` and `iconv_transcode_or_error_view::iterator` | `iconv_transcode_view::$iterator$`, `iconv_transcode_or_error_view::$iterator$` | the same headers, done 2026-09-08 |
 
 `transcode.codec.*` rather than `transcode.decode` / `transcode.encode` for the
 codec-object layer: the library's own codecs (`whatwg::decoder<C>` and

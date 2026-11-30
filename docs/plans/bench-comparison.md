@@ -175,6 +175,8 @@ Make one comparison less sensitive to a single unlucky run.
 
 **Status:** implemented on branch `bench-repeated-runs`. The target is
 `make bench-repeat`, writing `SUITE.N.xml` with `SUITE.N.meta.json`.
+**Superseded, 2026-11-03**: `bench-repeat` is gone; `make bench` runs every
+suite `BENCH_REPEATS` times (default 5) (#143).
 - The report needs no option for repeats. Several files of one suite in one
   run are repeats, ordered by timestamp, then by file name. This changes how
   such files are read: before this stage they were duplicates, and only the
@@ -206,6 +208,7 @@ Give #108 inputs large enough to measure throughput rather than setup cost.
 - Each new benchmark gets a `describe()` and a `require_corpus()`.
 - Expected result: the encode-only benchmark should show whether Shift_JIS
   encode accounts for the 30×. The fix for #108 itself is a separate PR.
+  **Resolved, 2026-10-26**: #118 (compile-time reverse index) fixed #108.
 
 **Status:** implemented on branch `bench-cjk-corpora`.
 - Two of the large-input benchmarks were already there. EUC-JP →
@@ -234,7 +237,8 @@ Give #108 inputs large enough to measure throughput rather than setup cost.
   beman's decode is about 5× faster than iconv's, but its encode is about
   33× slower, and the encode is nearly all of the transcode's time.
   `encode_to` and `decode | to, encode | to` take about twice as long as
-  the views. The fix for #108 is still a separate PR.
+  the views. The fix for #108 is still a separate PR. **Resolved,
+  2026-10-26**: #118 fixed #108.
 
 ### instruction-counts
 
@@ -337,7 +341,8 @@ header, below.
     UTF-32 input, iconv's 13.7, so 83× more. Per source line, 99.7% of
     those instructions are lines 124–125 of `detail/shift_jis.hpp`, a
     linear scan of the 11,280-entry decode table for each code point. That
-    is the fix #108 needs.
+    is the fix #108 needs. **Resolved, 2026-10-26**: #118 replaced the scan
+    with a compile-time reverse index.
   - #107: three single-byte decode results count under 0.01 instructions
     per byte and are flagged `few-instructions`. These are the 4K × 0xC0
     `whatwg_decode` and `table_codec` views, and windows-1251 on
@@ -365,6 +370,8 @@ Measure whether a GitHub-hosted runner is a usable baseline.
 - Its result answers [runner-trust](#runner-trust).
 
 **Status:** implemented on branch `bench-runner-stability`, not yet run.
+**Update, 2026-11-30**: on `main` since #119 (2026-10-26); still never
+dispatched, so [runner-trust](#runner-trust) stays open.
 - The workflow is `.github/workflows/bench-runner-stability.yml`. Its inputs
   are `jobs` (default 10, at most 20), `count_runs` (default 3) and
   `suites`. GitHub dispatches a workflow only once its file is on the
@@ -372,7 +379,8 @@ Measure whether a GitHub-hosted runner is a usable baseline.
 - The build is RelWithDebInfo, not Release or Perf. Perf builds with
   `-march=native`, which could fault on a different CPU in a later job.
   Release is `-Ofast`, which no other benchmark build uses.
-  RelWithDebInfo is what `bench-report` times, and its debug info lets
+  RelWithDebInfo is what `bench-report` timed (`bench-report` is gone since
+  #143; `make bench` now times a GCC-16 Perf build), and its debug info lets
   kcachegrind read the dumps.
 - Each job runs `make bench-stability-job`: a timed pass, then a count pass,
   from binaries built elsewhere. The count pass shares its recipe with

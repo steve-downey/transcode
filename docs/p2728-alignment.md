@@ -24,8 +24,8 @@ tracks the encoding.
 
 `beman.transcode` is **byte-based** transcoding: it decodes byte-like I/O
 (`char`, `signed char`, `unsigned char`, `std::byte`) to `char32_t` code points,
-where the codec is selected at compile time from the `codec` enum but
-corresponds to a runtime/protocol fact (HTTP `Content-Type`, BOM sniff, DB
+where the encoding is selected at compile time from `whatwg::encoding`, or at
+run time through `whatwg::dynamic_decoder`, but corresponds to a runtime/protocol fact (HTTP `Content-Type`, BOM sniff, DB
 column metadata, an `iconv` label). It also wraps system `iconv`.
 
 These are **complementary, non-overlapping** problems — the repository README
@@ -159,8 +159,7 @@ above changes — useful because it tells us which patterns are load-bearing:
 - **Strongest iterator category per codec** — `decode_view` and `encode_view`
   over a single-byte codec model `random_access_range` rather than a uniform
   floor.
-- **Same-codec transcode is not a no-op** (it sanitizes) — README §6.2 mirrors
-  P2728 §6.2.
+- **Same-codec transcode is not a no-op** (it sanitizes), as in P2728 §6.2.
 
 ## Where it diverges, and how to track
 
@@ -278,8 +277,10 @@ of the current code point. Now tracked as [base-position](#base-position).
       `base_code_units()`, and drop `base()` for input-only bases
       ([base-position](#base-position)).
 - [ ] Make the closures' `operator()` `static` (C++23) — small QoI.
-- [ ] Update the paper's related-work citation and the README link from
-      P2728R13 to R17, and add R14–R17 to the bibliography.
+- [ ] Update the paper's related-work citation from P2728R13 to R17, and add
+      R14–R17 to the bibliography. (The README now links P2728 without a
+      revision, since R17 has design approval and later revisions should be
+      spelling only.)
 
 ## Future bolt-ons that the model leaves open
 

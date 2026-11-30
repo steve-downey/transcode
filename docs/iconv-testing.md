@@ -69,8 +69,13 @@ encodings they know about at all.
 
 The view therefore takes its three `iconv` entry points through the
 `iconv_functions` struct, so a test can substitute its own.
-`tests/beman/transcode/iconv_mock.hpp` is that substitute: it exercises the API
-contract without depending on the platform's tables.
+`tests/beman/transcode/iconv_mock.hpp` holds those substitutes. Each one
+exercises one part of the API contract without depending on the platform's
+tables: `mock_iconv` passes bytes through, and `mock_iconv_e2big`,
+`mock_iconv_eilseq`, `mock_iconv_flush_einval`, `mock_iconv_stateful` and their
+siblings each force one error or one shift-state path. The sketch below folds
+several of those behaviors into one function, to show the shape; it is not the
+code in that header.
 
 ```cpp
 #include <cerrno>
@@ -124,7 +129,7 @@ size_t mock_iconv(void* /*cd*/,
 ## 3. Testing Execution Plan
 
 Three steps.  Build the pipeline —
-`auto transcoded = input_bytes | views::iconv_transcode("UTF-8", "UTF-16");`.
+`auto transcoded = input_bytes | iconv_transcode("UTF-8", "UTF-16", std::span(buffer));`.
 Force `EINVAL` across chunk boundaries by running the test vectors through
 `std::views::chunk` before piping them into the transcode view.  Force `E2BIG`
 with a tiny static buffer in the test loop, which is what shows whether the

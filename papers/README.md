@@ -41,11 +41,9 @@ make wording-validate  # report specgen's validation findings per header
 ```
 
 Edit the markup in the headers, never the fragments. `make wording-check` exists
-to make that stick. `wording/generate.sh` needs `beman.specgen` on the `PATH`
-(`SPECGEN=<path>` overrides); building the paper does not, which is why the
-fragments are committed.
-
-See `docs/plans/phase5-index.md` for the plan this belongs to.
+to make that stick. `make venv` installs the `beman-specgen` pinned in
+`pyproject.toml`, and the wording targets use it (`SPECGEN=<path>` overrides);
+building the paper does not need it, which is why the fragments are committed.
 
 From the repository root, `make paper` builds both the HTML and the PDF, and
 `make site` puts them on the documentation site under `paper/`.

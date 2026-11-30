@@ -6,7 +6,7 @@ They are the Wording section of `papers/transcode-view.md`, rendered from the
 marked-up headers in `include/beman/transcode/` by
 [`beman.specgen`](https://github.com/steve-downey/specgen). The wording is not
 maintained alongside the code; it is produced from it, which is the point. A
-sentence about what `whatwg_decode_view::begin` returns lives in a `//!`
+sentence about what `decode_view::begin` returns lives in a `//!`
 docblock beside the definition, and reaches the paper from there.
 
 ## Regenerating

@@ -13,7 +13,7 @@ Entry shape: Question / Status / Decided by / Decision / Why / Log.
 
 Defects in `beman.specgen`, which this phase depends on, are **not** tracked
 here. They have real identifiers already — `steve-downey/specgen` issue numbers
-— and those are what `docs/plans/phase5-index.md` cites. An external number is
+— and those are what the plans, pull requests and commit messages cite. An external number is
 a name a reader can follow; an internal serial is not.
 
 ---
