@@ -54,19 +54,11 @@ it writes the report into a new `data/benchmarks/results/<UTC timestamp>/`.
 
 ### Small Corpus (checked-in)
 
-Located in `benchmark/corpus/` — shipped with the repository for reproducible
-smoke runs without network access.
-
-| File | Language | Encoding | Size |
-|------|----------|----------|------|
-| `en_mars_utf8.txt` | English | UTF-8 | ~586 B |
-| `ar_mars_utf8.txt` | Arabic | UTF-8 | ~640 B |
-| `ru_mars_utf8.txt` | Russian | UTF-8 | ~802 B |
-| `ja_mars_utf8.txt` | Japanese | UTF-8 | ~504 B |
-| `ru_mars_windows1251.bin` | Russian | Windows-1251 | ~435 B |
-| `ja_mars_shiftjis.bin` | Japanese | Shift-JIS | ~340 B |
-
-Source: excerpts from the Mars Wikipedia article in each language.
+Located in `benchmark/corpus/`: a short excerpt (a few hundred bytes) of each
+Mars and *War and Peace* file listed in [SOURCE.md](SOURCE.md), in the same
+encodings. A benchmark binary falls back to them when a file is missing from
+`data/benchmarks/` (`benchmark/benchmark_fixture.hpp`). `make bench` downloads
+the full corpora first, so it measures those.
 
 ### Large Corpus (downloaded)
 

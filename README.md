@@ -62,7 +62,7 @@ This library operates on **byte-like types** (`char`, `signed char`,
 `unsigned char`, `std::byte`), the types you get from files, sockets, and
 memory-mapped I/O.  It deliberately does not use `char8_t`, `char16_t`, or
 `char32_t` as input types.  This is a different, complementary use case from
-the type-based encoding approach in [P2728R13](https://wg21.link/P2728R13) (Eddie
+the type-based encoding approach in [P2728](https://wg21.link/P2728) (Eddie
 Nolan's Unicode Transcoding paper), which uses distinct character types to
 statically track encoding at the type-system level.
 
@@ -266,14 +266,14 @@ Legend: ✅ implemented · n/a architectural model doesn't support this ·
 | **Encode view** | ✅ `whatwg::encode<C>` | ✅ `encode(codec)` | n/a ¹ | ✅ `views::to_utf8` / `to_utf16` |
 | **Encode or-error view** | ✅ `whatwg::encode_or_error<C>` | ✅ `encode_or_error(codec)` | n/a ¹ | ✅ `views::to_utf8_or_error` |
 | **Transcode pipeline** | ✅ `whatwg::transcode<From,To>` | ✅ `transcode(f,t)` | ✅ `iconv_transcode(f,t,buf)` | ✅ compose views via `\|` |
-| **Bulk decode → container** | ✅ `whatwg::decode_to<C>(r)` | ✅ `decode_to(codec,r)` | n/a ¹ | ✅ `v\|ranges::to<>()` |
-| **Bulk encode → container** | ✅ `whatwg::encode_to<C,Cont>(r)` | ✅ `encode_to(codec,r)` | n/a ¹ | ✅ `v\|ranges::to<>()` |
+| **Bulk decode → container** | ✅ `whatwg::decode_to<C>(r)` | ✅ `decode_to(r,codec)` | n/a ¹ | ✅ `v\|ranges::to<>()` |
+| **Bulk encode → container** | ✅ `whatwg::encode_to<C,Cont>(r)` | ✅ `encode_to(r,codec)` | n/a ¹ | ✅ `v\|ranges::to<>()` |
 | **Bulk transcode → container** | n/a ² | n/a ² | ✅ `iconv_transcode_to(range,f,t)` | n/a ² |
 | **Bulk decode → container or first error** | ✅ `whatwg::decode_to_or_error<C>(r)` | ✅ `decode_to_or_error(r,codec)` | n/a ¹ | 🔴 |
 | **Bulk encode → container or first error** | ✅ `whatwg::encode_to_or_error<C,Cont>(r)` | ✅ `encode_to_or_error<Cont>(r,codec)` | n/a ¹ | 🔴 |
 | **Bulk transcode → container or first error** | n/a ² | n/a ² | ✅ `iconv_transcode_to_or_error(range,f,t)` | n/a ² |
-| **Bulk decode → output iter** | ✅ `whatwg::decode_into<C>(r,out)` | ✅ `decode_into(codec,r,out)` | n/a ¹ | ✅ `ranges::copy(v, out)` |
-| **Bulk encode → output iter** | ✅ `whatwg::encode_into<C>(r,out)` | ✅ `encode_into(codec,r,out)` | n/a ¹ | ✅ `ranges::copy(v, out)` |
+| **Bulk decode → output iter** | ✅ `whatwg::decode_into<C>(r,out)` | ✅ `decode_into(r,codec,out)` | n/a ¹ | ✅ `ranges::copy(v, out)` |
+| **Bulk encode → output iter** | ✅ `whatwg::encode_into<C>(r,out)` | ✅ `encode_into(r,codec,out)` | n/a ¹ | ✅ `ranges::copy(v, out)` |
 | **Bulk transcode → output iter** | n/a ² | n/a ² | ✅ `iconv_transcode_into(range,f,t,out)` | n/a ² |
 | **Null-terminated input** | ✅ `views::null_term(ptr)` | ✅ `views::null_term(ptr)` | ✅ `views::null_term(ptr)` | n/a ³ |
 | **Runtime label lookup** | ✅ `whatwg::get_encoding("utf-8")` | n/a ⁴ | n/a (string labels are the API) | n/a ⁵ |

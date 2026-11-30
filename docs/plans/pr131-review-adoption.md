@@ -20,7 +20,7 @@ headings to keep the review's own anchors; the rest are named here.
 | `ruff-pin-mismatch` | `pyproject.toml` and `.pre-commit-config.yaml` both pin ruff 0.17.2. |
 | `stale-names` | This branch.  `README.md` footnote 5 says "codec" again; `docs/benchmarks/README.md` and `PLATFORM_NOTES.md` use `whatwg::transcode` and `whatwg::decode`; `docs/p2728-alignment.md` describes the current code in current names and P5-Step 3c's in its own; `CLAUDE.md`'s architecture section describes the `whatwg/` layout. |
 | [x-user-defined-encoder](../review-findings-2026-10-30-pr131.md#x-user-defined-encoder) | `whatwg::encoder<x_user_defined>` implements the Standard's encoder: an ASCII code point is its own byte, U+F780 to U+F7FF are 0x80 to 0xFF, anything else is an error.  It models `single_byte_text_encoder`, so its views are random access.  `has_encoder` and `transcode_string` accept it, and the wording no longer says the Standard defines no such encoder. |
-| `decode-state-constraint-leak` | `flush` is constrained on the exposition-only `$has-decode-state$<C>`, and the decoder's Remarks say which encodings it holds for.  Still showing `detail::` in the synopsis, and not raised by the review: the types of the exposition-only `$state$` members of `whatwg::decoder` and `whatwg::encoder`. |
+| `decode-state-constraint-leak` | `flush` is constrained on the exposition-only `$has-decode-state$<C>`, and the decoder's Remarks say which encodings it holds for.  Still showing `detail::` in the synopsis, and not raised by the review: the types of the exposition-only `$state$` members of `whatwg::decoder` and `whatwg::encoder`.  **Resolved, 2026-11-27**: they are the exposition-only `$decode-state-t$<C>` and `$encode-state-t$<C>` (#175). |
 | `encoding-standard-review-draft` | [intro.refs] names the June 2025 Review Draft.  The five commits between it and the commit the tables come from are meta and editorial.  Recorded in [encoding-standard-reference](../decisions.md#encoding-standard-reference). |
 | `text-encoding-cast` | "Why Not `text_encoding::id`?" now says no cast between the enumerations can be correct: several ids land on one encoding, and three encodings have none. |
 | `label-matching-quote` | The same section quotes the Encoding Standard's note that its label matching is stricter than UTS #22, for compatibility with deployed content. |
@@ -158,8 +158,10 @@ Still open:
   measured against `transcode_string`'s old `switch`.  The fold-based dispatch
   may compile differently, so re-run the dispatch benchmark with Stage 5's
   measurements before the figure is published again.
-- The exposition-only members of `dynamic_decoder` and `dynamic_encoder` show
-  a `detail::` type in the synopsis, as `whatwg::decoder`'s `$state$` does.
+- ~~The exposition-only members of `dynamic_decoder` and `dynamic_encoder` show
+  a `detail::` type in the synopsis, as `whatwg::decoder`'s `$state$` does.~~
+  **Resolved, 2026-11-27**: they are `$decoder-variant$` and
+  `$encoder-variant$` (#175).
 
 ## Not actionable
 

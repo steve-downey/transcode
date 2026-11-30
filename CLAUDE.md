@@ -83,6 +83,7 @@ A compile-time implementation of the [WHATWG Encoding Standard](https://encoding
 - **`codec_concepts.hpp`** — `text_decoder`, `text_encoder`, `flushable_text_decoder`, `flushable_text_encoder`, `bom_aware_text_decoder`, `single_byte_text_decoder`, `single_byte_text_encoder`. The contract: `decode_one(iter, sentinel) → decode_result`, `encode_one(cp) → encode_result`, and optionally `flush()`, `decode_first(iter, sentinel)`, `decode_byte(byte)` and `encode_byte(scalar)`. `codec_result.hpp` defines the result structs.
 - **`detail/table_codec.hpp`** + **`detail/single_byte*.hpp`** — table-driven single-byte codec engine.
 - **Per-codec implementations** in `detail/`: `utf8.hpp`, `utf8_encode.hpp`, `utf16.hpp`, `utf32.hpp`, `big5.hpp`, `gb18030.hpp`, `gbk.hpp`, `shift_jis.hpp`, `euc_jp.hpp`, `euc_kr.hpp`, `iso2022jp.hpp`, `x_user_defined.hpp`, plus the single-byte tables and `reverse_index.hpp`.
+- **`whatwg/dynamic_codec.hpp`** — `whatwg::dynamic_decoder` / `whatwg::dynamic_encoder`, codec objects for an encoding chosen at run time. The runtime overloads of the bulk helpers and `transcode_string` dispatch through them (`detail/whatwg_dispatch.hpp`).
 - **`whatwg/label.hpp`** — `whatwg::get_encoding(label)`: WHATWG label → `whatwg::encoding` lookup (e.g. `"latin1"` → `windows_1252`). The table behind it, `detail/labels.hpp`, is **generated** by `tools/generate_labels.py`; do not hand-edit. **`whatwg/text_encoding.hpp`** bridges to `std::text_encoding::id` both ways (`get_encoding(id)`, `to_text_encoding_id(e)`).
 - **`whatwg/bom_sniff.hpp`** — `whatwg::bom_sniff`, the Standard's "BOM sniff". Requires a `forward_range`, since it peeks without consuming.
 - **`whatwg/transcode_string.hpp`** — eager `whatwg::transcode_string(src, from, to)` over the views, with a label-string overload; returns `optional<string>`, empty when `to` has no encoder.
@@ -115,7 +116,7 @@ Python tools have their own pytest suite under `tools/tests/` (run via `make pyt
 
 ### Benchmarks
 
-`benchmark/` holds Google Benchmark suites and baseline comparisons against `iconv`, `std::codecvt`, `simdutf`, and Rust `encoding_rs` (FFI in `benchmark/encoding_rs_bench/`), with corpora in `benchmark/corpus/`. See `docs/benchmarks/RUNNING.md`.
+`benchmark/` holds Catch2 benchmark suites and baseline comparisons against `iconv`, `std::codecvt`, `simdutf`, and Rust `encoding_rs` (FFI in `benchmark/encoding_rs_bench/`). Short samples are checked in under `benchmark/corpus/`; `make bench` downloads the full corpora into `data/benchmarks/` (sources in `docs/benchmarks/SOURCE.md`). See `docs/benchmarks/RUNNING.md`.
 
 ## Testing Conventions
 
