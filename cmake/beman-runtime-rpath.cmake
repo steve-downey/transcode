@@ -25,11 +25,7 @@ include_guard(GLOBAL)
 # defined: the probe needs the compiler CMake detected, and targets copy
 # `CMAKE_BUILD_RPATH` when they are created.
 
-if(
-    WIN32
-    OR APPLE
-    OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$"
-)
+if(WIN32 OR APPLE OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
     return()
 endif()
 
@@ -59,14 +55,14 @@ if(
     AND EXISTS "${_beman_runtime_libstdcxx}"
 )
     file(REAL_PATH "${_beman_runtime_libstdcxx}" _beman_runtime_libstdcxx)
-    cmake_path(
-        GET _beman_runtime_libstdcxx
-        PARENT_PATH _beman_runtime_libdir
-    )
+    cmake_path(GET _beman_runtime_libstdcxx PARENT_PATH _beman_runtime_libdir)
     if(NOT _beman_runtime_libdir IN_LIST CMAKE_BUILD_RPATH)
         list(APPEND CMAKE_BUILD_RPATH "${_beman_runtime_libdir}")
     endif()
-    message(STATUS "C++ runtime for build-tree binaries: ${_beman_runtime_libdir}")
+    message(
+        STATUS
+        "C++ runtime for build-tree binaries: ${_beman_runtime_libdir}"
+    )
 endif()
 
 unset(_beman_runtime_probe)
