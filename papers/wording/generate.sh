@@ -25,7 +25,10 @@
 #               it is a reporting target and not part of `make wording`.
 #
 # Environment:
-#   SPECGEN                       the specgen executable (default: `specgen`)
+#   SPECGEN                       the specgen executable (default: `specgen`
+#                                 on PATH).  The Make targets set it to the
+#                                 venv's copy, the version pinned in
+#                                 pyproject.toml.
 #   BEMAN_TRANSCODE_BUILD_INCLUDE the build tree's include directory, which is
 #                                 where CMake writes config_generated.hpp.
 #                                 Added to the parse only when it exists; the
@@ -98,7 +101,6 @@ authored_files() {
 generate.sh
 inputs-check.sh
 README.md
-specgen-ref
 inputs.sha256
 PENDING
 FILES
@@ -234,9 +236,9 @@ fi
 
 specgen=${SPECGEN:-specgen}
 command -v "$specgen" >/dev/null 2>&1 || {
-    echo "generate.sh: '$specgen' not found on PATH." >&2
-    echo "  beman.specgen builds it; see ~/src/specgen/main/docs/building.md." >&2
-    echo "  Set SPECGEN=<path> to use a build tree copy." >&2
+    echo "generate.sh: '$specgen' not found." >&2
+    echo "  'make venv' installs the beman-specgen pinned in pyproject.toml;" >&2
+    echo "  run through the Make targets, or set SPECGEN=<path>." >&2
     exit 1
 }
 

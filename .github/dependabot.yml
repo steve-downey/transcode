@@ -39,8 +39,22 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     multi-ecosystem-group: "python-tools"
+    # Every tool but beman-specgen, which is left out so that it gets a pull
+    # request of its own.  A specgen bump can change the generated wording, and
+    # CI's `make wording-check` fails it until `make wording` is run and
+    # committed on that pull request; in the group, that would hold up every
+    # other tool's bump.  A tool added to pyproject.toml and not listed here
+    # also gets a pull request of its own, which is safe, just noisier.
     patterns:
-      - "*"
+      - "cmake"
+      - "gcovr"
+      - "mbake"
+      - "mypy"
+      - "ninja"
+      - "pre-commit"
+      - "pytest"
+      - "ruff"
+      - "shellcheck-py"
     # clang-format and clang-tidy are pinned to the same LLVM release, and
     # tools/tests/test_tool_versions.py requires it. Their PyPI wheels are not
     # published together: clang-format 23.1.5 existed while clang-tidy stopped

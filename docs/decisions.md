@@ -107,6 +107,10 @@ is invisible to that wildcard.
   are not output; both its own cleanup and `wording-check`'s diff read it,
   after a wildcard cleanup deleted the README and the diff then called the
   fragments stale.
+- 2026-11-30 — `specgen-ref` is gone: specgen is pinned as the
+  `beman-specgen` wheel in `pyproject.toml`, so the authored files are
+  `README.md`, `inputs-check.sh` and `PENDING` (plus the generated
+  `inputs.sha256`, which the list also excludes from cleanup).
 
 ---
 

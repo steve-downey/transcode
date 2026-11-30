@@ -352,13 +352,20 @@ fragment.
   declaration was missing from the `[transcode.syn]` synopsis, and
   `--validate` reported it as undescribed.  An `\omit` on the friend
   declaration did not help.
-- **[specgen#446](https://github.com/steve-downey/specgen/issues/446) — item
-  declarations wrapped at 120 columns are clipped in the PDF.**  Filed
+- ~~**[specgen#446](https://github.com/steve-downey/specgen/issues/446) — item
+  declarations wrapped at 120 columns are clipped in the PDF.**~~  **Closed and
+  adopted** (specgen 0.58.0, which wraps wording code at the draft's 97
+  columns and sets the code blocks in a smaller size).  Filed
   2026-11-26 against `bdd04d9`, the current pin.  specgen wraps item
   declarations at 120 columns, while the mpark/wg21 PDF shows about 100 and
   does not wrap.  `text_decoder` in `[transcode.codec.reqs]` stops at
   `const unsigned c`, and LaTeX reports no overfull box.  The HTML scrolls
-  and is complete.  Regenerate when it lands.
+  and is complete.
+- **specgen is a wheel now.**  From 0.58.0 (2026-11-30) the pin is
+  `beman-specgen` in `pyproject.toml` rather than a commit in
+  `papers/wording/specgen-ref`, `make venv` installs it, and CI runs
+  `make wording-check` on every pull request.  See
+  `papers/wording/README.md`.
 
 
 ## Risks

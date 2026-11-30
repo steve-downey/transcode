@@ -83,21 +83,17 @@ jobs:
         run: |
           source .venv/bin/activate
           make coverage
-      # The per-pull-request half of the wording drift gate. It hashes the
-      # headers the paper's wording is generated from and fails when they have
-      # moved without a regeneration, which needs no specgen and takes no time.
-      # A header named in papers/wording/PENDING is allowed to be ahead; the
-      # wording_pending job below is what keeps such an entry from becoming
-      # permanent.
-      #
-      # The other half -- regenerate everything and diff -- does need a
-      # specgen, and has no workflow: one was written, run, and removed, for
-      # the reasons in papers/wording/README.md. `make wording-check` is local.
-      - name: Wording inputs
+      # Regenerate the paper's wording from the headers and diff it against
+      # what is committed. The specgen that does it is the beman-specgen wheel
+      # pinned in pyproject.toml, which `make venv` installed above, so this
+      # builds nothing and checks out no second repository. A header changed
+      # without `make wording`, or a specgen bump whose output was not
+      # committed, fails here. See papers/wording/README.md.
+      - name: Wording
         shell: bash
         run: |
           source .venv/bin/activate
-          make wording-inputs-check
+          make wording-check
       - name: Lint
         shell: bash
         run: |

@@ -1,3 +1,7 @@
+```{=latex}
+\begingroup\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},fontsize=\small}
+```
+
 ::: wording
 
 ## Codec requirements [transcode.codec.reqs] {-}
@@ -8,7 +12,8 @@
 
 ```cpp
 template<typename C>
-  concept text_decoder = semiregular<C> && requires(C& c, const unsigned char*& iter, const unsigned char* sentinel) {
+  concept text_decoder = semiregular<C> && requires(C& c, const unsigned char*& iter,
+                                                    const unsigned char* sentinel) {
     { c.decode_one(iter, sentinel) } -> same_as<decode_result>;
   };
 ```
@@ -19,9 +24,10 @@ template<typename C>
 
 ```cpp
 template<typename C>
-  concept single_byte_text_decoder = text_decoder<C> && requires(const C& c, unsigned char byte) {
-    { c.decode_byte(byte) } -> same_as<char32_t>;
-  };
+  concept single_byte_text_decoder =
+      text_decoder<C> && requires(const C& c, unsigned char byte) {
+        { c.decode_byte(byte) } -> same_as<char32_t>;
+      };
 ```
 
 [#]{.pnum} *Remarks*: A type models `single_byte_text_decoder` if each byte decodes to one scalar value independently of every other: `c.decode_byte(byte)` returns what `byte` alone decodes to, and U+FFFD if it decodes to nothing.  For byte values `0x80` and above, U+FFFD is reserved as that "decodes to nothing" signal; the author of such a codec cannot map one of those bytes to U+FFFD itself.  A view over such a codec is a `random_access_range`, since the *n*th element is the *n*th byte.
@@ -55,10 +61,10 @@ template<typename C>
 
 ```cpp
 template<typename C>
-  concept bom_aware_text_decoder =
-      text_decoder<C> && requires(C& c, const unsigned char*& iter, const unsigned char* sentinel) {
-        { c.decode_first(iter, sentinel) } -> same_as<decode_result>;
-      };
+  concept bom_aware_text_decoder = text_decoder<C> && requires(C& c, const unsigned char*& iter,
+                                                               const unsigned char* sentinel) {
+    { c.decode_first(iter, sentinel) } -> same_as<decode_result>;
+  };
 ```
 
 [#]{.pnum} *Remarks*: A type models `bom_aware_text_decoder` if it decodes the start of a text differently from the rest, as a decoder that discards a leading byte order mark does.  `c.decode_first(iter, sentinel)` is called instead of `decode_one` for the first element of a non-empty input, once, and has the same contract.  A codec that does not model this concept has `decode_one` called for every element.
@@ -73,3 +79,7 @@ template<typename C>
 [#]{.pnum} *Remarks*: A type models `flushable_text_encoder` if it can owe output after the last scalar value, as an encoding with shift states must return to its initial state.  `c.flush()` is called when the input is exhausted, and again after each engaged result, until it returns `nullopt`.  It returns the bytes the codec still owes, or `nullopt` if it owes nothing.  A codec that does not model this concept is asked for nothing at the end of the input.  An engaged result with `count == 0` and `is_error` false owes nothing and ends the view.  An error result's bytes are used as an `encode_one` error's are.
 
 :::
+
+```{=latex}
+\endgroup
+```
