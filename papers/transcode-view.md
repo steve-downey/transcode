@@ -73,6 +73,9 @@ The design changed, and the wording is regenerated from the reference implementa
 - `decode_to_or_error` and `encode_to_or_error` collect a whole text or return the first error, in WHATWG and codec-object forms.
   They are the eager counterparts of the `_or_error` views, as `iconv_transcode_to_or_error` already was for the `iconv` adaptor.
 - [The Codec Protocol Is a Coalgebra](#the-codec-protocol-is-a-coalgebra) names the shape the codec concepts have, and derives from it the decisions the rest of the rationale argues one at a time.
+- The decode and encode views' iterators follow P2728's.
+  Over a forward base, `iterator_category` is `input_iterator_tag`, `base()` returns the start of the input that produced the current element, and `base_code_units()` returns that input as a subrange.
+  Over an input-only base the iterators have none of the three.
 - The namespace and `single_byte_text_encoder` are open questions for SG16.
 
 ### Wording
