@@ -79,7 +79,8 @@ statically tracks the encoding.</p>
 transcoding: it decodes byte-like I/O (<code>char</code>,
 <code>signed char</code>, <code>unsigned char</code>,
 <code>std::byte</code>) to <code>char32_t</code> code points, where the
-codec is selected at compile time from the <code>codec</code> enum but
+encoding is selected at compile time from <code>whatwg::encoding</code>,
+or at run time through <code>whatwg::dynamic_decoder</code>, but
 corresponds to a runtime/protocol fact (HTTP <code>Content-Type</code>,
 BOM sniff, DB column metadata, an <code>iconv</code> label). It also
 wraps system <code>iconv</code>.</p>
@@ -330,8 +331,8 @@ SIMD/throughput.</li>
 <code>decode_view</code> and <code>encode_view</code> over a single-byte
 codec model <code>random_access_range</code> rather than a uniform
 floor.</li>
-<li><strong>Same-codec transcode is not a no-op</strong> (it sanitizes)
-— README §6.2 mirrors P2728 §6.2.</li>
+<li><strong>Same-codec transcode is not a no-op</strong> (it sanitizes),
+as in P2728 §6.2.</li>
 </ul>
 <h2 id="where-it-diverges-and-how-to-track">Where it diverges, and how
 to track</h2>
@@ -488,8 +489,9 @@ href="#base-position">base-position</a>).</label></li>
 <code>operator()</code> <code>static</code> (C++23) — small
 QoI.</label></li>
 <li><label><input type="checkbox" />Update the paper's related-work
-citation and the README link from P2728R13 to R17, and add R14–R17 to
-the bibliography.</label></li>
+citation from P2728R13 to R17, and add R14–R17 to the bibliography. (The
+README now links P2728 without a revision, since R17 has design approval
+and later revisions should be spelling only.)</label></li>
 </ul>
 <h2 id="future-bolt-ons-that-the-model-leaves-open">Future bolt-ons that
 the model leaves open</h2>
@@ -497,6 +499,6 @@ the model leaves open</h2>
 <li>A SIMD/bulk "kind" or separate view, kept out of the lazy
 <code>operator++</code>.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/p2728-alignment.md">docs/p2728-alignment.md</a> at e3c74139df5f.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/p2728-alignment.md">docs/p2728-alignment.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>

@@ -101,7 +101,9 @@ encoder.</td>
 which encodings it holds for. Still showing <code>detail::</code> in the
 synopsis, and not raised by the review: the types of the exposition-only
 <code>$state$</code> members of <code>whatwg::decoder</code> and
-<code>whatwg::encoder</code>.</td>
+<code>whatwg::encoder</code>. <strong>Resolved, 2026-11-27</strong>:
+they are the exposition-only <code>$decode-state-t$&lt;C&gt;</code> and
+<code>$encode-state-t$&lt;C&gt;</code> (#175).</td>
 </tr>
 <tr>
 <td><code>encoding-standard-review-draft</code></td>
@@ -295,10 +297,35 @@ was measured against <code>transcode_string</code>'s old
 <code>switch</code>. The fold-based dispatch may compile differently, so
 re-run the dispatch benchmark with Stage 5's measurements before the
 figure is published again.</li>
-<li>The exposition-only members of <code>dynamic_decoder</code> and
+<li><del>The exposition-only members of <code>dynamic_decoder</code> and
 <code>dynamic_encoder</code> show a <code>detail::</code> type in the
 synopsis, as <code>whatwg::decoder</code>'s <code>$state$</code>
-does.</li>
+does.</del> <strong>Resolved, 2026-11-27</strong>: they are
+<code>$decoder-variant$</code> and <code>$encoder-variant$</code>
+(#175).</li>
+</ul>
+<h3 id="carried-over-from-the-sg16-response">Carried over from the SG16
+response</h3>
+<p>The SG16 response's plan (<code>docs/plans/sg16-index.md</code>,
+deleted once the response merged; <a
+href="https://github.com/steve-downey/transcode/blob/e3c74139df5f040d58107d8883128680ee5f8180/docs/plans/sg16-index.md#follow-ups">last
+version</a>) left two follow-ups open:</p>
+<ul>
+<li>The five adaptor functions (<code>decode</code>,
+<code>decode_or_error</code>, <code>encode</code>,
+<code>encode_or_error</code>, <code>transcode(from, to)</code>) are
+declared <code>auto</code> to keep the closure types out of
+<code>[transcode.syn]</code>, and render as <code>auto</code> there,
+whereas variable templates declared <code>auto</code> render
+<code>$unspecified$</code>. They should read <code>$see below$</code>.
+<a href="https://github.com/steve-downey/specgen/issues/6">specgen#6</a>
+(<code>\seebelow</code> on a trailing return type) is closed, so this
+may now be markup only.</li>
+<li>Upstream Beman infrastructure: the toolchain files'
+<code>RELWITHDEBINFO_INIT</code> approach yields <code>-O3 -O2</code>
+for every Beman library. This repository works around it with the
+<code>_release-o3-base</code> preset. Reporting it upstream is the
+maintainer's call.</li>
 </ul>
 <h2 id="not-actionable">Not actionable</h2>
 <ul>
@@ -308,6 +335,6 @@ the next design question, not a defect.</li>
 <li>The random-access iterators compare by position only. Consistent
 with the single-byte codecs being stateless.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/pr131-review-adoption.md">docs/plans/pr131-review-adoption.md</a> at e3c74139df5f.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/pr131-review-adoption.md">docs/plans/pr131-review-adoption.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>

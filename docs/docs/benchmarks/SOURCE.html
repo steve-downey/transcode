@@ -4,8 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Benchmark Corpora — Wikipedia Mars Article -
-beman.transcode</title>
+  <title>Benchmark Corpora - beman.transcode</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -94,76 +93,101 @@ beman.transcode</title>
 <nav class="site-nav"><a href="../../index.html">beman.transcode</a> <a href="../../doxygen/index.html">Doxygen</a> <a href="../../mrdocs/index.html">MrDocs</a> <a href="../../paper/transcode-view.html">Paper</a> <span class="site-nav-path">docs/benchmarks/SOURCE.md</span></nav>
 <nav id="TOC" role="doc-toc">
 <ul>
-<li><a href="#benchmark-corpora--wikipedia-mars-article"
-id="toc-benchmark-corpora--wikipedia-mars-article">Benchmark Corpora —
-Wikipedia Mars Article</a>
+<li><a href="#benchmark-corpora" id="toc-benchmark-corpora">Benchmark
+Corpora</a>
 <ul>
-<li><a href="#purpose" id="toc-purpose">Purpose</a></li>
-<li><a href="#source" id="toc-source">Source</a></li>
-<li><a href="#license" id="toc-license">License</a></li>
-<li><a href="#encoding-conversions"
-id="toc-encoding-conversions">Encoding Conversions</a></li>
-<li><a href="#fallback-corpus" id="toc-fallback-corpus">Fallback
-Corpus</a></li>
-<li><a href="#manifest" id="toc-manifest">Manifest</a></li>
+<li><a href="#corpus-files" id="toc-corpus-files">Corpus files</a></li>
+<li><a href="#sources-and-licenses"
+id="toc-sources-and-licenses">Sources and licenses</a></li>
+<li><a href="#checked-in-samples" id="toc-checked-in-samples">Checked-in
+samples</a></li>
 </ul></li>
 </ul>
 </nav>
-<h1 id="benchmark-corpora--wikipedia-mars-article">Benchmark Corpora —
-Wikipedia Mars Article</h1>
-<p>Pristine-ish corpus data. <strong>Do not edit manually.</strong> To
-refresh: <code>uv run tools/download_benchmark_corpora.py</code></p>
-<h2 id="purpose">Purpose</h2>
-<p>Real-world text corpora for Unicode transcoding performance
-benchmarks. Each corpus targets a specific encoding stress pattern:</p>
+<h1 id="benchmark-corpora">Benchmark Corpora</h1>
+<p>Where the benchmark texts come from, and under what terms.
+<code>uv run tools/download_benchmark_corpora.py</code> fetches them
+into <code>data/benchmarks/</code> (gitignored) and writes
+<code>data/benchmarks/SOURCE.md</code> there, with the retrieval date,
+each file's size, and its SHA-256. That generated file is the record for
+a given download; this one describes the set.</p>
+<h2 id="corpus-files">Corpus files</h2>
 <table>
 <thead>
 <tr>
-<th>Language</th>
-<th>Encoding stress</th>
-<th>Files</th>
+<th>Source</th>
+<th>UTF-8 text</th>
+<th>Derived encodings</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>English</td>
-<td>ASCII-heavy UTF-8</td>
+<td>Wikipedia "Mars", English</td>
 <td><code>en_mars_utf8.txt</code></td>
+<td></td>
 </tr>
 <tr>
-<td>Arabic</td>
-<td>Mixed 1/2-byte UTF-8</td>
+<td>Wikipedia "Mars", Arabic</td>
 <td><code>ar_mars_utf8.txt</code></td>
+<td></td>
 </tr>
 <tr>
-<td>Russian</td>
-<td>Cyrillic UTF-8 / windows-1251</td>
-<td><code>ru_mars_utf8.txt</code>,
-<code>ru_mars_windows1251.bin</code></td>
+<td>Wikipedia "Mars", Russian</td>
+<td><code>ru_mars_utf8.txt</code></td>
+<td><code>ru_mars_windows1251.bin</code></td>
 </tr>
 <tr>
-<td>Japanese</td>
-<td>CJK UTF-8 / Shift-JIS</td>
-<td><code>ja_mars_utf8.txt</code>,
-<code>ja_mars_shiftjis.bin</code></td>
+<td>Wikipedia "Mars", Japanese</td>
+<td><code>ja_mars_utf8.txt</code></td>
+<td><code>ja_mars_shiftjis.bin</code>, <code>ja_mars_eucjp.bin</code>,
+<code>ja_mars_iso2022jp.bin</code></td>
+</tr>
+<tr>
+<td>Wikipedia "Mars", Chinese (<code>zh-tw</code> variant)</td>
+<td><code>zh_mars_utf8.txt</code></td>
+<td><code>zh_mars_gb18030.bin</code>,
+<code>zh_tw_mars_big5.bin</code></td>
+</tr>
+<tr>
+<td>Wikipedia "Mars", Korean</td>
+<td><code>ko_mars_utf8.txt</code></td>
+<td><code>ko_mars_euckr.bin</code></td>
+</tr>
+<tr>
+<td>Project Gutenberg, <em>War and Peace</em></td>
+<td><code>war_and_peace_utf8.txt</code></td>
+<td><code>war_and_peace_utf16le.bin</code>,
+<code>war_and_peace_utf16be.bin</code></td>
+</tr>
+<tr>
+<td>Aozora Bunko, <em>Tale of Genji</em> 源氏物語</td>
+<td><code>genji_monogatari_utf8.txt</code></td>
+<td><code>genji_monogatari_shiftjis.bin</code>,
+<code>genji_monogatari_eucjp.bin</code></td>
+</tr>
+<tr>
+<td>Wikisource, <em>Journey to the West</em> 西遊記</td>
+<td><code>xiyouji_utf8.txt</code></td>
+<td><code>xiyouji_gb18030.bin</code>, <code>xiyouji_big5.bin</code></td>
 </tr>
 </tbody>
 </table>
-<h2 id="source">Source</h2>
-<p><strong>Wikipedia</strong>, <a
-href="https://www.wikipedia.org/">https://www.wikipedia.org/</a>
-Article: "Mars" (planet), retrieved via the MediaWiki API:</p>
-<pre><code>https://{lang}.wikipedia.org/w/api.php?action=query&amp;titles=Mars&amp;prop=extracts&amp;explaintext=true&amp;format=json</code></pre>
-<p>Languages: <code>en</code>, <code>ar</code>, <code>ru</code>,
-<code>ja</code></p>
-<h2 id="license">License</h2>
-<p>Content is available under the <strong>Creative Commons
-Attribution-ShareAlike 4.0 International License</strong> (CC BY-SA
-4.0). See <a
-href="https://creativecommons.org/licenses/by-sa/4.0/">https://creativecommons.org/licenses/by-sa/4.0/</a></p>
-<p><strong>Attribution required (CC BY-SA 4.0):</strong> Wikipedia
-contributors, "Mars", Wikipedia, The Free Encyclopedia.</p>
-<h3 id="bibtex">BibTeX</h3>
+<p>The derived files are produced from the UTF-8 text by Python's
+standard codecs, with <code>errors="replace"</code>. Characters outside
+the target encoding are replaced with <code>?</code> (0x3F).</p>
+<p>The Chinese Mars article is fetched in its <code>zh-tw</code> variant
+so that its Traditional characters convert to Big5.</p>
+<h2 id="sources-and-licenses">Sources and licenses</h2>
+<p><strong>Wikipedia, "Mars".</strong> Retrieved through the MediaWiki
+API as a plain-text extract:</p>
+<pre><code>https://{lang}.wikipedia.org/w/api.php?action=query&amp;titles={title}&amp;prop=extracts&amp;explaintext=true&amp;format=json</code></pre>
+<p>The Arabic, Japanese, Chinese and Korean articles are requested by
+their native titles (المريخ, 火星, 火星, 화성), because "Mars" does not
+redirect there. Content is under the Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0), <a
+href="https://creativecommons.org/licenses/by-sa/4.0/">https://creativecommons.org/licenses/by-sa/4.0/</a>.
+Attribution: Wikipedia contributors, "Mars", Wikipedia, The Free
+Encyclopedia.</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">wikipedia</span>-<span class="ot">mars</span>-<span class="ot">en</span>,</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>        = {Mars},</span>
@@ -173,25 +197,27 @@ class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb2-1"><a hr
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">note</span>         = {Retrieved via MediaWiki API, plain text extract},</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">license</span>      = {CC-BY-SA-4.0}</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<h2 id="encoding-conversions">Encoding Conversions</h2>
-<p>The binary files (<code>*.bin</code>) are derived from the UTF-8
-sources by Python's standard codec:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>text.encode(<span class="st">&quot;windows-1251&quot;</span>, errors<span class="op">=</span><span class="st">&quot;replace&quot;</span>)  <span class="co"># -&gt; ru_mars_windows1251.bin</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>text.encode(<span class="st">&quot;shift_jis&quot;</span>, errors<span class="op">=</span><span class="st">&quot;replace&quot;</span>)  <span class="co"># -&gt; ja_mars_shiftjis.bin</span></span></code></pre></div>
-<p>Characters outside the target encoding are replaced with
-<code>?</code> (0x3F).</p>
-<h2 id="fallback-corpus">Fallback Corpus</h2>
-<p><code>benchmark/corpus/</code> contains short (~100-500 byte)
-hand-written representative samples checked into the repository. These
-allow <code>make bench</code> to work without network access.</p>
-<p>The full corpora (hundreds of KB each) live in
-<code>data/benchmarks/</code> (gitignored) and are populated by running
-<code>uv run tools/download_benchmark_corpora.py</code>.</p>
-<h2 id="manifest">Manifest</h2>
-<p><code>data/benchmarks/corpus_manifest.json</code> is generated by the
-download tool and records file, language, encoding, byte count, and
-SHA-256 for each corpus file.</p>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/benchmarks/SOURCE.md">docs/benchmarks/SOURCE.md</a> at e3c74139df5f.</footer>
+<p><strong>Project Gutenberg, <em>War and Peace</em></strong> (ebook
+2600), <a
+href="https://www.gutenberg.org/ebooks/2600">https://www.gutenberg.org/ebooks/2600</a>.
+Leo Tolstoy, translated by Louise and Aylmer Maude. Public domain in the
+USA; see <a
+href="https://www.gutenberg.org/policy/license.html">https://www.gutenberg.org/policy/license.html</a>.</p>
+<p><strong>Aozora Bunko, <em>Tale of Genji</em></strong> (源氏物語), <a
+href="https://www.aozora.gr.jp/">https://www.aozora.gr.jp/</a>. Murasaki
+Shikibu, in Yosano Akiko's modern Japanese version (1912–1913), all 56
+chapters. Public domain in Japan.</p>
+<p><strong>Chinese Wikisource, <em>Journey to the West</em></strong>
+(西遊記), <a
+href="https://zh.wikisource.org/wiki/西遊記">https://zh.wikisource.org/wiki/西遊記</a>.
+Wu Cheng'en, 16th century, all 100 chapters. The text is public domain;
+Wikisource's content is under CC BY-SA 4.0.</p>
+<h2 id="checked-in-samples">Checked-in samples</h2>
+<p><code>benchmark/corpus/</code> holds a short excerpt of each Mars and
+<em>War and Peace</em> file. A benchmark binary falls back to them when
+a file is missing from <code>data/benchmarks/</code>;
+<code>make bench</code> downloads the full corpora first, so it measures
+those.</p>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/benchmarks/SOURCE.md">docs/benchmarks/SOURCE.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>

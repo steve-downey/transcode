@@ -57,17 +57,14 @@ not settled here</a></li>
 
 <h1 id="wording-outline">Wording outline</h1>
 <p>The clause tree the paper's wording is generated into, and the map
-from it back to the headers. This is the contract the markup steps
-(<code>docs/plans/p5-step4-*</code> through <code>p5-step9-*</code>)
-follow: a stable name, a title, a depth and an expos/omit decision are
+from it back to the headers. This is the contract the header markup
+follows: a stable name, a title, a depth and an expos/omit decision are
 settled here once, because each of them is simultaneously a clause
 identifier, a fragment filename, an <code>{- .sref}</code> span and an
 ordering key. Changing one later renames a file, a heading and a
 cross-reference at once.</p>
 <p>See <a href="decisions.html"><code>docs/decisions.md</code></a> for
-the questions this phase has settled and
-<code>docs/plans/phase5-index.md</code> for the plan and the state of
-the <code>beman.specgen</code> defects the steps below depend on.</p>
+the questions this phase has settled.</p>
 <h2 id="how-the-tree-maps-onto-fragments">How the tree maps onto
 fragments</h2>
 <p><code>--split</code> writes one fragment per
@@ -126,8 +123,8 @@ which is the order the compiler needs and need not match.</p>
 <td>2</td>
 <td>Header <code>&lt;transcode&gt;</code> synopsis</td>
 <td>everything below, gathered</td>
-<td><code>transcode.hpp</code>'s region and the sixteen headers included
-in it, done 2026-09-07</td>
+<td><code>transcode.hpp</code>'s region and the headers included in it,
+done 2026-09-07</td>
 </tr>
 <tr>
 <td><code>transcode.errors</code></td>
@@ -249,7 +246,7 @@ response</td>
 <tr>
 <td><code>transcode.whatwg.decode</code></td>
 <td>2</td>
-<td>Decoding adaptors</td>
+<td>Decoding views</td>
 <td>the two variable templates <code>whatwg::decode&lt;C&gt;</code> /
 <code>whatwg::decode_or_error&lt;C&gt;</code>, each the codec-object
 adaptor over <code>whatwg::decoder&lt;C&gt;</code></td>
@@ -259,7 +256,7 @@ step 09 of the SG16 response</td>
 <tr>
 <td><code>transcode.whatwg.encode</code></td>
 <td>2</td>
-<td>Encoding adaptors</td>
+<td>Encoding views</td>
 <td>the two variable templates <code>whatwg::encode&lt;C&gt;</code> /
 <code>whatwg::encode_or_error&lt;C&gt;</code>, each the codec-object
 adaptor over <code>whatwg::encoder&lt;C&gt;</code></td>
@@ -298,7 +295,8 @@ likewise in both forms</td>
 <tr>
 <td><code>transcode.iconv.iterator</code></td>
 <td>3</td>
-<td>The two iconv iterators</td>
+<td>Classes <code>iconv_transcode_view::iterator</code> and
+<code>iconv_transcode_or_error_view::iterator</code></td>
 <td><code>iconv_transcode_view::$iterator$</code>,
 <code>iconv_transcode_or_error_view::$iterator$</code></td>
 <td>the same headers, done 2026-09-08</td>
@@ -640,6 +638,6 @@ perform. A single enumeration would have to either drop the distinction
 or carry both sets, and the second is two vocabularies with one name.
 See <code>docs/p2728-alignment.md</code>.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/wording-outline.md">docs/wording-outline.md</a> at e3c74139df5f.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/wording-outline.md">docs/wording-outline.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>

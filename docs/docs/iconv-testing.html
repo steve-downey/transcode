@@ -187,9 +187,15 @@ handle <code>EILSEQ</code> and in which encodings they know about at
 all.</p>
 <p>The view therefore takes its three <code>iconv</code> entry points
 through the <code>iconv_functions</code> struct, so a test can
-substitute its own. <code>tests/beman/transcode/iconv_mock.hpp</code> is
-that substitute: it exercises the API contract without depending on the
-platform's tables.</p>
+substitute its own. <code>tests/beman/transcode/iconv_mock.hpp</code>
+holds those substitutes. Each one exercises one part of the API contract
+without depending on the platform's tables: <code>mock_iconv</code>
+passes bytes through, and <code>mock_iconv_e2big</code>,
+<code>mock_iconv_eilseq</code>, <code>mock_iconv_flush_einval</code>,
+<code>mock_iconv_stateful</code> and their siblings each force one error
+or one shift-state path. The sketch below folds several of those
+behaviors into one function, to show the shape; it is not the code in
+that header.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cerrno&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstdint&gt;</span></span>
@@ -238,12 +244,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <hr />
 <h2 id="3-testing-execution-plan">3. Testing Execution Plan</h2>
 <p>Three steps. Build the pipeline —
-<code>auto transcoded = input_bytes | views::iconv_transcode("UTF-8", "UTF-16");</code>.
+<code>auto transcoded = input_bytes | iconv_transcode("UTF-8", "UTF-16", std::span(buffer));</code>.
 Force <code>EINVAL</code> across chunk boundaries by running the test
 vectors through <code>std::views::chunk</code> before piping them into
 the transcode view. Force <code>E2BIG</code> with a tiny static buffer
 in the test loop, which is what shows whether the iterator drops state
 between increments.</p>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/iconv-testing.md">docs/iconv-testing.md</a> at e3c74139df5f.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/iconv-testing.md">docs/iconv-testing.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>

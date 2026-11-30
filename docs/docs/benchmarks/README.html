@@ -186,58 +186,13 @@ href="RUNNING.html">RUNNING.md</a> has the details.</p>
 <hr />
 <h2 id="corpus-files">Corpus Files</h2>
 <h3 id="small-corpus-checked-in">Small Corpus (checked-in)</h3>
-<p>Located in <code>benchmark/corpus/</code> — shipped with the
-repository for reproducible smoke runs without network access.</p>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>Language</th>
-<th>Encoding</th>
-<th>Size</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>en_mars_utf8.txt</code></td>
-<td>English</td>
-<td>UTF-8</td>
-<td>~586 B</td>
-</tr>
-<tr>
-<td><code>ar_mars_utf8.txt</code></td>
-<td>Arabic</td>
-<td>UTF-8</td>
-<td>~640 B</td>
-</tr>
-<tr>
-<td><code>ru_mars_utf8.txt</code></td>
-<td>Russian</td>
-<td>UTF-8</td>
-<td>~802 B</td>
-</tr>
-<tr>
-<td><code>ja_mars_utf8.txt</code></td>
-<td>Japanese</td>
-<td>UTF-8</td>
-<td>~504 B</td>
-</tr>
-<tr>
-<td><code>ru_mars_windows1251.bin</code></td>
-<td>Russian</td>
-<td>Windows-1251</td>
-<td>~435 B</td>
-</tr>
-<tr>
-<td><code>ja_mars_shiftjis.bin</code></td>
-<td>Japanese</td>
-<td>Shift-JIS</td>
-<td>~340 B</td>
-</tr>
-</tbody>
-</table>
-<p>Source: excerpts from the Mars Wikipedia article in each
-language.</p>
+<p>Located in <code>benchmark/corpus/</code>: a short excerpt (a few
+hundred bytes) of each Mars and <em>War and Peace</em> file listed in <a
+href="SOURCE.html">SOURCE.md</a>, in the same encodings. A benchmark
+binary falls back to them when a file is missing from
+<code>data/benchmarks/</code>
+(<code>benchmark/benchmark_fixture.hpp</code>). <code>make bench</code>
+downloads the full corpora first, so it measures those.</p>
 <h3 id="large-corpus-downloaded">Large Corpus (downloaded)</h3>
 <p>Run once to download and write to <code>data/benchmarks/</code>:</p>
 <div class="sourceCode" id="cb2"><pre
@@ -835,6 +790,6 @@ suite under callgrind into <code>BENCH_DISPATCH_DIR</code> (default
 call and its difference from <code>fixed codecs</code>. Counts per call,
 not per byte, since the difference does not grow with the input.
 <code>make bench</code> times the same suite with the rest.</p>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/benchmarks/README.md">docs/benchmarks/README.md</a> at e3c74139df5f.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/benchmarks/README.md">docs/benchmarks/README.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>

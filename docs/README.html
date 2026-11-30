@@ -182,7 +182,7 @@ from files, sockets, and memory-mapped I/O. It deliberately does not use
 <code>char8_t</code>, <code>char16_t</code>, or <code>char32_t</code> as
 input types. This is a different, complementary use case from the
 type-based encoding approach in <a
-href="https://wg21.link/P2728R13">P2728R13</a> (Eddie Nolan's Unicode
+href="https://wg21.link/P2728">P2728</a> (Eddie Nolan's Unicode
 Transcoding paper), which uses distinct character types to statically
 track encoding at the type-system level.</p>
 <p>The two approaches serve non-overlapping problems:</p>
@@ -410,14 +410,14 @@ UTF-to-UTF conversion.</p>
 <tr>
 <td><strong>Bulk decode → container</strong></td>
 <td>✅ <code>whatwg::decode_to&lt;C&gt;(r)</code></td>
-<td>✅ <code>decode_to(codec,r)</code></td>
+<td>✅ <code>decode_to(r,codec)</code></td>
 <td>n/a ¹</td>
 <td>✅ <code>v|ranges::to&lt;&gt;()</code></td>
 </tr>
 <tr>
 <td><strong>Bulk encode → container</strong></td>
 <td>✅ <code>whatwg::encode_to&lt;C,Cont&gt;(r)</code></td>
-<td>✅ <code>encode_to(codec,r)</code></td>
+<td>✅ <code>encode_to(r,codec)</code></td>
 <td>n/a ¹</td>
 <td>✅ <code>v|ranges::to&lt;&gt;()</code></td>
 </tr>
@@ -452,14 +452,14 @@ UTF-to-UTF conversion.</p>
 <tr>
 <td><strong>Bulk decode → output iter</strong></td>
 <td>✅ <code>whatwg::decode_into&lt;C&gt;(r,out)</code></td>
-<td>✅ <code>decode_into(codec,r,out)</code></td>
+<td>✅ <code>decode_into(r,codec,out)</code></td>
 <td>n/a ¹</td>
 <td>✅ <code>ranges::copy(v, out)</code></td>
 </tr>
 <tr>
 <td><strong>Bulk encode → output iter</strong></td>
 <td>✅ <code>whatwg::encode_into&lt;C&gt;(r,out)</code></td>
-<td>✅ <code>encode_into(codec,r,out)</code></td>
+<td>✅ <code>encode_into(r,codec,out)</code></td>
 <td>n/a ¹</td>
 <td>✅ <code>ranges::copy(v, out)</code></td>
 </tr>
@@ -1274,6 +1274,6 @@ class="sourceCode c++"><code class="sourceCode cpp"><span id="cb21-1"><a href="#
 spell the include target another way (e.g.
 <code>#include &lt;transcode.hpp&gt;</code>) is unsupported.</p>
 </div>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/README.md">README.md</a> at e3c74139df5f.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/README.md">README.md</a> at ce4ab2e59d12.</footer>
 </body>
 </html>
