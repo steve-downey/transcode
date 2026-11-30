@@ -174,6 +174,16 @@ reason.</li>
 are not output; both its own cleanup and <code>wording-check</code>'s
 diff read it, after a wildcard cleanup deleted the README and the diff
 then called the fragments stale.</li>
+<li>2026-11-30 — <code>specgen-ref</code> is gone: specgen is pinned as
+the <code>beman-specgen</code> wheel in <code>pyproject.toml</code>, so
+the authored files are <code>README.md</code>,
+<code>inputs-check.sh</code> and <code>PENDING</code> (plus the
+generated <code>inputs.sha256</code>, which the list also excludes from
+cleanup).</li>
+<li>2026-11-30 — <code>inputs-check.sh</code>, <code>PENDING</code> and
+<code>inputs.sha256</code> are gone with the hash check (<a
+href="#drift-gate">drift-gate</a>); the authored files are
+<code>README.md</code> and <code>generate.sh</code>.</li>
 </ul>
 <hr />
 <h2 id="stable-name-roots">stable-name-roots</h2>
@@ -353,23 +363,21 @@ two documents cross-reference each other — which is why
 <h2 id="drift-gate">drift-gate</h2>
 <p><strong>Question:</strong> What stops the committed wording drifting
 from the headers, and where does that check run?
-<strong>Status:</strong> DECIDED 2026-09-09 <strong>Decided by:</strong>
-Steve Downey — "specgen is not available in CI, at least not at
-reasonable cost." <strong>Decision:</strong> Two checks.
-<code>make wording-inputs-check</code> runs on every pull request and
-needs no specgen: it hashes the document extent — each root plus the
-headers <code>#include</code>d inside its gathered region — against a
-committed <code>papers/wording/inputs.sha256</code>.
-<code>make wording-check</code> is the real check, regenerating every
-fragment and diffing, and it runs <strong>locally</strong>, before a
-paper revision goes out. <strong>Why:</strong> specgen links LLVM's
-Clang front end, so a job that runs <code>wording-check</code> downloads
-LLVM and builds a tool this repository does not otherwise depend on, on
-every push. The cheap check answers the staleness question — the
-fragments were generated from these headers and not from others — and
-over-reports by construction, because an edit that changes no wording
-still needs a regeneration to say so. That is the trade for a check that
-costs nothing. <strong>Log:</strong></p>
+<strong>Status:</strong> DECIDED 2026-09-09; REVISED 2026-11-30
+<strong>Decided by:</strong> Steve Downey — "specgen is not available in
+CI, at least not at reasonable cost" (2026-09-09); "switch to the wheel
+now, it helps keep the repo levels separate" and "remove the PENDING"
+(2026-11-30). <strong>Decision:</strong> One check.
+<code>make wording-check</code> runs on every pull request: it
+regenerates every fragment with the <code>beman-specgen</code> wheel
+pinned in <code>pyproject.toml</code> and diffs against what is
+committed. <strong>Why:</strong> The wheel carries specgen's Clang front
+end and Clang's builtin headers, so <code>make venv</code> installs it
+like any other tool, nothing is built, and no second repository is
+checked out. That removes all three reasons the strong check was kept
+local, and with it the case for the hash check and its
+<code>PENDING</code> exemption, which existed only because regenerating
+was expensive. <strong>Log:</strong></p>
 <ul>
 <li>2026-09-08 — First attempt: a workflow that installed LLVM and built
 specgen per pull request. It failed three ways. It <strong>did not
@@ -396,6 +404,18 @@ in CI, neither reproducible on a machine with a specgen on
 <li>2026-09-09 — A released specgen binary, or a container image with
 one in it, is what would make the strong check affordable and safe at
 the same time.</li>
+<li>2026-11-30 — It exists: specgen is published as the
+<code>beman-specgen</code> wheel. transcode#183 pins it in
+<code>pyproject.toml</code>, drops
+<code>papers/wording/specgen-ref</code>, and runs
+<code>make wording-check</code> per pull request in place of the hash
+check.</li>
+<li>2026-11-30 — The hash check, <code>inputs.sha256</code>,
+<code>inputs-check.sh</code>, <code>PENDING</code>,
+<code>make wording-inputs-check</code>,
+<code>make wording-pending-check</code> and the nightly job that ran it
+are removed. <code>wording-check</code> ignored <code>PENDING</code>, so
+once it gated pull requests a deferral could not get one merged.</li>
 </ul>
 <hr />
 <h2 id="clause-heading-level">clause-heading-level</h2>
@@ -436,6 +456,6 @@ line"), which is an ancestor of the pinned revision.
 the clauses stay flat until someone chooses to nest them, and that is
 now a two-line change rather than an upstream dependency.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/decisions.md">docs/decisions.md</a> at 762cdf819da8.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/decisions.md">docs/decisions.md</a> at e3c74139df5f.</footer>
 </body>
 </html>

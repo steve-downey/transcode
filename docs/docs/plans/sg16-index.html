@@ -954,14 +954,12 @@ generated from the header markup. Never edit them by hand.</li>
 <code>transcode.hpp</code> or <code>null_term.hpp</code>, or anything
 included inside the <code>[transcode.syn]</code> region) runs
 <code>make wording</code> and commits the result.
-<code>make wording-check</code> and
-<code>make wording-inputs-check</code> must pass.</li>
-<li>A specgen built from <code>papers/wording/specgen-ref</code> is on
-<code>PATH</code> (<code>~/.local/bin/specgen</code>).
+<code>make wording-check</code> must pass.</li>
+<li>The specgen pinned in <code>pyproject.toml</code>
+(<code>beman-specgen</code>) is in <code>.venv</code> after
+<code>make venv</code>; the Make targets run it.
 <code>make wording-check</code> passed at the base commit in about 6
 seconds.</li>
-<li>Do not use <code>papers/wording/PENDING</code> to defer regeneration
-in this run.</li>
 <li><strong>specgen renders nested namespaces flat.</strong> Verified
 2026-10-28: a declaration in <code>beman::transcoding::whatwg</code>
 appears in the synopsis directly inside <code>namespace std {</code>,
@@ -1162,6 +1160,6 @@ the closure types out of <code>[transcode.syn]</code>, and render as
 <code>auto</code> there, whereas variable templates declared
 <code>auto</code> render <code>$unspecified$</code>.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/sg16-index.md">docs/plans/sg16-index.md</a> at 762cdf819da8.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/sg16-index.md">docs/plans/sg16-index.md</a> at e3c74139df5f.</footer>
 </body>
 </html>

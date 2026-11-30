@@ -121,102 +121,70 @@ from there.</p>
 <h2 id="regenerating">Regenerating</h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> wording                <span class="co"># rewrite the fragments from the headers</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> wording-check          <span class="co"># fail if the fragments are not what the headers generate</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> wording-inputs-check   <span class="co"># fail if a header moved without a regeneration</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> wording-pending-check  <span class="co"># fail if a regeneration is still deferred</span></span></code></pre></div>
-<p>Regenerating needs a <code>specgen</code> on <code>PATH</code>, built
-from the revision named in <code>specgen-ref</code>. It also needs the
-build tree's generated <code>config_generated.hpp</code>, which the Make
-targets configure and locate for the selected <code>TOOLCHAIN</code>.
-When running <code>generate.sh</code> directly, configure first and
-point <code>BEMAN_TRANSCODE_BUILD_INCLUDE</code> at that build tree's
-include directory. The Make targets also derive
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> wording-validate       <span class="co"># report clauses that describe what the reader cannot see</span></span></code></pre></div>
+<p>Regenerating needs specgen, which is a Python dependency like any
+other tool here: <code>pyproject.toml</code> pins the
+<code>beman-specgen</code> wheel, and <code>make venv</code> installs it
+into <code>.venv</code>. The Make targets run that copy, so the version
+that generates the committed fragments is the one named in
+<code>pyproject.toml</code>. The wheel carries specgen's Clang front end
+and Clang's own builtin headers, so nothing is built.</p>
+<p>It is published for Linux x86_64 only. Elsewhere, build specgen from
+<a href="https://github.com/steve-downey/specgen">its repository</a> at
+the pinned version and pass it as <code>SPECGEN=&lt;path&gt;</code>; the
+same override runs a development build of specgen against this
+paper.</p>
+<p>Regenerating also needs the build tree's generated
+<code>config_generated.hpp</code>, which the Make targets configure and
+locate for the selected <code>TOOLCHAIN</code>. When running
+<code>generate.sh</code> directly, configure first, point
+<code>BEMAN_TRANSCODE_BUILD_INCLUDE</code> at that build tree's include
+directory, and set <code>SPECGEN</code>. The Make targets also derive
 <code>SPECGEN_GCC_TOOLCHAIN</code> for a <code>gcc-*</code> toolchain so
 specgen's embedded Clang can find that GCC installation's standard
 library.</p>
 <h2 id="the-drift-gate">The drift gate</h2>
-<p>specgen is not available in CI at a reasonable price. It links LLVM's
-Clang front end, so a job that runs <code>wording-check</code> downloads
-LLVM and builds a tool this repository does not otherwise depend on, on
-every push. A workflow that did exactly that was written, run, and
-removed; what it taught is below.</p>
-<p><strong><code>make wording-inputs-check</code> runs on every pull
-request</strong>, as a step in the Makefile workflow. It needs no
-specgen: it hashes the headers the wording is generated from -- each
-document root plus the headers <code>#include</code>d inside its
-gathered <code>.syn</code> region, which is exactly the document extent
--- and compares them against <code>inputs.sha256</code>, which
-<code>make wording</code> writes beside the fragments. A header that
-changed without a regeneration fails.</p>
-<p>What it cannot say is that the wording is <em>right</em>. It says the
-fragments were generated from these headers and not from others, which
-is the staleness question and not the correctness one. It over-reports
-by construction, too: an edit that changes no wording still needs a
-regeneration to say so. That is the trade for a check that costs
-nothing.</p>
-<h3 id="deferring-a-regeneration">Deferring a regeneration</h3>
-<p>Over-reporting is cheap when a change is one commit and expensive
-when it is a series. Regenerating needs a specgen, specgen links LLVM's
-Clang front end, and a gate that demands one to fix a typo in a docblock
-is a gate people learn to resent. So the exemption is explicit rather
-than absent.</p>
-<p><code>PENDING</code> names the headers that are knowingly ahead of
-the fragments, one repository-relative path per line, <code>#</code> for
-comments. The check then splits the difference three ways:</p>
+<p><strong><code>make wording-check</code> runs on every pull
+request</strong>, as a step in the Makefile workflow. It regenerates
+every fragment into a scratch directory and diffs it against what is
+committed, so a pull request fails when a header changed without
+<code>make wording</code>, and when the specgen pin moved and its output
+was not committed. That is the correctness question, not only the
+staleness one.</p>
+<p><code>papers/wording/generate.sh --validate</code>
+(<code>make wording-validate</code>) answers the other question, whether
+a clause describes an entity the reader cannot see. It reports and is
+not a gate.</p>
+<p>A specgen bump is its own Dependabot pull request, kept out of the
+group that bumps the other tools: if the new specgen renders anything
+differently, that pull request fails <code>wording-check</code> until
+<code>make wording</code> is run and committed on it, and it should not
+hold up a ruff bump while it waits.</p>
+<h3 id="before-the-wheel">Before the wheel</h3>
+<p>specgen links LLVM's Clang front end, and until it was published as a
+wheel the only way to get one in CI was to check out its repository at a
+pinned ref and build it. A workflow that did that was written, run, and
+removed. Two things sank it, and the wheel answers both:</p>
 <ul>
-<li>a header that changed and <strong>is</strong> listed is reported,
-and passes;</li>
-<li>a header that changed and is <strong>not</strong> listed fails,
-exactly as before;</li>
-<li>a header that is listed and did <strong>not</strong> change also
-fails, because an exemption nobody notices is how this stops
-working.</li>
+<li><strong>The parse failed</strong> with
+<code>'stddef.h' file not found</code>: a specgen built against an
+unpacked LLVM tarball did not find Clang's builtin headers. The wheel
+ships them beside the binary.</li>
+<li><strong>CodeQL rejected the shape</strong> as
+<code>actions/cache-poisoning/poisonable-step</code>: checking out a
+second repository at a ref read from a file, building it and running it,
+in a job that can write the Actions cache. A pinned package from PyPI is
+the same kind of dependency as ruff or cmake.</li>
 </ul>
-<p><code>make wording</code> empties the list: after a regeneration
-nothing is pending, and leaving that to memory is how the first stale
-entry would happen.</p>
-<p>The correctness check is untouched. <code>make wording-check</code>
-regenerates and diffs and <strong>ignores <code>PENDING</code>
-entirely</strong>, so a paper revision still cannot go out against stale
-wording. What is deferred is the staleness report, for a tree that is
-knowingly mid-revision — not the regeneration itself.</p>
-<p><code>make wording-pending-check</code> fails when anything is
-listed. It runs nightly rather than per pull request, since a series
-lands on <code>main</code> one change at a time and failing there would
-defeat the point; run it by hand before tagging or publishing.</p>
-<p>The logic lives in <code>inputs-check.sh</code> rather than in the
-<code>Makefile</code> recipe, so it can be tested —
-<code>tools/tests/test_wording_inputs_check.py</code> covers the three
-cases above plus the ones that are easy to get wrong: a header entering
-or leaving the document extent, a comment on an entry, and an absent
-<code>PENDING</code> behaving exactly as an empty one.</p>
-<p><strong><code>make wording-check</code> is the real check, and it is
-local.</strong> Run it before a paper revision goes out, and whenever
-<code>specgen-ref</code> changes. It regenerates every fragment and
-diffs; <code>papers/wording/generate.sh --validate</code> then answers
-the other question, whether a clause describes an entity the reader
-cannot see.</p>
-<h3 id="if-you-try-to-put-it-back-in-ci">If you try to put it back in
-CI</h3>
-<p>Two things sank it, and both are worth knowing before the next
-attempt.</p>
-<p><strong>The parse fails.</strong> specgen builds and runs, then dies
-on
-<code>/usr/include/wchar.h: fatal error: 'stddef.h' file not found</code>.
-A specgen built against an unpacked LLVM tarball does not find Clang's
-own builtin headers: the resource directory is derived from the running
-binary's path, not from the LLVM it links. The parse tail needs
-<code>-resource-dir</code> pointing into that install, or
-<code>SPECGEN_GCC_TOOLCHAIN</code>, or both. It works on a developer
-machine because Clang finds the system GCC by itself.</p>
-<p><strong>CodeQL rejects the shape.</strong> Checking out a second
-repository at a ref read from a file, building it, and running it, in a
-job that can write the Actions cache, is
-<code>actions/cache-poisoning/poisonable-step</code> -- three
-high-severity alerts, and correctly so: a specgen revision is code, and
-this repository would be executing it with default-branch
-privileges.</p>
-<p>A released specgen binary, or a container image with one in it,
-avoids both at once. That is the thing to wait for.</p>
+<p>What CI ran in the meantime was a hash of the headers the wording is
+generated from, compared against a committed <code>inputs.sha256</code>.
+It needed no specgen, and it could only say the fragments were generated
+from those headers, not that they were right. A <code>PENDING</code>
+list let a series of changes defer the regeneration past that check.
+Both went once <code>wording-check</code> could run per pull request: it
+ignored <code>PENDING</code> anyway, so a deferral could no longer get a
+pull request merged, and regenerating is one <code>make wording</code>
+away.</p>
 <h2 id="what-is-committed-and-why">What is committed and why</h2>
 <p>The fragments are committed rather than built on demand so that the
 paper builds without specgen, and so that a change to the wording shows
@@ -224,10 +192,9 @@ up as a diff in a pull request instead of only as a different PDF.
 <code>wording.mk</code> is generated too: it lists the fragments in
 document order, which is the order <code>papers/Makefile</code> hands
 them to pandoc, which is the order they appear in the paper.</p>
-<p><code>inputs.sha256</code> is generated too. <code>README.md</code>,
-<code>specgen-ref</code>, <code>inputs-check.sh</code> and
-<code>PENDING</code> are not: <code>generate.sh --authored</code> is the
-one list saying which is which, and both its own cleanup and
+<p><code>README.md</code> and <code>generate.sh</code> are not
+generated: <code>generate.sh --authored</code> is the one list saying
+which is which, and both its own cleanup and
 <code>wording-check</code>'s diff read it, so a further authored file
 breaks neither.</p>
 <p><code>generate.sh</code> renders with <code>--new-root</code> once
@@ -250,6 +217,6 @@ adding its root to <code>paper_roots</code> beside its entry in
 clause belongs in the tree, run <code>make wording</code>, and commit
 what changes. <code>docs/wording-outline.md</code> is the map of which
 clause specifies what; keep it in step.</p>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/papers/wording/README.md">papers/wording/README.md</a> at 762cdf819da8.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/papers/wording/README.md">papers/wording/README.md</a> at e3c74139df5f.</footer>
 </body>
 </html>
