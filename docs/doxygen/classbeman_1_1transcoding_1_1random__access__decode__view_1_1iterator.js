@@ -9,6 +9,7 @@ var classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator =
     [ "iterator", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#a2b9d4f211bdd99fd0a521fc78a47508c", null ],
     [ "iterator", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#ad27cdf008724b83673520d68aea3d154", null ],
     [ "base", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#a6ddae0cdc75e60e50cd08d61254e4499", null ],
+    [ "base_code_units", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#ad0b85148340cbd95fdceab3dc751cb10", null ],
     [ "error_result", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#a5c442131f561533c2c03521b5a830bd7", null ],
     [ "operator*", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#ad22f1bcb0d20f710e5a7bc1bf1334a19", null ],
     [ "operator+", "classbeman_1_1transcoding_1_1random__access__decode__view_1_1iterator.html#a00fed9142e652c0a39ba42009789c350", null ],

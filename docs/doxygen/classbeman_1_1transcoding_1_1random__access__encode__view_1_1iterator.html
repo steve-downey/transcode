@@ -107,6 +107,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a81691377ca13b8d0428b4cd8bc09934b" id="r_a81691377ca13b8d0428b4cd8bc09934b"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81691377ca13b8d0428b4cd8bc09934b">iterator</a> ()=default</td></tr>
 <tr class="memitem:a05795167bbaf3c2d1416fc6b7fac00df" id="r_a05795167bbaf3c2d1416fc6b7fac00df"><td class="memItemLeft" align="right" valign="top">constexpr&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05795167bbaf3c2d1416fc6b7fac00df">iterator</a> (<a class="el" href="#ace78bc38aedbbf127dcc5ccaaef8fe49">base_iter</a> current, Codec codec)</td></tr>
 <tr class="memitem:aa1c2e06331f3385c2e3ea9866aeaf9c4" id="r_aa1c2e06331f3385c2e3ea9866aeaf9c4"><td class="memItemLeft" align="right" valign="top">constexpr const <a class="el" href="#ace78bc38aedbbf127dcc5ccaaef8fe49">base_iter</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1c2e06331f3385c2e3ea9866aeaf9c4">base</a> () const noexcept</td></tr>
+<tr class="memitem:aa91cf12d00da7772f0d7137184a18c36" id="r_aa91cf12d00da7772f0d7137184a18c36"><td class="memItemLeft" align="right" valign="top">constexpr std::ranges::subrange&lt; <a class="el" href="#ace78bc38aedbbf127dcc5ccaaef8fe49">base_iter</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa91cf12d00da7772f0d7137184a18c36">base_code_units</a> () const</td></tr>
 <tr class="memitem:ab12886be49dd5532f1eb079ed179eb96" id="r_ab12886be49dd5532f1eb079ed179eb96"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a8de2b6601d5d0ed5b478f62a83a487b5">value_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab12886be49dd5532f1eb079ed179eb96">operator*</a> () const</td></tr>
 <tr class="memitem:a4e6eda50ce604b0db0a9f722299d4b04" id="r_a4e6eda50ce604b0db0a9f722299d4b04"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a8de2b6601d5d0ed5b478f62a83a487b5">value_type</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e6eda50ce604b0db0a9f722299d4b04">operator[]</a> (<a class="el" href="#a3a47ccc4435e9e2b345fdbe109cc27b5">difference_type</a> n) const</td></tr>
 <tr class="memitem:a2c8fdfe5c88598ce5b60726eb456d75f" id="r_a2c8fdfe5c88598ce5b60726eb456d75f"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a81691377ca13b8d0428b4cd8bc09934b">iterator</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c8fdfe5c88598ce5b60726eb456d75f">operator++</a> ()</td></tr>
@@ -325,6 +326,33 @@ template&lt;single_byte_text_encoder Codec, std::ranges::random_access_range R, 
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa91cf12d00da7772f0d7137184a18c36" name="aa91cf12d00da7772f0d7137184a18c36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa91cf12d00da7772f0d7137184a18c36">&#9670;&#160;</a></span>base_code_units()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;single_byte_text_encoder Codec, std::ranges::random_access_range R, <a class="el" href="namespacebeman_1_1transcoding.html#aca8839f719a85cf9f24d0f78474b294a">error_mode</a> E = error_mode::replacement&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto <a class="el" href="classbeman_1_1transcoding_1_1random__access__encode__view.html">beman::transcoding::random_access_encode_view</a>&lt; Codec, R, E &gt;::iterator::base_code_units </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

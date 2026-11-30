@@ -29,11 +29,12 @@ var searchData=
   ['spelling_26',['spelling',['../structmime__reader_1_1header__chunk.html#a345d2330e98cc29b195f5fdeab3d59ce',1,'mime_reader::header_chunk']]],
   ['staging_5f_27',['staging_',['../classbeman_1_1transcoding_1_1iconv__transcode__or__error__view_1_1iterator.html#a6c10f7ac6844d0d1788699f197688540',1,'beman::transcoding::iconv_transcode_or_error_view::iterator::staging_'],['../classbeman_1_1transcoding_1_1iconv__transcode__view_1_1iterator.html#a5f48cb96bf5bd6303c68d224f652a819',1,'beman::transcoding::iconv_transcode_view::iterator::staging_']]],
   ['staging_5flen_5f_28',['staging_len_',['../classbeman_1_1transcoding_1_1iconv__transcode__or__error__view_1_1iterator.html#acfb77138a798c93764b144e58ab2d953',1,'beman::transcoding::iconv_transcode_or_error_view::iterator::staging_len_'],['../classbeman_1_1transcoding_1_1iconv__transcode__view_1_1iterator.html#a204103d9670cdd628fddad9e75008af8',1,'beman::transcoding::iconv_transcode_view::iterator::staging_len_']]],
-  ['state_5f_29',['state_',['../classbeman_1_1transcoding_1_1whatwg_1_1decoder.html#a4e13c63d123b4043d908c1986e31ffb1',1,'beman::transcoding::whatwg::decoder::state_'],['../classbeman_1_1transcoding_1_1whatwg_1_1encoder.html#a53fbdf74aef745c7766a6cd9dab8c381',1,'beman::transcoding::whatwg::encoder::state_']]],
-  ['std_30',['std',['../namespacestd.html',1,'']]],
-  ['std_3a_3aranges_31',['ranges',['../namespacestd_1_1ranges.html',1,'std']]],
-  ['stop_5fafter_5foutput_5f_32',['stop_after_output_',['../classbeman_1_1transcoding_1_1iconv__transcode__view_1_1iterator.html#ab9808fe342175f00b6f5017ab6665498',1,'beman::transcoding::iconv_transcode_view::iterator']]],
-  ['subtype_33',['subtype',['../structmime__reader_1_1media__type.html#a1e9cafe2d19def3d8b5a2ad856d41f88',1,'mime_reader::media_type']]],
-  ['surrogate_5fcode_5fpoint_34',['surrogate_code_point',['../namespacebeman_1_1transcoding_1_1whatwg.html#ab07481207f475a505dd3afb5d24ffe77a0244a36bb240df43b19c2353edd9d83d',1,'beman::transcoding::whatwg']]],
-  ['system_5ferror_35',['system_error',['../namespacebeman_1_1transcoding.html#aab196b86b3b7eea71d38ca7ca6e65730a62a7db03dd9bee47b7f045580e5bfc7c',1,'beman::transcoding']]]
+  ['start_5f_29',['start_',['../classbeman_1_1transcoding_1_1decode__view_1_1iterator.html#ae2c55b1224d38dc867b61a8cdcbe693d',1,'beman::transcoding::decode_view::iterator::start_'],['../classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a5184acd5aaad019e7c98d5ba37986f25',1,'beman::transcoding::encode_view::iterator::start_']]],
+  ['state_5f_30',['state_',['../classbeman_1_1transcoding_1_1whatwg_1_1decoder.html#a4e13c63d123b4043d908c1986e31ffb1',1,'beman::transcoding::whatwg::decoder::state_'],['../classbeman_1_1transcoding_1_1whatwg_1_1encoder.html#a53fbdf74aef745c7766a6cd9dab8c381',1,'beman::transcoding::whatwg::encoder::state_']]],
+  ['std_31',['std',['../namespacestd.html',1,'']]],
+  ['std_3a_3aranges_32',['ranges',['../namespacestd_1_1ranges.html',1,'std']]],
+  ['stop_5fafter_5foutput_5f_33',['stop_after_output_',['../classbeman_1_1transcoding_1_1iconv__transcode__view_1_1iterator.html#ab9808fe342175f00b6f5017ab6665498',1,'beman::transcoding::iconv_transcode_view::iterator']]],
+  ['subtype_34',['subtype',['../structmime__reader_1_1media__type.html#a1e9cafe2d19def3d8b5a2ad856d41f88',1,'mime_reader::media_type']]],
+  ['surrogate_5fcode_5fpoint_35',['surrogate_code_point',['../namespacebeman_1_1transcoding_1_1whatwg.html#ab07481207f475a505dd3afb5d24ffe77a0244a36bb240df43b19c2353edd9d83d',1,'beman::transcoding::whatwg']]],
+  ['system_5ferror_36',['system_error',['../namespacebeman_1_1transcoding.html#aab196b86b3b7eea71d38ca7ca6e65730a62a7db03dd9bee47b7f045580e5bfc7c',1,'beman::transcoding']]]
 ];

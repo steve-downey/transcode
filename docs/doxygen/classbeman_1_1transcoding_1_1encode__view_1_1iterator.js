@@ -9,12 +9,14 @@ var classbeman_1_1transcoding_1_1encode__view_1_1iterator =
     [ "value_type", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#ac7af4870db778d467a559ba1755a958a", null ],
     [ "iterator", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#aaa84966cad2262ae6e2fce23e24109a7", null ],
     [ "iterator", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a3ada4ee112f47225c26436060521ff9d", null ],
+    [ "base", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#ab373b03e4525663d40efca6fba0e8d90", null ],
+    [ "base_code_units", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#ae57bd33ff2d42f1263c7c30c6fd47229", null ],
     [ "load", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a0f00ed607fc23935f26ab1ea26856454", null ],
     [ "operator*", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a77bacb90b48aef77e37509e845120177", null ],
     [ "operator++", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#afc954b6cb036dc2c0c3108b4be63aa76", null ],
     [ "operator++", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#ac2bf77305252fc4ab3be4637e82e8649", null ],
     [ "operator++", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#afc775ba1c9c0c26e11841b7d718a5fda", null ],
-    [ "terminal", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#ab2ba07056abca43108c3315c4d04c8de", null ],
+    [ "terminal", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a05fbd9a48c3bc49aeff97a0d93b25afd", null ],
     [ "operator==", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a91ea895c81f92bd9b36f824488572292", null ],
     [ "operator==", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a7c620e9fc44b9af2b88f54439db76fa7", null ],
     [ "buf_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a129b01561e17cc9cdc579a58af54d6cb", null ],
@@ -25,5 +27,6 @@ var classbeman_1_1transcoding_1_1encode__view_1_1iterator =
     [ "error_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a9395a5890240a4cbe835b45a085b0e23", null ],
     [ "is_error_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a77cd4691275f83d7cbb765127eb80467", null ],
     [ "len_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a149bd44d873b0e2b1fac39bd12ec4645", null ],
-    [ "pos_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a195927978a55255645a2c5665e56baf9", null ]
+    [ "pos_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a195927978a55255645a2c5665e56baf9", null ],
+    [ "start_", "classbeman_1_1transcoding_1_1encode__view_1_1iterator.html#a5184acd5aaad019e7c98d5ba37986f25", null ]
 ];

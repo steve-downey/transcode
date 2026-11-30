@@ -394,21 +394,47 @@ through references that do not exist. It is now
 R17 and as for <code>iota_view</code> and <code>enumerate_view</code>.
 <code>iterator_concept</code> is unchanged.</p>
 <h3
-id="3-base-position-and-base_code_units-r15-brno--open"><a id="base-position"></a>3.
+id="3-base-position-and-base_code_units-r15-brno--done"><a id="base-position"></a>3.
 <code>base()</code> position and <code>base_code_units()</code> (R15,
-Brno) — OPEN</h3>
+Brno) — <strong>done</strong></h3>
 <p>Our decode iterator decodes eagerly, so <code>base()</code> returned
 the position <em>after</em> the current element, where P2728's returns
 the start of it. P2728 also now has <code>base_code_units()</code> as an
 iterator member for forward ranges, and no <code>base()</code> for input
-ranges. To match: keep the start position for forward ranges, make
-<code>base()</code> return it, add <code>base_code_units()</code> to the
-decode and encode iterators, and drop <code>base()</code> from
-input-only iterators. A codec's <code>is_empty</code> results (an
-ISO-2022-JP escape, a byte order mark) have no counterpart in UTF; their
-bytes count as input to the element that follows, so that successive
-elements' input is adjacent, as
-<code>subrange(it.base(), next(it).base())</code> requires.</p>
+ranges.</p>
+<p>Now matched. Over a forward base, the <code>decode_view</code> and
+<code>encode_view</code> iterators keep the position where the current
+element's input began (<code>start_</code>, absent over an input-only
+base), <code>base()</code> returns it, and
+<code>base_code_units()</code> is
+<code>subrange(start_, current_)</code>. Input-only iterators have
+neither. The single-byte random-access iterators already pointed at the
+current element; their <code>base_code_units()</code> is that one
+element.</p>
+<p>A legacy codec has cases UTF does not, settled as follows:</p>
+<ul>
+<li><strong>Input that yields nothing</strong> (<code>is_empty</code>:
+an ISO-2022-JP escape, a byte order mark through
+<code>decode_first</code>) counts as input to the element that follows
+it. Successive elements' inputs are therefore adjacent, and
+<code>base_code_units()</code> is
+<code>subrange(it.base(), next(it).base())</code>, which is the identity
+Brno polled. Such input after the last element belongs to none, and
+<code>base()</code> of an iterator equal to <code>end()</code> is the
+end of the base range.</li>
+<li><strong>An element yielded without consuming input</strong> — the
+second of Big5's two scalar values for <code>88 62</code>, or a second
+<code>flush()</code> result — has an empty
+<code>base_code_units()</code>.</li>
+<li><strong>Encode:</strong> every byte of one scalar value's encoding
+has that scalar value as its <code>base_code_units()</code>; bytes
+yielded by <code>flush()</code> have an empty range at the end of the
+base.</li>
+</ul>
+<p>The iconv views are not changed: their <code>base()</code> is how far
+iconv has consumed, which runs ahead of the output being yielded, since
+iconv converts a buffer at a time and does not say which input produced
+which output byte.</p>
 <h3 id="4-unspecified-underlying-type-for-the-error-enums-r13">4.
 Unspecified underlying type for the error enums (R13)</h3>
 <p><code>whatwg::error</code> currently has the implicit
@@ -480,8 +506,8 @@ enum names an enum-base — so this is a constraint on the
 <li><label><input type="checkbox" checked="" />Make
 <code>iterator_category</code> <code>input_iterator_tag</code>, present
 only over a forward base (R17).</label></li>
-<li><label><input type="checkbox" />Return the start of the current
-element from <code>iterator::base()</code>, add
+<li><label><input type="checkbox" checked="" />Return the start of the
+current element from <code>iterator::base()</code>, add
 <code>base_code_units()</code>, and drop <code>base()</code> for
 input-only bases (<a
 href="#base-position">base-position</a>).</label></li>
@@ -499,6 +525,6 @@ the model leaves open</h2>
 <li>A SIMD/bulk "kind" or separate view, kept out of the lazy
 <code>operator++</code>.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/p2728-alignment.md">docs/p2728-alignment.md</a> at b819df82631a.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/p2728-alignment.md">docs/p2728-alignment.md</a> at cf32117cfd2e.</footer>
 </body>
 </html>
