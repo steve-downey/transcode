@@ -34,28 +34,31 @@ R base() &&;
 inline constexpr size_t iconv_min_buffer_size = 4;
 ```
 
-[#]{.pnum} *Remarks*: The smallest output buffer accepted by `iconv_transcode_view`. An `iconv` implementation can still report `E2BIG` without producing a byte when a destination encoding needs a larger indivisible output unit.
+[#]{.pnum} *Remarks*: The smallest output buffer `iconv_transcode_view` accepts. An `iconv` implementation can still report `E2BIG` without producing a byte when a destination encoding needs a larger indivisible output unit.
+
+```cpp
+inline constexpr size_t iconv_default_buffer_size = 256;
+```
+
+[#]{.pnum} *Remarks*: The size of the output buffer each iterator of an iconv view holds, when the program does not choose one.
 
 [#]{.pnum} *Remarks*: The three POSIX `iconv` entry points a view calls, as a value the program supplies.  `open` opens a conversion descriptor, `convert` converts, and `close` closes it; each has the signature and the semantics POSIX gives the function of the same name.
 
 [#]{.pnum} The facilities in this subclause are provided only when a POSIX-conforming `iconv` interface, including the required constants and typedefs, is available.  The interface may be supplied by the operating system or by a third-party library.  The type `iconv_t` is the type supplied by that interface and denotes its conversion descriptors.
 
-[#]{.pnum} *Remarks*: `iconv_transcode_view<IconvFns, R>` presents the bytes of `R` converted from the encoding named by `$from$` to the encoding named by `$to$`, one element per output byte, using the `iconv` implementation `IconvFns` names.  Conversion is lazy and proceeds in batches: the view converts into the caller's buffer, yields those bytes, and converts again.
+[#]{.pnum} *Remarks*: `iconv_transcode_view<IconvFns, R, N>` presents the bytes of `R` converted from the encoding named by `$from$` to the encoding named by `$to$`, one element per output byte, using the `iconv` implementation `IconvFns` names.  Conversion is lazy and proceeds in batches of at most `N` bytes: an iterator converts into a buffer of its own, yields those bytes, and converts again.
 
 [#]{.pnum} What the encoding names mean, which pairs convert, and what a conversion does with input the source encoding does not allow are determined by the supplied `iconv` interface, not this specification.
 
 [#]{.pnum} A conversion failure is reported as `iconv_error` ([transcode.errors]).
 
-[#]{.pnum} The output buffer is the caller's, and is not owned by the view. Its contents between two increments are unspecified, and the program must keep it alive for the lifetime of every iterator the view produces. If `iconv` reports `E2BIG` without producing a byte, the range ends because its `char` value type has no error channel.  A program that needs to detect that condition uses `iconv_transcode_or_error`, which reports `iconv_error::output_full` instead.
+[#]{.pnum} Each iterator owns its output buffer, so iterators of the same or of different views may be used at the same time. If `iconv` reports `E2BIG` without producing a byte, the range ends because its `char` value type has no error channel.  A program that needs to detect that condition uses `iconv_transcode_or_error`, which reports `iconv_error::output_full` instead.
 
 ```cpp
-explicit iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to,
-                              span<char> buf);
+explicit iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to);
 ```
 
-[#]{.pnum} *Preconditions*: `buf.size() >= iconv_min_buffer_size` is `true`.
-
-[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, `from`, `to` and `buf`.  No conversion descriptor is opened: `begin` opens one.
+[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, `from` and `to`.  No conversion descriptor is opened: `begin` opens one.
 
 ```cpp
 $iterator$ begin();
@@ -71,14 +74,13 @@ default_sentinel_t end() const;
 
 [#]{.pnum} *Returns*: `default_sentinel`.
 
-[#]{.pnum} *Remarks*: `iconv_transcode_or_error_view<IconvFns, R>` is `iconv_transcode_view` ([transcode.iconv]) with the errors reported rather than skipped: its value type is `expected<char, iconv_error>`, and a conversion failure is an element holding the `iconv_error` POSIX reported rather than input the range passes over. The buffer has no minimum-size precondition.  If it cannot hold one indivisible conversion or flush unit, the view reports `iconv_error::output_full`.
+[#]{.pnum} *Remarks*: `iconv_transcode_or_error_view<IconvFns, R, N>` is `iconv_transcode_view` ([transcode.iconv]) with the errors reported rather than skipped: its value type is `expected<char, iconv_error>`, and a conversion failure is an element holding the `iconv_error` POSIX reported rather than input the range passes over. `N` has no minimum.  If a buffer of `N` bytes cannot hold one indivisible conversion or flush unit, the view reports `iconv_error::output_full`.
 
 ```cpp
-explicit iconv_transcode_or_error_view(R base, IconvFns fns, const char* from, const char* to,
-                                       span<char> buf);
+explicit iconv_transcode_or_error_view(R base, IconvFns fns, const char* from, const char* to);
 ```
 
-[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, `from`, `to` and `buf`.
+[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, `from` and `to`.
 
 ```cpp
 $iterator$ begin();
@@ -99,22 +101,22 @@ inline iconv_functions make_real_iconv_fns() noexcept;
 [#]{.pnum} *Returns*: An `iconv_functions` whose members are the `iconv_open`, `iconv` and `iconv_close` functions supplied by the available POSIX-conforming `iconv` interface.
 
 ```cpp
-inline $see below$ iconv_transcode(const char* from, const char* to, span<char> buf);
+template<size_t N = iconv_default_buffer_size>
+  inline $see below$ iconv_transcode(const char* from, const char* to);
 ```
 
-[#]{.pnum} *Preconditions*: `buf.size() >= iconv_min_buffer_size` is `true`.
+[#]{.pnum} *Constraints*: `N >= iconv_min_buffer_size` is `true`.
 
-[#]{.pnum} *Returns*: A range adaptor object.  Given a subexpression `E` that models `legacy_byte_range`, `iconv_transcode(from, to, buf)(E)` and `E | iconv_transcode(from, to, buf)` are each expression-equivalent to an `iconv_transcode_view` ([transcode.iconv]) over `E`, `make_real_iconv_fns()`, `from`, `to` and `buf`.
-
-[#]{.pnum} *Remarks*: `buf` is the caller's, and every iterator the adaptor produces converts into it.  Two ranges adapted with the same buffer must not be iterated at the same time.
+[#]{.pnum} *Returns*: A range adaptor object.  Given a subexpression `E` that models `legacy_byte_range`, `iconv_transcode<N>(from, to)(E)` and `E | iconv_transcode<N>(from, to)` are each expression-equivalent to an `iconv_transcode_view<iconv_functions, views::all_t<decltype((E))>, N>` ([transcode.iconv]) over `E`, `make_real_iconv_fns()`, `from` and `to`.
 
 ```cpp
-inline $see below$ iconv_transcode_or_error(const char* from, const char* to, span<char> buf);
+template<size_t N = iconv_default_buffer_size>
+  inline $see below$ iconv_transcode_or_error(const char* from, const char* to);
 ```
 
-[#]{.pnum} *Returns*: `iconv_transcode(from, to, buf)` with the errors reported rather than skipped: the view it adapts to has value type `expected<char, iconv_error>`.
+[#]{.pnum} *Returns*: `iconv_transcode<N>(from, to)` with the errors reported rather than skipped: the view it adapts to has value type `expected<char, iconv_error>`.
 
-[#]{.pnum} *Remarks*: Unlike `iconv_transcode`, this adaptor accepts a buffer of any size.  If `iconv` reports `E2BIG` without producing output, the adapted view reports `iconv_error::output_full`.
+[#]{.pnum} *Remarks*: Unlike `iconv_transcode`, this adaptor accepts any `N`.  If `iconv` reports `E2BIG` without producing output, the adapted view reports `iconv_error::output_full`.
 
 ```cpp
 template<typename Container = string, typename IconvFns, legacy_byte_range R>

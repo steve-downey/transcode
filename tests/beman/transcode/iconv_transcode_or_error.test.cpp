@@ -43,11 +43,9 @@ TEST_CASE("iconv_transcode_or_error_view satisfies input_range", "[transcoding::
 }
 
 TEST_CASE("iconv_transcode_or_error_view identity yields expected values", "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>    input{'H', 'i'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv, mock_iconv_close};
-    auto                 view = iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(
-        input, fns, "ASCII", "ASCII", std::span(buf));
+    std::vector<char> input{'H', 'i'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "ASCII", "ASCII");
     auto result = collect(view);
     REQUIRE(result.size() == 2);
     REQUIRE(result[0].has_value());
@@ -58,11 +56,9 @@ TEST_CASE("iconv_transcode_or_error_view identity yields expected values", "[tra
 
 TEST_CASE("iconv_transcode_or_error_view EILSEQ yields unexpected invalid_sequence",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>    input{'\xFF', '\xFE'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_eilseq, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'\xFF', '\xFE'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_eilseq, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() == 2);
     CHECK(!result[0].has_value());
@@ -74,11 +70,9 @@ TEST_CASE("iconv_transcode_or_error_view EILSEQ yields unexpected invalid_sequen
 TEST_CASE("iconv_transcode_or_error_view EINVAL at end yields unexpected incomplete_sequence",
           "[transcoding::iconv_transcode_or_error]") {
     // pairwise mock needs 2 bytes; odd input means a trailing incomplete sequence
-    std::vector<char>    input{0x41, 0x42, 0x43};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_pairwise, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{0x41, 0x42, 0x43};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_pairwise, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() == 3);
     REQUIRE(result[0].has_value());
@@ -108,14 +102,13 @@ TEST_CASE("iconv_transcode_or_error_view destructor closes handle", "[transcodin
         int close(iconv_t) const { return ++(*close_count), 0; }
     };
 
-    int                  close_count = 0;
-    std::vector<char>    input{'A'};
-    std::array<char, 16> buf{};
-    close_counting_fns   fns{&close_count};
+    int                close_count = 0;
+    std::vector<char>  input{'A'};
+    close_counting_fns fns{&close_count};
 
     {
-        auto view = iconv_transcode_or_error_view<close_counting_fns, std::vector<char>>(
-            input, fns, "ASCII", "ASCII", std::span(buf));
+        auto view =
+            iconv_transcode_or_error_view<close_counting_fns, std::vector<char>, 16>(input, fns, "ASCII", "ASCII");
         for ([[maybe_unused]] auto r : view) {
         }
     }
@@ -123,11 +116,10 @@ TEST_CASE("iconv_transcode_or_error_view destructor closes handle", "[transcodin
 }
 
 TEST_CASE("iconv_transcode_or_error_closure pipe syntax with mock fns", "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>    input{'H', 'i'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv, mock_iconv_close};
-    auto closure = iconv_transcode_or_error_closure<iconv_functions>{fns, "ASCII", "ASCII", std::span(buf)};
-    auto result  = collect(input | closure);
+    std::vector<char> input{'H', 'i'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv, mock_iconv_close};
+    auto              closure = iconv_transcode_or_error_closure<iconv_functions, 16>{fns, "ASCII", "ASCII"};
+    auto              result  = collect(input | closure);
     REQUIRE(result.size() == 2);
     REQUIRE(result[0].has_value());
     CHECK(result[0].value() == 'H');
@@ -137,11 +129,9 @@ TEST_CASE("iconv_transcode_or_error_closure pipe syntax with mock fns", "[transc
 
 TEST_CASE("iconv_transcode_or_error_view stateful flush produces trailing bytes",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>    input{'A', 'B'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_stateful, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A', 'B'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_stateful, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() == 3);
     REQUIRE(result[0].has_value());
@@ -153,12 +143,12 @@ TEST_CASE("iconv_transcode_or_error_view stateful flush produces trailing bytes"
 }
 
 TEST_CASE("iconv_transcode_or_error_view resumes a flush after E2BIG", "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input;
-    std::array<char, iconv_min_buffer_size> buf{};
-    std::size_t                             flush_calls = 0;
-    mock_iconv_multistep_flush_fns          fns{&flush_calls};
-    auto view = iconv_transcode_or_error_view<mock_iconv_multistep_flush_fns, std::vector<char>>(
-        input, fns, "X", "X", std::span(buf));
+    std::vector<char>              input;
+    std::size_t                    flush_calls = 0;
+    mock_iconv_multistep_flush_fns fns{&flush_calls};
+    auto                           view =
+        iconv_transcode_or_error_view<mock_iconv_multistep_flush_fns, std::vector<char>, iconv_min_buffer_size>(
+            input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == iconv_min_buffer_size + 1);
@@ -169,11 +159,10 @@ TEST_CASE("iconv_transcode_or_error_view resumes a flush after E2BIG", "[transco
 }
 
 TEST_CASE("iconv_transcode_or_error_view reports open failure", "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input{'A'};
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions                         fns{mock_iconv_open_fail, mock_iconv, mock_iconv_close};
-    auto                                    view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A'};
+    iconv_functions   fns{mock_iconv_open_fail, mock_iconv, mock_iconv_close};
+    auto              view =
+        iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 1);
@@ -182,11 +171,10 @@ TEST_CASE("iconv_transcode_or_error_view reports open failure", "[transcoding::i
 }
 
 TEST_CASE("iconv_transcode_or_error_view reports unexpected iconv error", "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input{'A'};
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions                         fns{mock_iconv_open, mock_iconv_system_error, mock_iconv_close};
-    auto                                    view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_system_error, mock_iconv_close};
+    auto              view =
+        iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 1);
@@ -196,11 +184,10 @@ TEST_CASE("iconv_transcode_or_error_view reports unexpected iconv error", "[tran
 
 TEST_CASE("iconv_transcode_or_error_view reports an unexpected error after partial output",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input{'A', 'B'};
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions fns{mock_iconv_open, mock_iconv_output_then_system_error, mock_iconv_close};
-    auto            view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A', 'B'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_output_then_system_error, mock_iconv_close};
+    auto              view =
+        iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 2);
@@ -211,11 +198,10 @@ TEST_CASE("iconv_transcode_or_error_view reports an unexpected error after parti
 
 TEST_CASE("iconv_transcode_or_error_view reports an unexpected error after staged output",
           "[transcoding::iconv_transcode_or_error]") {
-    std::forward_list<char>                 input{'A', 'B'};
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions fns{mock_iconv_open, mock_iconv_output_then_system_error, mock_iconv_close};
-    auto            view =
-        iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>>(input, fns, "X", "X", std::span(buf));
+    std::forward_list<char> input{'A', 'B'};
+    iconv_functions         fns{mock_iconv_open, mock_iconv_output_then_system_error, mock_iconv_close};
+    auto view = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>, iconv_min_buffer_size>(
+        input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 2);
@@ -226,11 +212,10 @@ TEST_CASE("iconv_transcode_or_error_view reports an unexpected error after stage
 
 TEST_CASE("iconv_transcode_or_error_view reports an unexpected flush error",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input;
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions                         fns{mock_iconv_open, mock_iconv_flush_system_error, mock_iconv_close};
-    auto                                    view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input;
+    iconv_functions   fns{mock_iconv_open, mock_iconv_flush_system_error, mock_iconv_close};
+    auto              view =
+        iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 1);
@@ -240,13 +225,12 @@ TEST_CASE("iconv_transcode_or_error_view reports an unexpected flush error",
 
 TEST_CASE("iconv_transcode_or_error_view classifies input errors during flush",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input;
-    std::array<char, iconv_min_buffer_size> buf{};
+    std::vector<char> input;
 
     SECTION("EILSEQ") {
         iconv_functions fns{mock_iconv_open, mock_iconv_flush_eilseq, mock_iconv_close};
-        auto            view =
-            iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+        auto view = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(
+            input, fns, "X", "X");
         auto result = collect(view);
         REQUIRE(result.size() == 1);
         REQUIRE_FALSE(result.front().has_value());
@@ -255,8 +239,8 @@ TEST_CASE("iconv_transcode_or_error_view classifies input errors during flush",
 
     SECTION("EINVAL") {
         iconv_functions fns{mock_iconv_open, mock_iconv_flush_einval, mock_iconv_close};
-        auto            view =
-            iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+        auto view = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(
+            input, fns, "X", "X");
         auto result = collect(view);
         REQUIRE(result.size() == 1);
         REQUIRE_FALSE(result.front().has_value());
@@ -266,11 +250,10 @@ TEST_CASE("iconv_transcode_or_error_view classifies input errors during flush",
 
 TEST_CASE("iconv_transcode_or_error_view reports a flush error after partial output",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input;
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions fns{mock_iconv_open, mock_iconv_flush_output_then_system_error, mock_iconv_close};
-    auto            view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input;
+    iconv_functions   fns{mock_iconv_open, mock_iconv_flush_output_then_system_error, mock_iconv_close};
+    auto              view =
+        iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 2);
@@ -281,11 +264,10 @@ TEST_CASE("iconv_transcode_or_error_view reports a flush error after partial out
 
 TEST_CASE("iconv_transcode_or_error_view reports output_full during flush",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>                       input;
-    std::array<char, iconv_min_buffer_size> buf{};
-    iconv_functions                         fns{mock_iconv_open, mock_iconv_flush_e2big_zero_output, mock_iconv_close};
-    auto                                    view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input;
+    iconv_functions   fns{mock_iconv_open, mock_iconv_flush_e2big_zero_output, mock_iconv_close};
+    auto              view =
+        iconv_transcode_or_error_view<iconv_functions, std::vector<char>, iconv_min_buffer_size>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 1);
@@ -295,13 +277,12 @@ TEST_CASE("iconv_transcode_or_error_view reports output_full during flush",
 
 TEST_CASE("iconv_transcode_or_error_view classifies failures with non-contiguous input",
           "[transcoding::iconv_transcode_or_error]") {
-    std::array<char, iconv_min_buffer_size> buf{};
 
     SECTION("E2BIG") {
         std::forward_list<char> input{'A'};
         iconv_functions         fns{mock_iconv_open, mock_iconv_e2big_zero_output, mock_iconv_close};
-        auto                    view = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>>(
-            input, fns, "X", "X", std::span(buf));
+        auto view = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>, iconv_min_buffer_size>(
+            input, fns, "X", "X");
         auto result = collect(view);
         REQUIRE(result.size() == 1);
         REQUIRE_FALSE(result.front().has_value());
@@ -311,8 +292,8 @@ TEST_CASE("iconv_transcode_or_error_view classifies failures with non-contiguous
     SECTION("unexpected errno") {
         std::forward_list<char> input{'A'};
         iconv_functions         fns{mock_iconv_open, mock_iconv_system_error, mock_iconv_close};
-        auto                    view = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>>(
-            input, fns, "X", "X", std::span(buf));
+        auto view = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>, iconv_min_buffer_size>(
+            input, fns, "X", "X");
         auto result = collect(view);
         REQUIRE(result.size() == 1);
         REQUIRE_FALSE(result.front().has_value());
@@ -322,12 +303,10 @@ TEST_CASE("iconv_transcode_or_error_view classifies failures with non-contiguous
 
 TEST_CASE("iconv_transcode_or_error_view E2BIG with zero output yields output_full error",
           "[transcoding::iconv_transcode_or_error]") {
-    std::vector<char>    input{'A', 'B'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_e2big_zero_output, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
-    auto it = view.begin();
+    std::vector<char> input{'A', 'B'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_e2big_zero_output, mock_iconv_close};
+    auto view = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
+    auto it   = view.begin();
     REQUIRE(it != view.end());
     REQUIRE_FALSE((*it).has_value());
     CHECK((*it).error() == iconv_error::output_full);
@@ -340,11 +319,9 @@ TEST_CASE("iconv_transcode_or_error_view E2BIG with zero output yields output_fu
 TEST_CASE("iconv_transcode_or_error_view partial consume yields output then continues",
           "[transcoding::iconv_transcode_or_error]") {
     // mock_iconv_partial_consume consumes 1 byte, writes 1, returns EINVAL.
-    std::vector<char>    input{0x41, 0x42, 0x43, 0x44};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_partial_consume, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{0x41, 0x42, 0x43, 0x44};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_partial_consume, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() >= 2);
     REQUIRE(result[0].has_value());
@@ -354,11 +331,9 @@ TEST_CASE("iconv_transcode_or_error_view partial consume yields output then cont
 TEST_CASE("iconv_transcode_or_error_view output before EILSEQ error", "[transcoding::iconv_transcode_or_error]") {
     // The mock writes the valid prefix, then leaves the invalid bytes for the
     // following calls so the output is yielded before the error elements.
-    std::vector<char>    input{'A', 'B', 'C'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_output_then_eilseq, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A', 'B', 'C'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_output_then_eilseq, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() == 3);
     CHECK(result[0] == result_t{'A'});
@@ -372,11 +347,9 @@ TEST_CASE("iconv_transcode_or_error_view output before E2BIG error", "[transcodi
     // mock_iconv_output_then_e2big writes 1 byte then returns E2BIG.
     // Tests the path where output is yielded before E2BIG error (line 216-217 return).
     // The mock advances input past the written byte, so next call sees next byte.
-    std::vector<char>    input{'X', 'Y', 'Z'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_output_then_e2big, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'X', 'Y', 'Z'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_output_then_e2big, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     // First result: 'X' written before E2BIG → return early with output
     REQUIRE(!result.empty());
@@ -391,10 +364,8 @@ TEST_CASE("iconv_transcode_or_error_view output before E2BIG error", "[transcodi
 TEST_CASE("iconv_transcode_or_error_view staged output before E2BIG error",
           "[transcoding::iconv_transcode_or_error]") {
     std::forward_list<char> input{'X', 'Y', 'Z'};
-    std::array<char, 16>    buf{};
     iconv_functions         fns{mock_iconv_open, mock_iconv_output_then_e2big, mock_iconv_close};
-    auto                    view =
-        iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>>(input, fns, "X", "X", std::span(buf));
+    auto view = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>, 16>(input, fns, "X", "X");
 
     auto result = collect(view);
     REQUIRE(result.size() == 3);
@@ -407,10 +378,8 @@ TEST_CASE("iconv_transcode_or_error_view EILSEQ multi-byte shift", "[transcoding
     // mock_iconv_shift_loop_eilseq always returns EILSEQ with no output.
     // Non-contiguous input fills staging and exercises its byte-shifting loop.
     std::forward_list<char> input{'A', 'B', 'C'};
-    std::array<char, 16>    buf{};
     iconv_functions         fns{mock_iconv_open, mock_iconv_shift_loop_eilseq, mock_iconv_close};
-    auto                    view =
-        iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>>(input, fns, "X", "X", std::span(buf));
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::forward_list<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() == 3);
     for (const auto& item : result) {
@@ -423,11 +392,9 @@ TEST_CASE("iconv_transcode_or_error_view success with no output at end of input"
           "[transcoding::iconv_transcode_or_error]") {
     // mock_iconv_success_no_output returns success without producing output or consuming input.
     // Tests the path where rc != -1 but staging_len_ == 0 && current_ == end_ (lines 178-180).
-    std::vector<char>    input{'A'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_success_no_output, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_success_no_output, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     // No output expected (mock never writes)
     CHECK(result.empty());
@@ -436,11 +403,9 @@ TEST_CASE("iconv_transcode_or_error_view success with no output at end of input"
 TEST_CASE("iconv_transcode_or_error_view E2BIG with staged input is terminal",
           "[transcoding::iconv_transcode_or_error]") {
     // The staged bytes must not be discarded one at a time after E2BIG.
-    std::vector<char>    input{'A', 'B', 'C'};
-    std::array<char, 16> buf{};
-    iconv_functions      fns{mock_iconv_open, mock_iconv_shift_loop_e2big, mock_iconv_close};
-    auto                 view =
-        iconv_transcode_or_error_view<iconv_functions, std::vector<char>>(input, fns, "X", "X", std::span(buf));
+    std::vector<char> input{'A', 'B', 'C'};
+    iconv_functions   fns{mock_iconv_open, mock_iconv_shift_loop_e2big, mock_iconv_close};
+    auto view   = iconv_transcode_or_error_view<iconv_functions, std::vector<char>, 16>(input, fns, "X", "X");
     auto result = collect(view);
     REQUIRE(result.size() == 1);
     CHECK(!result[0].has_value());

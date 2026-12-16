@@ -104,10 +104,9 @@ TEST_CASE("transcode.hpp: iconv_real accessible", "[transcoding::umbrella]") {
 TEST_CASE("transcode.hpp: iconv_transcode_view functional round-trip via umbrella", "[transcoding::umbrella]") {
     // End-to-end test: UTF-8 → UTF-32LE via iconv_transcode_view from umbrella header
     std::vector<char> utf8{'h', 'e', 'l', 'l', 'o'};
-    std::vector<char> buf(64);
 
     std::vector<char> result;
-    for (char ch : utf8 | iconv_transcode("UTF-8", "UTF-32LE", buf)) {
+    for (char ch : utf8 | iconv_transcode("UTF-8", "UTF-32LE")) {
         result.push_back(ch);
     }
 

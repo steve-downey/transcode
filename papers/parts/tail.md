@@ -76,11 +76,11 @@ column shows the parallel design in the proposed standard UTF transcoding views.
 | API | WHATWG | Pluggable codec | iconv | P2728 |
 |-----|--------|-----------------|-------|----------|
 | **Codec identity** | `whatwg::encoding::utf_8` enum | `my_codec{}` type | `"UTF-8"` string | `char8_t`/`char16_t`/`char32_t` |
-| **Decode view** | `whatwg::decode<C>` | `decode(codec)` | `iconv_transcode(f,t,buf)` | `views::to_utf32` |
+| **Decode view** | `whatwg::decode<C>` | `decode(codec)` | `iconv_transcode(f,t)` | `views::to_utf32` |
 | **Decode or-error view** | `whatwg::decode_or_error<C>` | `decode_or_error(codec)` | `iconv_transcode_or_error(…)` | `views::to_utf32_or_error` |
 | **Encode view** | `whatwg::encode<C>` | `encode(codec)` | n/a ¹ | `views::to_utf8` / `to_utf16` |
 | **Encode or-error view** | `whatwg::encode_or_error<C>` | `encode_or_error(codec)` | n/a ¹ | `views::to_utf8_or_error` |
-| **Transcode pipeline** | `whatwg::transcode<From,To>` | `transcode(f,t)` | `iconv_transcode(f,t,buf)` | compose via `|` |
+| **Transcode pipeline** | `whatwg::transcode<From,To>` | `transcode(f,t)` | `iconv_transcode(f,t)` | compose via `|` |
 | **Bulk decode → container** | `whatwg::decode_to<C>(r)` | `decode_to(codec,r)` | n/a ¹ | `v\|ranges::to<>()` |
 | **Bulk encode → container** | `whatwg::encode_to<C,Cont>(r)` | `encode_to(codec,r)` | n/a ¹ | `v\|ranges::to<>()` |
 | **Bulk transcode → container** | n/a ² | n/a ² | `iconv_transcode_to(range,f,t)` | n/a ² |

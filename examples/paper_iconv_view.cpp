@@ -42,10 +42,9 @@ std::vector<char> before(std::string_view input) {
 }
 
 std::vector<char> after(std::string_view input) {
-    std::array<char, 256> buffer{};
-    std::vector<char>     result;
+    std::vector<char> result;
 
-    for (char byte : input | beman::transcoding::iconv_transcode("UTF-8", "UTF-32LE", std::span(buffer))) {
+    for (char byte : input | beman::transcoding::iconv_transcode<256>("UTF-8", "UTF-32LE")) {
         result.push_back(byte);
     }
 

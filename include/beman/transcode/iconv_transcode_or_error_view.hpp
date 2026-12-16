@@ -14,11 +14,11 @@
 
 #if !BEMAN_TRANSCODE_USE_MODULES()
     #include <algorithm>
+    #include <array>
     #include <expected>
     #include <iterator>
     #include <memory>
     #include <ranges>
-    #include <span>
     #include <utility>
 
 #endif
@@ -34,17 +34,18 @@ namespace beman::transcoding {
 // The iterator is move-only for the same reason as iconv_transcode_view:
 // iconv_t is an OS-managed handle that cannot be copied.
 //! \at transcode.iconv
-//! \remarks `iconv_transcode_or_error_view<IconvFns, R>` is
+//! \remarks `iconv_transcode_or_error_view<IconvFns, R, N>` is
 //! `iconv_transcode_view` \iref{transcode.iconv} with the errors reported
 //! rather than skipped: its value type is `expected<char, iconv_error>`, and a
 //! conversion failure is an element holding the `iconv_error` POSIX reported
 //! rather than input the range passes over.
-//! The buffer has no minimum-size precondition.  If it cannot hold one
+//! `N` has no minimum.  If a buffer of `N` bytes cannot hold one
 //! indivisible conversion or flush unit, the view reports
 //! `iconv_error::output_full`.
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N = iconv_default_buffer_size>
     requires legacy_byte_range<R>
-class iconv_transcode_or_error_view : public std::ranges::view_interface<iconv_transcode_or_error_view<IconvFns, R>> {
+class iconv_transcode_or_error_view
+    : public std::ranges::view_interface<iconv_transcode_or_error_view<IconvFns, R, N>> {
     //! \expos
     R base_;
     //! \expos
@@ -53,8 +54,6 @@ class iconv_transcode_or_error_view : public std::ranges::view_interface<iconv_t
     const char* from_;
     //! \expos
     const char* to_;
-    //! \expos
-    std::span<char> buffer_;
 
   public:
     //! \expos
@@ -68,7 +67,7 @@ class iconv_transcode_or_error_view : public std::ranges::view_interface<iconv_t
         //! \expos
         IconvFns fns_;
         //! \expos
-        std::span<char> buffer_;
+        std::array<char, N> buffer_{};
         //! \expos
         char* output_pos_;
         //! \expos
@@ -90,7 +89,7 @@ class iconv_transcode_or_error_view : public std::ranges::view_interface<iconv_t
 
         friend class iconv_transcode_or_error_view;
         //! \expos
-        iterator(iconv_t handle, IconvFns fns, std::span<char> buffer, base_iter current, base_sent end);
+        iterator(iconv_t handle, IconvFns fns, base_iter current, base_sent end);
 
       public:
         using iterator_concept = std::input_iterator_tag;
@@ -118,8 +117,7 @@ class iconv_transcode_or_error_view : public std::ranges::view_interface<iconv_t
     };
 
     // \ref{transcode.iconv}, construction and access
-    explicit iconv_transcode_or_error_view(
-        R base, IconvFns fns, const char* from, const char* to, std::span<char> buf);
+    explicit iconv_transcode_or_error_view(R base, IconvFns fns, const char* from, const char* to);
 
     //! \returns-expr
     const R& base() const& noexcept { return base_; }
@@ -134,26 +132,28 @@ class iconv_transcode_or_error_view : public std::ranges::view_interface<iconv_t
 // Out-of-line definitions: iconv_transcode_or_error_view
 // ---------------------------------------------------------------------------
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects Initializes the view with `std::move(base)`, `std::move(fns)`,
-//! `from`, `to` and `buf`.
-iconv_transcode_or_error_view<IconvFns, R>::iconv_transcode_or_error_view(
-    R base, IconvFns fns, const char* from, const char* to, std::span<char> buf)
-    : base_(std::move(base)), fns_(std::move(fns)), from_(from), to_(to), buffer_(buf) {}
+//! `from` and `to`.
+iconv_transcode_or_error_view<IconvFns, R, N>::iconv_transcode_or_error_view(R           base,
+                                                                             IconvFns    fns,
+                                                                             const char* from,
+                                                                             const char* to)
+    : base_(std::move(base)), fns_(std::move(fns)), from_(from), to_(to) {}
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \returns An `$iterator$` over `$base$` holding a conversion descriptor
 //! opened by `$fns$.open($to$, $from$)`.
-auto iconv_transcode_or_error_view<IconvFns, R>::begin() -> iterator {
-    return iterator(fns_.open(to_, from_), fns_, buffer_, std::ranges::begin(base_), std::ranges::end(base_));
+auto iconv_transcode_or_error_view<IconvFns, R, N>::begin() -> iterator {
+    return iterator(fns_.open(to_, from_), fns_, std::ranges::begin(base_), std::ranges::end(base_));
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \returns `default_sentinel`.
-std::default_sentinel_t iconv_transcode_or_error_view<IconvFns, R>::end() const {
+std::default_sentinel_t iconv_transcode_or_error_view<IconvFns, R, N>::end() const {
     return std::default_sentinel;
 }
 
@@ -161,15 +161,16 @@ std::default_sentinel_t iconv_transcode_or_error_view<IconvFns, R>::end() const 
 // Out-of-line definitions: iconv_transcode_or_error_view::iterator
 // ---------------------------------------------------------------------------
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
-iconv_transcode_or_error_view<IconvFns, R>::iterator::iterator(
-    iconv_t handle, IconvFns fns, std::span<char> buffer, base_iter current, base_sent end)
+iconv_transcode_or_error_view<IconvFns, R, N>::iterator::iterator(iconv_t   handle,
+                                                                  IconvFns  fns,
+                                                                  base_iter current,
+                                                                  base_sent end)
     : handle_(handle),
       fns_(std::move(fns)),
-      buffer_(buffer),
-      output_pos_(buffer.data()),
-      output_end_(buffer.data()),
+      output_pos_(buffer_.data()),
+      output_end_(buffer_.data()),
 
       current_(std::move(current)),
       end_(std::move(end)) {
@@ -182,9 +183,9 @@ iconv_transcode_or_error_view<IconvFns, R>::iterator::iterator(
     }
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
-void iconv_transcode_or_error_view<IconvFns, R>::iterator::load() {
+void iconv_transcode_or_error_view<IconvFns, R, N>::iterator::load() {
     if (pending_terminal_error_) {
         pending_terminal_error_ = false;
         has_error_              = true;
@@ -378,16 +379,16 @@ do_flush:
     }
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects Takes over `other`'s conversion descriptor and leaves `other`
 //! holding none.
-iconv_transcode_or_error_view<IconvFns, R>::iterator::iterator(iterator&& other) noexcept
+iconv_transcode_or_error_view<IconvFns, R, N>::iterator::iterator(iterator&& other) noexcept
     : handle_(other.handle_),
       fns_(std::move(other.fns_)),
       buffer_(other.buffer_),
-      output_pos_(other.output_pos_),
-      output_end_(other.output_end_),
+      output_pos_(buffer_.data() + (other.output_pos_ - other.buffer_.data())),
+      output_end_(buffer_.data() + (other.output_end_ - other.buffer_.data())),
       staging_len_(other.staging_len_),
       current_(std::move(other.current_)),
       end_(std::move(other.end_)),
@@ -406,20 +407,20 @@ iconv_transcode_or_error_view<IconvFns, R>::iterator::iterator(iterator&& other)
     other.has_error_   = false;
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects Closes the descriptor `*this` holds, if any, then takes over
 //! `other`'s and leaves `other` holding none.
 //! \returns `*this`.
-auto iconv_transcode_or_error_view<IconvFns, R>::iterator::operator=(iterator&& other) noexcept -> iterator& {
+auto iconv_transcode_or_error_view<IconvFns, R, N>::iterator::operator=(iterator&& other) noexcept -> iterator& {
     if (this != &other) {
         if (handle_ != (iconv_t)-1)
             fns_.close(handle_);
         handle_      = other.handle_;
         fns_         = std::move(other.fns_);
         buffer_      = other.buffer_;
-        output_pos_  = other.output_pos_;
-        output_end_  = other.output_end_;
+        output_pos_  = buffer_.data() + (other.output_pos_ - other.buffer_.data());
+        output_end_  = buffer_.data() + (other.output_end_ - other.buffer_.data());
         staging_len_ = other.staging_len_;
         for (size_t i = 0; i < other.staging_len_; ++i)
             staging_[i] = other.staging_[i];
@@ -440,31 +441,31 @@ auto iconv_transcode_or_error_view<IconvFns, R>::iterator::operator=(iterator&& 
     return *this;
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects Closes the conversion descriptor, if `*this` holds one.
-iconv_transcode_or_error_view<IconvFns, R>::iterator::~iterator() {
+iconv_transcode_or_error_view<IconvFns, R, N>::iterator::~iterator() {
     if (handle_ != (iconv_t)-1)
         fns_.close(handle_);
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \returns The converted byte at the current position of the output buffer,
 //! or the `iconv_error` the conversion reported there.
-std::expected<char, iconv_error> iconv_transcode_or_error_view<IconvFns, R>::iterator::operator*() const {
+std::expected<char, iconv_error> iconv_transcode_or_error_view<IconvFns, R, N>::iterator::operator*() const {
     if (has_error_)
         return std::unexpected(error_value_);
     return *output_pos_;
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects Advances to the next element, converting more input when the
 //! buffer is exhausted; if no input and no unconverted bytes remain, makes
 //! `*this` equal to `default_sentinel`.
 //! \returns `*this`.
-auto iconv_transcode_or_error_view<IconvFns, R>::iterator::operator++() -> iterator& {
+auto iconv_transcode_or_error_view<IconvFns, R, N>::iterator::operator++() -> iterator& {
     if (has_error_) {
         has_error_ = false;
         if (terminal_error_) {
@@ -480,26 +481,25 @@ auto iconv_transcode_or_error_view<IconvFns, R>::iterator::operator++() -> itera
     return *this;
 }
 
-template <typename IconvFns, std::ranges::input_range R>
+template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects-equiv
-void iconv_transcode_or_error_view<IconvFns, R>::iterator::operator++(int) {
+void iconv_transcode_or_error_view<IconvFns, R, N>::iterator::operator++(int) {
     ++*this;
 }
 
 // iconv_transcode_or_error_closure<IconvFns> — pipe adapter for iconv_transcode_or_error_view.
 //! \omit
-template <typename IconvFns>
+template <typename IconvFns, size_t N = iconv_default_buffer_size>
 struct iconv_transcode_or_error_closure {
-    IconvFns        fns_;
-    const char*     from_;
-    const char*     to_;
-    std::span<char> buffer_;
+    IconvFns    fns_;
+    const char* from_;
+    const char* to_;
 
     template <legacy_byte_range R>
     auto operator()(R&& r) const {
-        return iconv_transcode_or_error_view<IconvFns, std::views::all_t<R>>(
-            std::views::all(std::forward<R>(r)), fns_, from_, to_, buffer_);
+        return iconv_transcode_or_error_view<IconvFns, std::views::all_t<R>, N>(
+            std::views::all(std::forward<R>(r)), fns_, from_, to_);
     }
 
     template <legacy_byte_range R>

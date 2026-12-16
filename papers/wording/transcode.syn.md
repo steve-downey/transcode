@@ -423,6 +423,8 @@ namespace std {
 
   inline constexpr size_t iconv_min_buffer_size = 4;
 
+  inline constexpr size_t iconv_default_buffer_size = 256;
+
   struct iconv_functions {
     iconv_t (*open)(const char* tocode, const char* fromcode);
     size_t (*convert)(iconv_t cd, char** inbuf, size_t* inbytesleft, char** outbuf,
@@ -430,21 +432,20 @@ namespace std {
     int (*close)(iconv_t cd);
   };
 
-  template<typename IconvFns, ranges::input_range R>
-    requires legacy_byte_range<R>
-  class iconv_transcode_view : public ranges::view_interface<iconv_transcode_view<IconvFns, R>> {
-    R $base$;            // exposition only
-    IconvFns $fns$;      // exposition only
-    const char* $from$;  // exposition only
-    const char* $to$;    // exposition only
-    span<char> $buffer$; // exposition only
+  template<typename IconvFns, ranges::input_range R, size_t N = iconv_default_buffer_size>
+    requires legacy_byte_range<R> && (N >= iconv_min_buffer_size)
+  class iconv_transcode_view
+      : public ranges::view_interface<iconv_transcode_view<IconvFns, R, N>> {
+    R $base$;           // exposition only
+    IconvFns $fns$;     // exposition only
+    const char* $from$; // exposition only
+    const char* $to$;   // exposition only
 
   public:
     class $iterator$; // exposition only
 
     // @[transcode.iconv]@, construction and access
-    explicit iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to,
-                                  span<char> buf);
+    explicit iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to);
 
     const R& base() const& noexcept;
     R base() &&;
@@ -453,22 +454,21 @@ namespace std {
     default_sentinel_t end() const;
   };
 
-  template<typename IconvFns, ranges::input_range R>
+  template<typename IconvFns, ranges::input_range R, size_t N = iconv_default_buffer_size>
     requires legacy_byte_range<R>
   class iconv_transcode_or_error_view
-      : public ranges::view_interface<iconv_transcode_or_error_view<IconvFns, R>> {
-    R $base$;            // exposition only
-    IconvFns $fns$;      // exposition only
-    const char* $from$;  // exposition only
-    const char* $to$;    // exposition only
-    span<char> $buffer$; // exposition only
+      : public ranges::view_interface<iconv_transcode_or_error_view<IconvFns, R, N>> {
+    R $base$;           // exposition only
+    IconvFns $fns$;     // exposition only
+    const char* $from$; // exposition only
+    const char* $to$;   // exposition only
 
   public:
     class $iterator$; // exposition only
 
     // @[transcode.iconv]@, construction and access
     explicit iconv_transcode_or_error_view(R base, IconvFns fns, const char* from,
-                                           const char* to, span<char> buf);
+                                           const char* to);
 
     const R& base() const& noexcept;
     R base() &&;
@@ -479,9 +479,11 @@ namespace std {
 
   inline iconv_functions make_real_iconv_fns() noexcept;
 
-  inline auto iconv_transcode(const char* from, const char* to, span<char> buf);
+  template<size_t N = iconv_default_buffer_size>
+  inline auto iconv_transcode(const char* from, const char* to);
 
-  inline auto iconv_transcode_or_error(const char* from, const char* to, span<char> buf);
+  template<size_t N = iconv_default_buffer_size>
+  inline auto iconv_transcode_or_error(const char* from, const char* to);
 
   // @[transcode.iconv]@, eager conversion
 
