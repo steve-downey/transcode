@@ -42,6 +42,12 @@ inline constexpr size_t iconv_default_buffer_size = 256;
 
 [#]{.pnum} *Remarks*: The size of the output buffer each iterator of an iconv view holds, when the program does not choose one.
 
+```cpp
+inline constexpr size_t iconv_max_name_size = 63;
+```
+
+[#]{.pnum} *Remarks*: The longest encoding name, in bytes, an iconv view keeps. A view copies the names it is given, so they need not outlive it; a longer name is not opened, and the view behaves as if `open` had failed.
+
 [#]{.pnum} *Remarks*: The three POSIX `iconv` entry points a view calls, as a value the program supplies.  `open` opens a conversion descriptor, `convert` converts, and `close` closes it; each has the signature and the semantics POSIX gives the function of the same name.
 
 [#]{.pnum} The facilities in this subclause are provided only when a POSIX-conforming `iconv` interface, including the required constants and typedefs, is available.  The interface may be supplied by the operating system or by a third-party library.  The type `iconv_t` is the type supplied by that interface and denotes its conversion descriptors.
@@ -52,19 +58,19 @@ inline constexpr size_t iconv_default_buffer_size = 256;
 
 [#]{.pnum} A conversion failure is reported as `iconv_error` ([transcode.errors]).
 
-[#]{.pnum} Each iterator owns its output buffer, so iterators of the same or of different views may be used at the same time. If `iconv` reports `E2BIG` without producing a byte, the range ends because its `char` value type has no error channel.  A program that needs to detect that condition uses `iconv_transcode_or_error`, which reports `iconv_error::output_full` instead.
+[#]{.pnum} Each iterator owns its output buffer, so iterators of the same or of different views may be used at the same time. `$iconv-name$<M>` holds a copy of an encoding name of at most `M` bytes, or records that the name was longer. If `iconv` reports `E2BIG` without producing a byte, the range ends because its `char` value type has no error channel.  A program that needs to detect that condition uses `iconv_transcode_or_error`, which reports `iconv_error::output_full` instead.
 
 ```cpp
 explicit iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to);
 ```
 
-[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, `from` and `to`.  No conversion descriptor is opened: `begin` opens one.
+[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, and copies of the strings `from` and `to` points to.  No conversion descriptor is opened: `begin` opens one.
 
 ```cpp
 $iterator$ begin();
 ```
 
-[#]{.pnum} *Returns*: An `$iterator$` over `$base$` holding a conversion descriptor opened by `$fns$.open($to$, $from$)`.
+[#]{.pnum} *Returns*: An `$iterator$` over `$base$` holding a conversion descriptor opened by `$fns$.open($to$, $from$)`, or holding none, as if `open` had failed, if either name is longer than `iconv_max_name_size`.
 
 [#]{.pnum} *Remarks*: Each call opens a descriptor, so a view converts once per `begin`. The iterator owns the descriptor and closes it, which is what makes the adaptor leak-free where the POSIX interface is not.
 
@@ -80,13 +86,13 @@ default_sentinel_t end() const;
 explicit iconv_transcode_or_error_view(R base, IconvFns fns, const char* from, const char* to);
 ```
 
-[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, `from` and `to`.
+[#]{.pnum} *Effects*: Initializes the view with `std::move(base)`, `std::move(fns)`, and copies of the strings `from` and `to` points to.
 
 ```cpp
 $iterator$ begin();
 ```
 
-[#]{.pnum} *Returns*: An `$iterator$` over `$base$` holding a conversion descriptor opened by `$fns$.open($to$, $from$)`.
+[#]{.pnum} *Returns*: An `$iterator$` over `$base$` holding a conversion descriptor opened by `$fns$.open($to$, $from$)`, or holding none, as if `open` had failed, if either name is longer than `iconv_max_name_size`.
 
 ```cpp
 default_sentinel_t end() const;

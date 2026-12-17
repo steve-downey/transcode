@@ -425,6 +425,8 @@ namespace std {
 
   inline constexpr size_t iconv_default_buffer_size = 256;
 
+  inline constexpr size_t iconv_max_name_size = 63;
+
   struct iconv_functions {
     iconv_t (*open)(const char* tocode, const char* fromcode);
     size_t (*convert)(iconv_t cd, char** inbuf, size_t* inbytesleft, char** outbuf,
@@ -436,10 +438,10 @@ namespace std {
     requires legacy_byte_range<R> && (N >= iconv_min_buffer_size)
   class iconv_transcode_view
       : public ranges::view_interface<iconv_transcode_view<IconvFns, R, N>> {
-    R $base$;           // exposition only
-    IconvFns $fns$;     // exposition only
-    const char* $from$; // exposition only
-    const char* $to$;   // exposition only
+    R $base$;                               // exposition only
+    IconvFns $fns$;                         // exposition only
+    $iconv-name$<iconv_max_name_size> $from$; // exposition only
+    $iconv-name$<iconv_max_name_size> $to$;   // exposition only
 
   public:
     class $iterator$; // exposition only
@@ -458,10 +460,10 @@ namespace std {
     requires legacy_byte_range<R>
   class iconv_transcode_or_error_view
       : public ranges::view_interface<iconv_transcode_or_error_view<IconvFns, R, N>> {
-    R $base$;           // exposition only
-    IconvFns $fns$;     // exposition only
-    const char* $from$; // exposition only
-    const char* $to$;   // exposition only
+    R $base$;                               // exposition only
+    IconvFns $fns$;                         // exposition only
+    $iconv-name$<iconv_max_name_size> $from$; // exposition only
+    $iconv-name$<iconv_max_name_size> $to$;   // exposition only
 
   public:
     class $iterator$; // exposition only

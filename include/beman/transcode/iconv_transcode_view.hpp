@@ -7,6 +7,7 @@
 
 #include <beman/transcode/concepts.hpp>
 #include <beman/transcode/error.hpp>
+#include <beman/transcode/detail/iconv_name.hpp>
 
 #include <iconv.h>
 #include <cassert>
@@ -36,6 +37,11 @@ inline constexpr size_t iconv_min_buffer_size = 4;
 //! \remarks The size of the output buffer each iterator of an iconv view
 //! holds, when the program does not choose one.
 inline constexpr size_t iconv_default_buffer_size = 256;
+
+//! \remarks The longest encoding name, in bytes, an iconv view keeps.
+//! A view copies the names it is given, so they need not outlive it; a longer
+//! name is not opened, and the view behaves as if `open` had failed.
+inline constexpr size_t iconv_max_name_size = 63;
 
 namespace detail {
 
@@ -87,6 +93,8 @@ struct iconv_functions {
 //!
 //! Each iterator owns its output buffer, so iterators of the same or of
 //! different views may be used at the same time.
+//! `$iconv-name$<M>` holds a copy of an encoding name of at most `M`
+//! bytes, or records that the name was longer.
 //! If `iconv` reports `E2BIG` without producing a byte, the range ends because
 //! its `char` value type has no error channel.  A program that needs to detect
 //! that condition uses `iconv_transcode_or_error`, which reports
@@ -99,9 +107,9 @@ class iconv_transcode_view : public std::ranges::view_interface<iconv_transcode_
     //! \expos
     IconvFns fns_;
     //! \expos
-    const char* from_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> from_;
     //! \expos
-    const char* to_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> to_;
 
   public:
     //! \expos
@@ -193,20 +201,22 @@ class iconv_transcode_view : public std::ranges::view_interface<iconv_transcode_
 template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R> && (N >= iconv_min_buffer_size)
 //! \effects Initializes the view with `std::move(base)`, `std::move(fns)`,
-//! `from` and `to`.  No conversion descriptor is opened: `begin` opens
-//! one.
+//! and copies of the strings `from` and `to` points to.  No conversion
+//! descriptor is opened: `begin` opens one.
 iconv_transcode_view<IconvFns, R, N>::iconv_transcode_view(R base, IconvFns fns, const char* from, const char* to)
     : base_(std::move(base)), fns_(std::move(fns)), from_(from), to_(to) {}
 
 template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R> && (N >= iconv_min_buffer_size)
 //! \returns An `$iterator$` over `$base$` holding a conversion descriptor
-//! opened by `$fns$.open($to$, $from$)`.
+//! opened by `$fns$.open($to$, $from$)`, or holding none, as if `open` had
+//! failed, if either name is longer than `iconv_max_name_size`.
 //! \remarks Each call opens a descriptor, so a view converts once per `begin`.
 //! The iterator owns the descriptor and closes it, which is what makes the
 //! adaptor leak-free where the POSIX interface is not.
 auto iconv_transcode_view<IconvFns, R, N>::begin() -> iterator {
-    return iterator(fns_.open(to_, from_), fns_, std::ranges::begin(base_), std::ranges::end(base_));
+    return iterator(
+        detail::iconv_open_names(fns_, to_, from_), fns_, std::ranges::begin(base_), std::ranges::end(base_));
 }
 
 template <typename IconvFns, std::ranges::input_range R, size_t N>
@@ -491,14 +501,14 @@ void iconv_transcode_view<IconvFns, R, N>::iterator::operator++(int) {
 //! \omit
 template <typename IconvFns, size_t N = iconv_default_buffer_size>
 struct iconv_transcode_closure {
-    IconvFns    fns_;
-    const char* from_;
-    const char* to_;
+    IconvFns                                                    fns_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> from_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> to_;
 
     template <legacy_byte_range R>
     auto operator()(R&& r) const {
         return iconv_transcode_view<IconvFns, std::views::all_t<R>, N>(
-            std::views::all(std::forward<R>(r)), fns_, from_, to_);
+            std::views::all(std::forward<R>(r)), fns_, from_.c_str(), to_.c_str());
     }
 
     template <legacy_byte_range R>

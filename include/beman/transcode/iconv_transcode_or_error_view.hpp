@@ -51,9 +51,9 @@ class iconv_transcode_or_error_view
     //! \expos
     IconvFns fns_;
     //! \expos
-    const char* from_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> from_;
     //! \expos
-    const char* to_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> to_;
 
   public:
     //! \expos
@@ -135,7 +135,7 @@ class iconv_transcode_or_error_view
 template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \effects Initializes the view with `std::move(base)`, `std::move(fns)`,
-//! `from` and `to`.
+//! and copies of the strings `from` and `to` points to.
 iconv_transcode_or_error_view<IconvFns, R, N>::iconv_transcode_or_error_view(R           base,
                                                                              IconvFns    fns,
                                                                              const char* from,
@@ -145,9 +145,11 @@ iconv_transcode_or_error_view<IconvFns, R, N>::iconv_transcode_or_error_view(R  
 template <typename IconvFns, std::ranges::input_range R, size_t N>
     requires legacy_byte_range<R>
 //! \returns An `$iterator$` over `$base$` holding a conversion descriptor
-//! opened by `$fns$.open($to$, $from$)`.
+//! opened by `$fns$.open($to$, $from$)`, or holding none, as if `open` had
+//! failed, if either name is longer than `iconv_max_name_size`.
 auto iconv_transcode_or_error_view<IconvFns, R, N>::begin() -> iterator {
-    return iterator(fns_.open(to_, from_), fns_, std::ranges::begin(base_), std::ranges::end(base_));
+    return iterator(
+        detail::iconv_open_names(fns_, to_, from_), fns_, std::ranges::begin(base_), std::ranges::end(base_));
 }
 
 template <typename IconvFns, std::ranges::input_range R, size_t N>
@@ -492,14 +494,14 @@ void iconv_transcode_or_error_view<IconvFns, R, N>::iterator::operator++(int) {
 //! \omit
 template <typename IconvFns, size_t N = iconv_default_buffer_size>
 struct iconv_transcode_or_error_closure {
-    IconvFns    fns_;
-    const char* from_;
-    const char* to_;
+    IconvFns                                                    fns_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> from_;
+    beman::transcoding::detail::iconv_name<iconv_max_name_size> to_;
 
     template <legacy_byte_range R>
     auto operator()(R&& r) const {
         return iconv_transcode_or_error_view<IconvFns, std::views::all_t<R>, N>(
-            std::views::all(std::forward<R>(r)), fns_, from_, to_);
+            std::views::all(std::forward<R>(r)), fns_, from_.c_str(), to_.c_str());
     }
 
     template <legacy_byte_range R>

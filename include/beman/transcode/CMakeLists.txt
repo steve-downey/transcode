@@ -98,6 +98,7 @@ set(BEMAN_TRANSCODE_HEADERS
     detail/tables/windows_1258.hpp
     detail/tables/x_mac_cyrillic.hpp
     iconv_real.hpp
+    detail/iconv_name.hpp
     iconv_transcode_view.hpp
     iconv_transcode_or_error_view.hpp
     "${PROJECT_BINARY_DIR}/include/beman/transcode/config_generated.hpp"

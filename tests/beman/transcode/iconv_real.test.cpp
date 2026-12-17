@@ -233,3 +233,31 @@ TEST_CASE("real iconv: an iterator moved mid-batch keeps its position", "[transc
     next      = std::move(moved);
     CHECK(next == view.end());
 }
+
+TEST_CASE("real iconv: encoding names from temporaries outlive the call", "[transcoding::iconv_real]") {
+    // The adaptor copies the names, so strings that end with the full
+    // expression that made it are not read again at begin().  The trailing
+    // nulls make each string long enough to be allocated, so the old code
+    // read freed memory here.
+    auto              padded  = [](const char* name) { return std::string(name) + std::string(40, '\0'); };
+    auto              adaptor = iconv_transcode(padded("UTF-8").c_str(), padded("UTF-32LE").c_str());
+    std::string       input   = "Hi";
+    std::vector<char> output;
+    for (char c : input | adaptor)
+        output.push_back(c);
+    CHECK(output == std::vector<char>{'H', 0, 0, 0, 'i', 0, 0, 0});
+}
+
+TEST_CASE("real iconv: a name longer than iconv_max_name_size is not opened", "[transcoding::iconv_real]") {
+    std::string long_name(iconv_max_name_size + 1, 'A');
+    std::string input = "Hi";
+
+    auto plain = input | iconv_transcode(long_name.c_str(), "UTF-8");
+    CHECK(plain.begin() == plain.end());
+
+    auto reported = input | iconv_transcode_or_error("UTF-8", long_name.c_str());
+    auto it       = reported.begin();
+    REQUIRE(it != reported.end());
+    REQUIRE_FALSE((*it).has_value());
+    CHECK((*it).error() == iconv_error::open_failed);
+}
