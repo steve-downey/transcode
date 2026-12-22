@@ -96,14 +96,15 @@ $(function(){initNavTree('iconv__transcode__view_8hpp.html','',''); });
 <div class="textblock"><code>#include &lt;<a class="el" href="config_8hpp_source.html">beman/transcode/config.hpp</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="concepts_8hpp_source.html">beman/transcode/concepts.hpp</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="error_8hpp_source.html">beman/transcode/error.hpp</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="iconv__name_8hpp_source.html">beman/transcode/detail/iconv_name.hpp</a>&gt;</code><br />
 <code>#include &lt;iconv.h&gt;</code><br />
 <code>#include &lt;cassert&gt;</code><br />
 <code>#include &lt;cerrno&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;array&gt;</code><br />
 <code>#include &lt;iterator&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;ranges&gt;</code><br />
-<code>#include &lt;span&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
 </div>
 <p><a href="iconv__transcode__view_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -111,9 +112,9 @@ $(function(){initNavTree('iconv__transcode__view_8hpp.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ffunctions" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ffunctions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbeman_1_1transcoding_1_1iconv__functions.html">beman::transcoding::iconv_functions</a></td></tr>
-<tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_20_3E" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view.html">beman::transcoding::iconv_transcode_view&lt; IconvFns, R &gt;</a></td></tr>
-<tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_20_3E_3A_3Aiterator" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_20_3E_3A_3Aiterator"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view_1_1iterator.html">beman::transcoding::iconv_transcode_view&lt; IconvFns, R &gt;::iterator</a></td></tr>
-<tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fclosure_3C_20IconvFns_20_3E" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fclosure_3C_20IconvFns_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbeman_1_1transcoding_1_1iconv__transcode__closure.html">beman::transcoding::iconv_transcode_closure&lt; IconvFns &gt;</a></td></tr>
+<tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_2C_20N_20_3E" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_2C_20N_20_3E"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view.html">beman::transcoding::iconv_transcode_view&lt; IconvFns, R, N &gt;</a></td></tr>
+<tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_2C_20N_20_3E_3A_3Aiterator" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fview_3C_20IconvFns_2C_20R_2C_20N_20_3E_3A_3Aiterator"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view_1_1iterator.html">beman::transcoding::iconv_transcode_view&lt; IconvFns, R, N &gt;::iterator</a></td></tr>
+<tr class="memitem:beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fclosure_3C_20IconvFns_2C_20N_20_3E" id="r_beman_3A_3Atranscoding_3A_3Aiconv_5Ftranscode_5Fclosure_3C_20IconvFns_2C_20N_20_3E"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structbeman_1_1transcoding_1_1iconv__transcode__closure.html">beman::transcoding::iconv_transcode_closure&lt; IconvFns, N &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">\omit  <a href="structbeman_1_1transcoding_1_1iconv__transcode__closure.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -126,6 +127,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a51c614ab370846ad687e12691645601e" id="r_a51c614ab370846ad687e12691645601e"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebeman_1_1transcoding.html#a51c614ab370846ad687e12691645601e">beman::transcoding::iconv_error_rc</a> = static_cast&lt;size_t&gt;(-1)</td></tr>
 <tr class="memdesc:a51c614ab370846ad687e12691645601e"><td class="mdescLeft">&#160;</td><td class="mdescRight">\omit  <br /></td></tr>
 <tr class="memitem:a49fa4c4325f073aeceeb43c34600a236" id="r_a49fa4c4325f073aeceeb43c34600a236"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebeman_1_1transcoding.html#a49fa4c4325f073aeceeb43c34600a236">beman::transcoding::iconv_min_buffer_size</a> = 4</td></tr>
+<tr class="memitem:aeb844eb77424f8d73ad259656821b832" id="r_aeb844eb77424f8d73ad259656821b832"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebeman_1_1transcoding.html#aeb844eb77424f8d73ad259656821b832">beman::transcoding::iconv_default_buffer_size</a> = 256</td></tr>
+<tr class="memitem:ad9ec1c125f81d436554cb2bc38db8620" id="r_ad9ec1c125f81d436554cb2bc38db8620"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebeman_1_1transcoding.html#ad9ec1c125f81d436554cb2bc38db8620">beman::transcoding::iconv_max_name_size</a> = 63</td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

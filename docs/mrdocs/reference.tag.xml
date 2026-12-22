@@ -40,7 +40,9 @@
   <class kind="class">beman::transcoding::operator|</class>
   <class kind="class">beman::transcoding::operator==</class>
   <class kind="class">beman::transcoding::operator&lt;=&gt;</class>
+  <class kind="class">beman::transcoding::iconv_default_buffer_size</class>
   <class kind="class">beman::transcoding::iconv_error_rc</class>
+  <class kind="class">beman::transcoding::iconv_max_name_size</class>
   <class kind="class">beman::transcoding::iconv_min_buffer_size</class>
   <class kind="class">beman::transcoding::null_sentinel</class>
   <class kind="class">beman::transcoding::bom_aware_text_decoder</class>
@@ -128,14 +130,14 @@
     <name>iconv_transcode</name>
     <anchorfile>beman/transcoding/iconv_transcode.html</anchorfile>
     <anchor/>
-    <arglist>(const char* from, const char* to, std::span&lt;char&gt; buf)</arglist>
+    <arglist>(const char* from, const char* to)</arglist>
   </member>
   <member kind="function">
     <type>auto</type>
     <name>iconv_transcode_or_error</name>
     <anchorfile>beman/transcoding/iconv_transcode_or_error.html</anchorfile>
     <anchor/>
-    <arglist>(const char* from, const char* to, std::span&lt;char&gt; buf)</arglist>
+    <arglist>(const char* from, const char* to)</arglist>
   </member>
   <member kind="function">
     <type>iconv_functions</type>
@@ -621,7 +623,6 @@
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_closure</name>
   <filename>beman/transcoding/iconv_transcode_closure.html</filename>
-  <class kind="class">beman::transcoding::iconv_transcode_closure::buffer_</class>
   <class kind="class">beman::transcoding::iconv_transcode_closure::fns_</class>
   <class kind="class">beman::transcoding::iconv_transcode_closure::from_</class>
   <class kind="class">beman::transcoding::iconv_transcode_closure::to_</class>
@@ -632,10 +633,6 @@
     <anchor/>
     <arglist>(R&amp;&amp; r)</arglist>
   </member>
-</compound>
-<compound kind="class">
-  <name>beman::transcoding::iconv_transcode_closure::buffer_</name>
-  <filename>beman/transcoding/iconv_transcode_closure/buffer_.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_closure::fns_</name>
@@ -652,7 +649,6 @@
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_closure</name>
   <filename>beman/transcoding/iconv_transcode_or_error_closure.html</filename>
-  <class kind="class">beman::transcoding::iconv_transcode_or_error_closure::buffer_</class>
   <class kind="class">beman::transcoding::iconv_transcode_or_error_closure::fns_</class>
   <class kind="class">beman::transcoding::iconv_transcode_or_error_closure::from_</class>
   <class kind="class">beman::transcoding::iconv_transcode_or_error_closure::to_</class>
@@ -663,10 +659,6 @@
     <anchor/>
     <arglist>(R&amp;&amp; r)</arglist>
   </member>
-</compound>
-<compound kind="class">
-  <name>beman::transcoding::iconv_transcode_or_error_closure::buffer_</name>
-  <filename>beman/transcoding/iconv_transcode_or_error_closure/buffer_.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_closure::fns_</name>
@@ -682,147 +674,147 @@
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_view</name>
-  <filename>beman/transcoding/iconv_transcode_or_error_view-00.html</filename>
+  <filename>beman/transcoding/iconv_transcode_or_error_view-0c.html</filename>
   <class kind="class">beman::transcoding::iconv_transcode_or_error_view::iterator</class>
   <class kind="class">beman::transcoding::iconv_transcode_or_error_view::base</class>
   <member kind="function">
     <type>void</type>
     <name>iconv_transcode_or_error_view</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/2constructor.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/2constructor.html</anchorfile>
     <anchor/>
-    <arglist>(R base, IconvFns fns, const char* from, const char* to, std::span&lt;char&gt; buf)</arglist>
+    <arglist>(R base, IconvFns fns, const char* from, const char* to)</arglist>
   </member>
   <member kind="function">
     <type>iterator</type>
     <name>begin</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/begin.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/begin.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
   <member kind="function">
     <type>std::default_sentinel_t</type>
     <name>end</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/end.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/end.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_view::iterator</name>
-  <filename>beman/transcoding/iconv_transcode_or_error_view-00/iterator.html</filename>
+  <filename>beman/transcoding/iconv_transcode_or_error_view-0c/iterator.html</filename>
   <class kind="class">beman::transcoding::iconv_transcode_or_error_view::iterator::operator++</class>
   <member kind="function">
     <type>void</type>
     <name>iterator</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/iterator/2constructor.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/iterator/2constructor.html</anchorfile>
     <anchor/>
     <arglist>(iterator&amp;&amp; other)</arglist>
   </member>
   <member kind="function">
     <type>void</type>
     <name>~iterator</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/iterator/2destructor.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/iterator/2destructor.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
   <member kind="function">
     <type>iterator&amp;</type>
     <name>operator=</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/iterator/operator_assign.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/iterator/operator_assign.html</anchorfile>
     <anchor/>
     <arglist>(iterator&amp;&amp; other)</arglist>
   </member>
   <member kind="function">
     <type>std::expected&lt;char, iconv_error&gt;</type>
     <name>operator*</name>
-    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-00/iterator/operator_star.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_or_error_view-0c/iterator/operator_star.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_view::iterator::operator++</name>
-  <filename>beman/transcoding/iconv_transcode_or_error_view-00/iterator/operator_inc-0d.html</filename>
+  <filename>beman/transcoding/iconv_transcode_or_error_view-0c/iterator/operator_inc-0e.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_view::base</name>
-  <filename>beman/transcoding/iconv_transcode_or_error_view-00/base-0c.html</filename>
+  <filename>beman/transcoding/iconv_transcode_or_error_view-0c/base-0f.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_or_error_view</name>
-  <filename>beman/transcoding/iconv_transcode_or_error_view-08.html</filename>
+  <filename>beman/transcoding/iconv_transcode_or_error_view-0f.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_view</name>
-  <filename>beman/transcoding/iconv_transcode_view-0d.html</filename>
+  <filename>beman/transcoding/iconv_transcode_view-0e.html</filename>
   <class kind="class">beman::transcoding::iconv_transcode_view::iterator</class>
   <class kind="class">beman::transcoding::iconv_transcode_view::base</class>
   <member kind="function">
     <type>void</type>
     <name>iconv_transcode_view</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/2constructor.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/2constructor.html</anchorfile>
     <anchor/>
-    <arglist>(R base, IconvFns fns, const char* from, const char* to, std::span&lt;char&gt; buf)</arglist>
+    <arglist>(R base, IconvFns fns, const char* from, const char* to)</arglist>
   </member>
   <member kind="function">
     <type>iterator</type>
     <name>begin</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/begin.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/begin.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
   <member kind="function">
     <type>std::default_sentinel_t</type>
     <name>end</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/end.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/end.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_view::iterator</name>
-  <filename>beman/transcoding/iconv_transcode_view-0d/iterator.html</filename>
+  <filename>beman/transcoding/iconv_transcode_view-0e/iterator.html</filename>
   <class kind="class">beman::transcoding::iconv_transcode_view::iterator::operator++</class>
   <member kind="function">
     <type>void</type>
     <name>iterator</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/iterator/2constructor.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/iterator/2constructor.html</anchorfile>
     <anchor/>
     <arglist>(iterator&amp;&amp; other)</arglist>
   </member>
   <member kind="function">
     <type>void</type>
     <name>~iterator</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/iterator/2destructor.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/iterator/2destructor.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
   <member kind="function">
     <type>iterator&amp;</type>
     <name>operator=</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/iterator/operator_assign.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/iterator/operator_assign.html</anchorfile>
     <anchor/>
     <arglist>(iterator&amp;&amp; other)</arglist>
   </member>
   <member kind="function">
     <type>char</type>
     <name>operator*</name>
-    <anchorfile>beman/transcoding/iconv_transcode_view-0d/iterator/operator_star.html</anchorfile>
+    <anchorfile>beman/transcoding/iconv_transcode_view-0e/iterator/operator_star.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_view::iterator::operator++</name>
-  <filename>beman/transcoding/iconv_transcode_view-0d/iterator/operator_inc-0c.html</filename>
+  <filename>beman/transcoding/iconv_transcode_view-0e/iterator/operator_inc-08.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_view::base</name>
-  <filename>beman/transcoding/iconv_transcode_view-0d/base-07.html</filename>
+  <filename>beman/transcoding/iconv_transcode_view-0e/base-0b.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_transcode_view</name>
-  <filename>beman/transcoding/iconv_transcode_view-0c.html</filename>
+  <filename>beman/transcoding/iconv_transcode_view-01.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::null_sentinel_t</name>
@@ -1080,8 +1072,16 @@
   <filename>beman/transcoding/operator_3way-089.html</filename>
 </compound>
 <compound kind="class">
+  <name>beman::transcoding::iconv_default_buffer_size</name>
+  <filename>beman/transcoding/iconv_default_buffer_size.html</filename>
+</compound>
+<compound kind="class">
   <name>beman::transcoding::iconv_error_rc</name>
   <filename>beman/transcoding/iconv_error_rc.html</filename>
+</compound>
+<compound kind="class">
+  <name>beman::transcoding::iconv_max_name_size</name>
+  <filename>beman/transcoding/iconv_max_name_size.html</filename>
 </compound>
 <compound kind="class">
   <name>beman::transcoding::iconv_min_buffer_size</name>

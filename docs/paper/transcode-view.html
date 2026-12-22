@@ -1690,14 +1690,16 @@ is
 <code class="sourceCode cpp">transcode<span class="op">(</span>whatwg<span class="op">::</span>decoder<span class="op">&lt;</span>From<span class="op">&gt;{},</span> whatwg<span class="op">::</span>encoder<span class="op">&lt;</span>To<span class="op">&gt;{})</span></code>.</p></li>
 <li><p><strong><code class="sourceCode cpp">iconv_transcode_view</code>
 /
-<code class="sourceCode cpp">iconv_transcode<span class="op">(</span>from<span class="op">,</span> to<span class="op">,</span> buf<span class="op">)</span></code></strong>
+<code class="sourceCode cpp">iconv_transcode<span class="op">&lt;</span>N<span class="op">&gt;(</span>from<span class="op">,</span> to<span class="op">)</span></code></strong>
 and
 <strong><code class="sourceCode cpp">iconv_transcode_or_error_view</code>
 /
-<code class="sourceCode cpp">iconv_transcode_or_error<span class="op">(</span>from<span class="op">,</span> to<span class="op">,</span> buf<span class="op">)</span></code></strong>:
+<code class="sourceCode cpp">iconv_transcode_or_error<span class="op">&lt;</span>N<span class="op">&gt;(</span>from<span class="op">,</span> to<span class="op">)</span></code></strong>:
 Runtime-selected transcoding through the platform
-<code class="sourceCode cpp">iconv</code> implementation, using
-caller-provided staging storage.</p></li>
+<code class="sourceCode cpp">iconv</code> implementation. Each iterator
+converts into an output buffer of <code class="sourceCode cpp">N</code>
+bytes that it holds itself, so the adaptor allocates nothing and two
+iterators never share a buffer.</p></li>
 </ul>
 <p>Four eager bulk helpers, each specified as the pipeline it names:</p>
 <ul>
@@ -2374,11 +2376,9 @@ dispatch:</p>
 <p>For encodings outside the WHATWG set, the
 <code class="sourceCode cpp">iconv</code> adaptor provides a
 runtime-selected escape hatch:</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>array<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> <span class="dv">256</span><span class="op">&gt;</span> buffer<span class="op">{};</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> utf32le <span class="op">=</span> input</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> iconv_transcode<span class="op">(</span><span class="st">&quot;UTF-8&quot;</span><span class="op">,</span> <span class="st">&quot;UTF-32LE&quot;</span><span class="op">,</span> std<span class="op">::</span>span<span class="op">(</span>buffer<span class="op">))</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> std<span class="op">::</span>ranges<span class="op">::</span>to<span class="op">&lt;</span>std<span class="op">::</span>vector<span class="op">&gt;();</span></span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> utf32le <span class="op">=</span> input</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> iconv_transcode<span class="op">(</span><span class="st">&quot;UTF-8&quot;</span><span class="op">,</span> <span class="st">&quot;UTF-32LE&quot;</span><span class="op">)</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="op">|</span> std<span class="op">::</span>ranges<span class="op">::</span>to<span class="op">&lt;</span>std<span class="op">::</span>vector<span class="op">&gt;();</span></span></code></pre></div>
 <h2 data-number="7" id="design-decisions"><span class="header-section-number">7</span> Design Decisions<a href="#design-decisions" class="self-link"></a></h2>
 <h3 data-number="7.1" id="byte-like-types-not-character-types"><span class="header-section-number">7.1</span> Byte-Like Types, Not Character
 Types<a href="#byte-like-types-not-character-types" class="self-link"></a></h3>
@@ -3347,89 +3347,93 @@ synopsis [transcode.syn]<a href="#header-transcode-synopsis-transcode.syn" class
 <span id="cb41-414"><a href="#cb41-414" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb41-415"><a href="#cb41-415" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> iconv_min_buffer_size <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
 <span id="cb41-416"><a href="#cb41-416" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-417"><a href="#cb41-417" aria-hidden="true" tabindex="-1"></a>  <span class="kw">struct</span> iconv_functions <span class="op">{</span></span>
-<span id="cb41-418"><a href="#cb41-418" aria-hidden="true" tabindex="-1"></a>    iconv_t <span class="op">(*</span>open<span class="op">)(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> tocode<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> fromcode<span class="op">);</span></span>
-<span id="cb41-419"><a href="#cb41-419" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> <span class="op">(*</span>convert<span class="op">)(</span>iconv_t cd<span class="op">,</span> <span class="dt">char</span><span class="op">**</span> inbuf<span class="op">,</span> <span class="dt">size_t</span><span class="op">*</span> inbytesleft<span class="op">,</span> <span class="dt">char</span><span class="op">**</span> outbuf<span class="op">,</span></span>
-<span id="cb41-420"><a href="#cb41-420" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">size_t</span><span class="op">*</span> outbytesleft<span class="op">);</span></span>
-<span id="cb41-421"><a href="#cb41-421" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">(*</span>close<span class="op">)(</span>iconv_t cd<span class="op">);</span></span>
-<span id="cb41-422"><a href="#cb41-422" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
-<span id="cb41-423"><a href="#cb41-423" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-424"><a href="#cb41-424" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> ranges<span class="op">::</span>input_range R<span class="op">&gt;</span></span>
-<span id="cb41-425"><a href="#cb41-425" aria-hidden="true" tabindex="-1"></a>    <span class="kw">requires</span> legacy_byte_range<span class="op">&lt;</span>R<span class="op">&gt;</span></span>
-<span id="cb41-426"><a href="#cb41-426" aria-hidden="true" tabindex="-1"></a>  <span class="kw">class</span> iconv_transcode_view <span class="op">:</span> <span class="kw">public</span> ranges<span class="op">::</span>view_interface<span class="op">&lt;</span>iconv_transcode_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
-<span id="cb41-427"><a href="#cb41-427" aria-hidden="true" tabindex="-1"></a>    R <em>base</em><span class="op">;</span>            <span class="co">// exposition only</span></span>
-<span id="cb41-428"><a href="#cb41-428" aria-hidden="true" tabindex="-1"></a>    IconvFns <em>fns</em><span class="op">;</span>      <span class="co">// exposition only</span></span>
-<span id="cb41-429"><a href="#cb41-429" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> <em>from</em><span class="op">;</span>  <span class="co">// exposition only</span></span>
-<span id="cb41-430"><a href="#cb41-430" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> <em>to</em><span class="op">;</span>    <span class="co">// exposition only</span></span>
-<span id="cb41-431"><a href="#cb41-431" aria-hidden="true" tabindex="-1"></a>    span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> <em>buffer</em><span class="op">;</span> <span class="co">// exposition only</span></span>
-<span id="cb41-432"><a href="#cb41-432" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-433"><a href="#cb41-433" aria-hidden="true" tabindex="-1"></a>  <span class="kw">public</span><span class="op">:</span></span>
-<span id="cb41-434"><a href="#cb41-434" aria-hidden="true" tabindex="-1"></a>    <span class="kw">class</span> <em>iterator</em><span class="op">;</span> <span class="co">// exposition only</span></span>
-<span id="cb41-435"><a href="#cb41-435" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-436"><a href="#cb41-436" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [transcode.iconv], construction and access</span></span>
-<span id="cb41-437"><a href="#cb41-437" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> iconv_transcode_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span></span>
-<span id="cb41-438"><a href="#cb41-438" aria-hidden="true" tabindex="-1"></a>                                  span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span>
+<span id="cb41-417"><a href="#cb41-417" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> iconv_default_buffer_size <span class="op">=</span> <span class="dv">256</span><span class="op">;</span></span>
+<span id="cb41-418"><a href="#cb41-418" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-419"><a href="#cb41-419" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> iconv_max_name_size <span class="op">=</span> <span class="dv">63</span><span class="op">;</span></span>
+<span id="cb41-420"><a href="#cb41-420" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-421"><a href="#cb41-421" aria-hidden="true" tabindex="-1"></a>  <span class="kw">struct</span> iconv_functions <span class="op">{</span></span>
+<span id="cb41-422"><a href="#cb41-422" aria-hidden="true" tabindex="-1"></a>    iconv_t <span class="op">(*</span>open<span class="op">)(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> tocode<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> fromcode<span class="op">);</span></span>
+<span id="cb41-423"><a href="#cb41-423" aria-hidden="true" tabindex="-1"></a>    <span class="dt">size_t</span> <span class="op">(*</span>convert<span class="op">)(</span>iconv_t cd<span class="op">,</span> <span class="dt">char</span><span class="op">**</span> inbuf<span class="op">,</span> <span class="dt">size_t</span><span class="op">*</span> inbytesleft<span class="op">,</span> <span class="dt">char</span><span class="op">**</span> outbuf<span class="op">,</span></span>
+<span id="cb41-424"><a href="#cb41-424" aria-hidden="true" tabindex="-1"></a>                      <span class="dt">size_t</span><span class="op">*</span> outbytesleft<span class="op">);</span></span>
+<span id="cb41-425"><a href="#cb41-425" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">(*</span>close<span class="op">)(</span>iconv_t cd<span class="op">);</span></span>
+<span id="cb41-426"><a href="#cb41-426" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
+<span id="cb41-427"><a href="#cb41-427" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-428"><a href="#cb41-428" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> ranges<span class="op">::</span>input_range R<span class="op">,</span> <span class="dt">size_t</span> N <span class="op">=</span> iconv_default_buffer_size<span class="op">&gt;</span></span>
+<span id="cb41-429"><a href="#cb41-429" aria-hidden="true" tabindex="-1"></a>    <span class="kw">requires</span> legacy_byte_range<span class="op">&lt;</span>R<span class="op">&gt;</span> <span class="op">&amp;&amp;</span> <span class="op">(</span>N <span class="op">&gt;=</span> iconv_min_buffer_size<span class="op">)</span></span>
+<span id="cb41-430"><a href="#cb41-430" aria-hidden="true" tabindex="-1"></a>  <span class="kw">class</span> iconv_transcode_view</span>
+<span id="cb41-431"><a href="#cb41-431" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> <span class="kw">public</span> ranges<span class="op">::</span>view_interface<span class="op">&lt;</span>iconv_transcode_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">,</span> N<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
+<span id="cb41-432"><a href="#cb41-432" aria-hidden="true" tabindex="-1"></a>    R <em>base</em><span class="op">;</span>                               <span class="co">// exposition only</span></span>
+<span id="cb41-433"><a href="#cb41-433" aria-hidden="true" tabindex="-1"></a>    IconvFns <em>fns</em><span class="op">;</span>                         <span class="co">// exposition only</span></span>
+<span id="cb41-434"><a href="#cb41-434" aria-hidden="true" tabindex="-1"></a>    <em>iconv-name</em><span class="op">&lt;</span>iconv_max_name_size<span class="op">&gt;</span> <em>from</em><span class="op">;</span> <span class="co">// exposition only</span></span>
+<span id="cb41-435"><a href="#cb41-435" aria-hidden="true" tabindex="-1"></a>    <em>iconv-name</em><span class="op">&lt;</span>iconv_max_name_size<span class="op">&gt;</span> <em>to</em><span class="op">;</span>   <span class="co">// exposition only</span></span>
+<span id="cb41-436"><a href="#cb41-436" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-437"><a href="#cb41-437" aria-hidden="true" tabindex="-1"></a>  <span class="kw">public</span><span class="op">:</span></span>
+<span id="cb41-438"><a href="#cb41-438" aria-hidden="true" tabindex="-1"></a>    <span class="kw">class</span> <em>iterator</em><span class="op">;</span> <span class="co">// exposition only</span></span>
 <span id="cb41-439"><a href="#cb41-439" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-440"><a href="#cb41-440" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> R<span class="op">&amp;</span> base<span class="op">()</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="kw">noexcept</span><span class="op">;</span></span>
-<span id="cb41-441"><a href="#cb41-441" aria-hidden="true" tabindex="-1"></a>    R base<span class="op">()</span> <span class="op">&amp;&amp;;</span></span>
+<span id="cb41-440"><a href="#cb41-440" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [transcode.iconv], construction and access</span></span>
+<span id="cb41-441"><a href="#cb41-441" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> iconv_transcode_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
 <span id="cb41-442"><a href="#cb41-442" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-443"><a href="#cb41-443" aria-hidden="true" tabindex="-1"></a>    <em>iterator</em> begin<span class="op">();</span></span>
-<span id="cb41-444"><a href="#cb41-444" aria-hidden="true" tabindex="-1"></a>    default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
-<span id="cb41-445"><a href="#cb41-445" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
-<span id="cb41-446"><a href="#cb41-446" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-447"><a href="#cb41-447" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> ranges<span class="op">::</span>input_range R<span class="op">&gt;</span></span>
-<span id="cb41-448"><a href="#cb41-448" aria-hidden="true" tabindex="-1"></a>    <span class="kw">requires</span> legacy_byte_range<span class="op">&lt;</span>R<span class="op">&gt;</span></span>
-<span id="cb41-449"><a href="#cb41-449" aria-hidden="true" tabindex="-1"></a>  <span class="kw">class</span> iconv_transcode_or_error_view</span>
-<span id="cb41-450"><a href="#cb41-450" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> <span class="kw">public</span> ranges<span class="op">::</span>view_interface<span class="op">&lt;</span>iconv_transcode_or_error_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
-<span id="cb41-451"><a href="#cb41-451" aria-hidden="true" tabindex="-1"></a>    R <em>base</em><span class="op">;</span>            <span class="co">// exposition only</span></span>
-<span id="cb41-452"><a href="#cb41-452" aria-hidden="true" tabindex="-1"></a>    IconvFns <em>fns</em><span class="op">;</span>      <span class="co">// exposition only</span></span>
-<span id="cb41-453"><a href="#cb41-453" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> <em>from</em><span class="op">;</span>  <span class="co">// exposition only</span></span>
-<span id="cb41-454"><a href="#cb41-454" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> <em>to</em><span class="op">;</span>    <span class="co">// exposition only</span></span>
-<span id="cb41-455"><a href="#cb41-455" aria-hidden="true" tabindex="-1"></a>    span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> <em>buffer</em><span class="op">;</span> <span class="co">// exposition only</span></span>
-<span id="cb41-456"><a href="#cb41-456" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-457"><a href="#cb41-457" aria-hidden="true" tabindex="-1"></a>  <span class="kw">public</span><span class="op">:</span></span>
-<span id="cb41-458"><a href="#cb41-458" aria-hidden="true" tabindex="-1"></a>    <span class="kw">class</span> <em>iterator</em><span class="op">;</span> <span class="co">// exposition only</span></span>
-<span id="cb41-459"><a href="#cb41-459" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-460"><a href="#cb41-460" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [transcode.iconv], construction and access</span></span>
-<span id="cb41-461"><a href="#cb41-461" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> iconv_transcode_or_error_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
-<span id="cb41-462"><a href="#cb41-462" aria-hidden="true" tabindex="-1"></a>                                           <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span>
-<span id="cb41-463"><a href="#cb41-463" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-464"><a href="#cb41-464" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> R<span class="op">&amp;</span> base<span class="op">()</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="kw">noexcept</span><span class="op">;</span></span>
-<span id="cb41-465"><a href="#cb41-465" aria-hidden="true" tabindex="-1"></a>    R base<span class="op">()</span> <span class="op">&amp;&amp;;</span></span>
-<span id="cb41-466"><a href="#cb41-466" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-467"><a href="#cb41-467" aria-hidden="true" tabindex="-1"></a>    <em>iterator</em> begin<span class="op">();</span></span>
-<span id="cb41-468"><a href="#cb41-468" aria-hidden="true" tabindex="-1"></a>    default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
-<span id="cb41-469"><a href="#cb41-469" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
-<span id="cb41-470"><a href="#cb41-470" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-471"><a href="#cb41-471" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> iconv_functions make_real_iconv_fns<span class="op">()</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb41-443"><a href="#cb41-443" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> R<span class="op">&amp;</span> base<span class="op">()</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb41-444"><a href="#cb41-444" aria-hidden="true" tabindex="-1"></a>    R base<span class="op">()</span> <span class="op">&amp;&amp;;</span></span>
+<span id="cb41-445"><a href="#cb41-445" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-446"><a href="#cb41-446" aria-hidden="true" tabindex="-1"></a>    <em>iterator</em> begin<span class="op">();</span></span>
+<span id="cb41-447"><a href="#cb41-447" aria-hidden="true" tabindex="-1"></a>    default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
+<span id="cb41-448"><a href="#cb41-448" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
+<span id="cb41-449"><a href="#cb41-449" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-450"><a href="#cb41-450" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> ranges<span class="op">::</span>input_range R<span class="op">,</span> <span class="dt">size_t</span> N <span class="op">=</span> iconv_default_buffer_size<span class="op">&gt;</span></span>
+<span id="cb41-451"><a href="#cb41-451" aria-hidden="true" tabindex="-1"></a>    <span class="kw">requires</span> legacy_byte_range<span class="op">&lt;</span>R<span class="op">&gt;</span></span>
+<span id="cb41-452"><a href="#cb41-452" aria-hidden="true" tabindex="-1"></a>  <span class="kw">class</span> iconv_transcode_or_error_view</span>
+<span id="cb41-453"><a href="#cb41-453" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> <span class="kw">public</span> ranges<span class="op">::</span>view_interface<span class="op">&lt;</span>iconv_transcode_or_error_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">,</span> N<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
+<span id="cb41-454"><a href="#cb41-454" aria-hidden="true" tabindex="-1"></a>    R <em>base</em><span class="op">;</span>                               <span class="co">// exposition only</span></span>
+<span id="cb41-455"><a href="#cb41-455" aria-hidden="true" tabindex="-1"></a>    IconvFns <em>fns</em><span class="op">;</span>                         <span class="co">// exposition only</span></span>
+<span id="cb41-456"><a href="#cb41-456" aria-hidden="true" tabindex="-1"></a>    <em>iconv-name</em><span class="op">&lt;</span>iconv_max_name_size<span class="op">&gt;</span> <em>from</em><span class="op">;</span> <span class="co">// exposition only</span></span>
+<span id="cb41-457"><a href="#cb41-457" aria-hidden="true" tabindex="-1"></a>    <em>iconv-name</em><span class="op">&lt;</span>iconv_max_name_size<span class="op">&gt;</span> <em>to</em><span class="op">;</span>   <span class="co">// exposition only</span></span>
+<span id="cb41-458"><a href="#cb41-458" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-459"><a href="#cb41-459" aria-hidden="true" tabindex="-1"></a>  <span class="kw">public</span><span class="op">:</span></span>
+<span id="cb41-460"><a href="#cb41-460" aria-hidden="true" tabindex="-1"></a>    <span class="kw">class</span> <em>iterator</em><span class="op">;</span> <span class="co">// exposition only</span></span>
+<span id="cb41-461"><a href="#cb41-461" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-462"><a href="#cb41-462" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [transcode.iconv], construction and access</span></span>
+<span id="cb41-463"><a href="#cb41-463" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> iconv_transcode_or_error_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
+<span id="cb41-464"><a href="#cb41-464" aria-hidden="true" tabindex="-1"></a>                                           <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
+<span id="cb41-465"><a href="#cb41-465" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-466"><a href="#cb41-466" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> R<span class="op">&amp;</span> base<span class="op">()</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb41-467"><a href="#cb41-467" aria-hidden="true" tabindex="-1"></a>    R base<span class="op">()</span> <span class="op">&amp;&amp;;</span></span>
+<span id="cb41-468"><a href="#cb41-468" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-469"><a href="#cb41-469" aria-hidden="true" tabindex="-1"></a>    <em>iterator</em> begin<span class="op">();</span></span>
+<span id="cb41-470"><a href="#cb41-470" aria-hidden="true" tabindex="-1"></a>    default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
+<span id="cb41-471"><a href="#cb41-471" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
 <span id="cb41-472"><a href="#cb41-472" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-473"><a href="#cb41-473" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">auto</span> iconv_transcode<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span>
+<span id="cb41-473"><a href="#cb41-473" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> iconv_functions make_real_iconv_fns<span class="op">()</span> <span class="kw">noexcept</span><span class="op">;</span></span>
 <span id="cb41-474"><a href="#cb41-474" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-475"><a href="#cb41-475" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">auto</span> iconv_transcode_or_error<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span>
-<span id="cb41-476"><a href="#cb41-476" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-477"><a href="#cb41-477" aria-hidden="true" tabindex="-1"></a>  <span class="co">// [transcode.iconv], eager conversion</span></span>
-<span id="cb41-478"><a href="#cb41-478" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-479"><a href="#cb41-479" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb41-480"><a href="#cb41-480" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span>
-<span id="cb41-481"><a href="#cb41-481" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-482"><a href="#cb41-482" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb41-483"><a href="#cb41-483" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
-<span id="cb41-484"><a href="#cb41-484" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-485"><a href="#cb41-485" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
-<span id="cb41-486"><a href="#cb41-486" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">,</span></span>
-<span id="cb41-487"><a href="#cb41-487" aria-hidden="true" tabindex="-1"></a>                              IconvFns fns<span class="op">);</span></span>
+<span id="cb41-475"><a href="#cb41-475" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="dt">size_t</span> N <span class="op">=</span> iconv_default_buffer_size<span class="op">&gt;</span></span>
+<span id="cb41-476"><a href="#cb41-476" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">auto</span> iconv_transcode<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
+<span id="cb41-477"><a href="#cb41-477" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-478"><a href="#cb41-478" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="dt">size_t</span> N <span class="op">=</span> iconv_default_buffer_size<span class="op">&gt;</span></span>
+<span id="cb41-479"><a href="#cb41-479" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">auto</span> iconv_transcode_or_error<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
+<span id="cb41-480"><a href="#cb41-480" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-481"><a href="#cb41-481" aria-hidden="true" tabindex="-1"></a>  <span class="co">// [transcode.iconv], eager conversion</span></span>
+<span id="cb41-482"><a href="#cb41-482" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-483"><a href="#cb41-483" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb41-484"><a href="#cb41-484" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span>
+<span id="cb41-485"><a href="#cb41-485" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-486"><a href="#cb41-486" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb41-487"><a href="#cb41-487" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
 <span id="cb41-488"><a href="#cb41-488" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-489"><a href="#cb41-489" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span>legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
-<span id="cb41-490"><a href="#cb41-490" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">);</span></span>
-<span id="cb41-491"><a href="#cb41-491" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-492"><a href="#cb41-492" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb41-493"><a href="#cb41-493" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
-<span id="cb41-494"><a href="#cb41-494" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span>
+<span id="cb41-489"><a href="#cb41-489" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
+<span id="cb41-490"><a href="#cb41-490" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">,</span></span>
+<span id="cb41-491"><a href="#cb41-491" aria-hidden="true" tabindex="-1"></a>                              IconvFns fns<span class="op">);</span></span>
+<span id="cb41-492"><a href="#cb41-492" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-493"><a href="#cb41-493" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span>legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
+<span id="cb41-494"><a href="#cb41-494" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">);</span></span>
 <span id="cb41-495"><a href="#cb41-495" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-496"><a href="#cb41-496" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb41-496"><a href="#cb41-496" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
 <span id="cb41-497"><a href="#cb41-497" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
-<span id="cb41-498"><a href="#cb41-498" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
-<span id="cb41-499"><a href="#cb41-499" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb41-498"><a href="#cb41-498" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span>
+<span id="cb41-499"><a href="#cb41-499" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-500"><a href="#cb41-500" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb41-501"><a href="#cb41-501" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
+<span id="cb41-502"><a href="#cb41-502" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span>
+<span id="cb41-503"><a href="#cb41-503" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </section>
 <section id="error-types-transcode.errors" class="unnumbered wording">
 <h2 class="unnumbered">Error types [transcode.errors]<a href="#error-types-transcode.errors" class="self-link"></a></h2>
@@ -4952,13 +4956,22 @@ examined, and the encoder is not flushed past it.</p>
 <code class="sourceCode cpp">std<span class="op">::</span>move<span class="op">(</span><em>base</em><span class="op">)</span></code>.</p>
 <div class="sourceCode" id="cb148"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb148-1"><a href="#cb148-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> iconv_min_buffer_size <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-176" id="pnum-176" class="marginalized">5</a></span> <em>Remarks</em>: The smallest output
-buffer accepted by
-<code class="sourceCode cpp">iconv_transcode_view</code>. An
-<code class="sourceCode cpp">iconv</code> implementation can still
+buffer <code class="sourceCode cpp">iconv_transcode_view</code> accepts.
+An <code class="sourceCode cpp">iconv</code> implementation can still
 report <code class="sourceCode cpp">E2BIG</code> without producing a
 byte when a destination encoding needs a larger indivisible output
 unit.</p>
-<p><span class="marginalizedparent"><a href="#pnum-177" id="pnum-177" class="marginalized">6</a></span> <em>Remarks</em>: The three POSIX
+<div class="sourceCode" id="cb149"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> iconv_default_buffer_size <span class="op">=</span> <span class="dv">256</span><span class="op">;</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-177" id="pnum-177" class="marginalized">6</a></span> <em>Remarks</em>: The size of the
+output buffer each iterator of an iconv view holds, when the program
+does not choose one.</p>
+<div class="sourceCode" id="cb150"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb150-1"><a href="#cb150-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <span class="dt">size_t</span> iconv_max_name_size <span class="op">=</span> <span class="dv">63</span><span class="op">;</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-178" id="pnum-178" class="marginalized">7</a></span> <em>Remarks</em>: The longest encoding
+name, in bytes, an iconv view keeps. A view copies the names it is
+given, so they need not outlive it; a longer name is not opened, and the
+view behaves as if <code class="sourceCode cpp">open</code> had
+failed.</p>
+<p><span class="marginalizedparent"><a href="#pnum-179" id="pnum-179" class="marginalized">8</a></span> <em>Remarks</em>: The three POSIX
 <code class="sourceCode cpp">iconv</code> entry points a view calls, as
 a value the program supplies. <code class="sourceCode cpp">open</code>
 opens a conversion descriptor,
@@ -4966,36 +4979,39 @@ opens a conversion descriptor,
 <code class="sourceCode cpp">close</code> closes it; each has the
 signature and the semantics POSIX gives the function of the same
 name.</p>
-<p><span class="marginalizedparent"><a href="#pnum-178" id="pnum-178" class="marginalized">7</a></span> The facilities in this subclause are
+<p><span class="marginalizedparent"><a href="#pnum-180" id="pnum-180" class="marginalized">9</a></span> The facilities in this subclause are
 provided only when a POSIX-conforming
 <code class="sourceCode cpp">iconv</code> interface, including the
 required constants and typedefs, is available. The interface may be
 supplied by the operating system or by a third-party library. The type
 <code class="sourceCode cpp">iconv_t</code> is the type supplied by that
 interface and denotes its conversion descriptors.</p>
-<p><span class="marginalizedparent"><a href="#pnum-179" id="pnum-179" class="marginalized">8</a></span> <em>Remarks</em>:
-<code class="sourceCode cpp">iconv_transcode_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">&gt;</span></code>
+<p><span class="marginalizedparent"><a href="#pnum-181" id="pnum-181" class="marginalized">10</a></span> <em>Remarks</em>:
+<code class="sourceCode cpp">iconv_transcode_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">,</span> N<span class="op">&gt;</span></code>
 presents the bytes of <code class="sourceCode cpp">R</code> converted
 from the encoding named by
 <code class="sourceCode cpp"><em>from</em></code> to the encoding named
 by <code class="sourceCode cpp"><em>to</em></code>, one element per
 output byte, using the <code class="sourceCode cpp">iconv</code>
 implementation <code class="sourceCode cpp">IconvFns</code> names.
-Conversion is lazy and proceeds in batches: the view converts into the
-caller’s buffer, yields those bytes, and converts again.</p>
-<p><span class="marginalizedparent"><a href="#pnum-180" id="pnum-180" class="marginalized">9</a></span> What the encoding names mean, which
+Conversion is lazy and proceeds in batches of at most
+<code class="sourceCode cpp">N</code> bytes: an iterator converts into a
+buffer of its own, yields those bytes, and converts again.</p>
+<p><span class="marginalizedparent"><a href="#pnum-182" id="pnum-182" class="marginalized">11</a></span> What the encoding names mean, which
 pairs convert, and what a conversion does with input the source encoding
 does not allow are determined by the supplied
 <code class="sourceCode cpp">iconv</code> interface, not this
 specification.</p>
-<p><span class="marginalizedparent"><a href="#pnum-181" id="pnum-181" class="marginalized">10</a></span> A conversion failure is reported as
+<p><span class="marginalizedparent"><a href="#pnum-183" id="pnum-183" class="marginalized">12</a></span> A conversion failure is reported as
 <code class="sourceCode cpp">iconv_error</code>
 ([transcode.errors]).</p>
-<p><span class="marginalizedparent"><a href="#pnum-182" id="pnum-182" class="marginalized">11</a></span> The output buffer is the caller’s,
-and is not owned by the view. Its contents between two increments are
-unspecified, and the program must keep it alive for the lifetime of
-every iterator the view produces. If
-<code class="sourceCode cpp">iconv</code> reports
+<p><span class="marginalizedparent"><a href="#pnum-184" id="pnum-184" class="marginalized">13</a></span> Each iterator owns its output buffer,
+so iterators of the same or of different views may be used at the same
+time.
+<code class="sourceCode cpp"><em>iconv-name</em><span class="op">&lt;</span>M<span class="op">&gt;</span></code>
+holds a copy of an encoding name of at most
+<code class="sourceCode cpp">M</code> bytes, or records that the name
+was longer. If <code class="sourceCode cpp">iconv</code> reports
 <code class="sourceCode cpp">E2BIG</code> without producing a byte, the
 range ends because its
 <code class="sourceCode cpp"><span class="dt">char</span></code> value
@@ -5004,107 +5020,105 @@ uses <code class="sourceCode cpp">iconv_transcode_or_error</code>, which
 reports
 <code class="sourceCode cpp">iconv_error<span class="op">::</span>output_full</code>
 instead.</p>
-<div class="sourceCode" id="cb149"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> iconv_transcode_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span></span>
-<span id="cb149-2"><a href="#cb149-2" aria-hidden="true" tabindex="-1"></a>                              span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-183" id="pnum-183" class="marginalized">12</a></span> <em>Preconditions</em>:
-<code class="sourceCode cpp">buf<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;=</span> iconv_min_buffer_size</code>
-is <code class="sourceCode cpp"><span class="kw">true</span></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-184" id="pnum-184" class="marginalized">13</a></span> <em>Effects</em>: Initializes the
+<div class="sourceCode" id="cb151"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb151-1"><a href="#cb151-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> iconv_transcode_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-185" id="pnum-185" class="marginalized">14</a></span> <em>Effects</em>: Initializes the
 view with
 <code class="sourceCode cpp">std<span class="op">::</span>move<span class="op">(</span>base<span class="op">)</span></code>,
 <code class="sourceCode cpp">std<span class="op">::</span>move<span class="op">(</span>fns<span class="op">)</span></code>,
-<code class="sourceCode cpp">from</code>,
-<code class="sourceCode cpp">to</code> and
-<code class="sourceCode cpp">buf</code>. No conversion descriptor is
-opened: <code class="sourceCode cpp">begin</code> opens one.</p>
-<div class="sourceCode" id="cb150"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb150-1"><a href="#cb150-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em> begin<span class="op">();</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-185" id="pnum-185" class="marginalized">14</a></span> <em>Returns</em>: An
+and copies of the strings <code class="sourceCode cpp">from</code> and
+<code class="sourceCode cpp">to</code> points to. No conversion
+descriptor is opened: <code class="sourceCode cpp">begin</code> opens
+one.</p>
+<div class="sourceCode" id="cb152"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb152-1"><a href="#cb152-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em> begin<span class="op">();</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-186" id="pnum-186" class="marginalized">15</a></span> <em>Returns</em>: An
 <code class="sourceCode cpp"><em>iterator</em></code> over
 <code class="sourceCode cpp"><em>base</em></code> holding a conversion
 descriptor opened by
-<code class="sourceCode cpp"><em>fns</em><span class="op">.</span>open<span class="op">(</span><em>to</em><span class="op">,</span> <em>from</em><span class="op">)</span></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-186" id="pnum-186" class="marginalized">15</a></span> <em>Remarks</em>: Each call opens a
+<code class="sourceCode cpp"><em>fns</em><span class="op">.</span>open<span class="op">(</span><em>to</em><span class="op">,</span> <em>from</em><span class="op">)</span></code>,
+or holding none, as if <code class="sourceCode cpp">open</code> had
+failed, if either name is longer than
+<code class="sourceCode cpp">iconv_max_name_size</code>.</p>
+<p><span class="marginalizedparent"><a href="#pnum-187" id="pnum-187" class="marginalized">16</a></span> <em>Remarks</em>: Each call opens a
 descriptor, so a view converts once per
 <code class="sourceCode cpp">begin</code>. The iterator owns the
 descriptor and closes it, which is what makes the adaptor leak-free
 where the POSIX interface is not.</p>
-<div class="sourceCode" id="cb151"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb151-1"><a href="#cb151-1" aria-hidden="true" tabindex="-1"></a>default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-187" id="pnum-187" class="marginalized">16</a></span> <em>Returns</em>:
+<div class="sourceCode" id="cb153"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb153-1"><a href="#cb153-1" aria-hidden="true" tabindex="-1"></a>default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-188" id="pnum-188" class="marginalized">17</a></span> <em>Returns</em>:
 <code class="sourceCode cpp">default_sentinel</code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-188" id="pnum-188" class="marginalized">17</a></span> <em>Remarks</em>:
-<code class="sourceCode cpp">iconv_transcode_or_error_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">&gt;</span></code>
+<p><span class="marginalizedparent"><a href="#pnum-189" id="pnum-189" class="marginalized">18</a></span> <em>Remarks</em>:
+<code class="sourceCode cpp">iconv_transcode_or_error_view<span class="op">&lt;</span>IconvFns<span class="op">,</span> R<span class="op">,</span> N<span class="op">&gt;</span></code>
 is <code class="sourceCode cpp">iconv_transcode_view</code>
 ([transcode.iconv]) with the errors reported rather than skipped: its
 value type is
 <code class="sourceCode cpp">expected<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> iconv_error<span class="op">&gt;</span></code>,
 and a conversion failure is an element holding the
 <code class="sourceCode cpp">iconv_error</code> POSIX reported rather
-than input the range passes over. The buffer has no minimum-size
-precondition. If it cannot hold one indivisible conversion or flush
-unit, the view reports
+than input the range passes over. <code class="sourceCode cpp">N</code>
+has no minimum. If a buffer of <code class="sourceCode cpp">N</code>
+bytes cannot hold one indivisible conversion or flush unit, the view
+reports
 <code class="sourceCode cpp">iconv_error<span class="op">::</span>output_full</code>.</p>
-<div class="sourceCode" id="cb152"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb152-1"><a href="#cb152-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> iconv_transcode_or_error_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span></span>
-<span id="cb152-2"><a href="#cb152-2" aria-hidden="true" tabindex="-1"></a>                                       span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-189" id="pnum-189" class="marginalized">18</a></span> <em>Effects</em>: Initializes the
+<div class="sourceCode" id="cb154"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb154-1"><a href="#cb154-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> iconv_transcode_or_error_view<span class="op">(</span>R base<span class="op">,</span> IconvFns fns<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-190" id="pnum-190" class="marginalized">19</a></span> <em>Effects</em>: Initializes the
 view with
 <code class="sourceCode cpp">std<span class="op">::</span>move<span class="op">(</span>base<span class="op">)</span></code>,
 <code class="sourceCode cpp">std<span class="op">::</span>move<span class="op">(</span>fns<span class="op">)</span></code>,
-<code class="sourceCode cpp">from</code>,
-<code class="sourceCode cpp">to</code> and
-<code class="sourceCode cpp">buf</code>.</p>
-<div class="sourceCode" id="cb153"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb153-1"><a href="#cb153-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em> begin<span class="op">();</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-190" id="pnum-190" class="marginalized">19</a></span> <em>Returns</em>: An
+and copies of the strings <code class="sourceCode cpp">from</code> and
+<code class="sourceCode cpp">to</code> points to.</p>
+<div class="sourceCode" id="cb155"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb155-1"><a href="#cb155-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em> begin<span class="op">();</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-191" id="pnum-191" class="marginalized">20</a></span> <em>Returns</em>: An
 <code class="sourceCode cpp"><em>iterator</em></code> over
 <code class="sourceCode cpp"><em>base</em></code> holding a conversion
 descriptor opened by
-<code class="sourceCode cpp"><em>fns</em><span class="op">.</span>open<span class="op">(</span><em>to</em><span class="op">,</span> <em>from</em><span class="op">)</span></code>.</p>
-<div class="sourceCode" id="cb154"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb154-1"><a href="#cb154-1" aria-hidden="true" tabindex="-1"></a>default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-191" id="pnum-191" class="marginalized">20</a></span> <em>Returns</em>:
+<code class="sourceCode cpp"><em>fns</em><span class="op">.</span>open<span class="op">(</span><em>to</em><span class="op">,</span> <em>from</em><span class="op">)</span></code>,
+or holding none, as if <code class="sourceCode cpp">open</code> had
+failed, if either name is longer than
+<code class="sourceCode cpp">iconv_max_name_size</code>.</p>
+<div class="sourceCode" id="cb156"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb156-1"><a href="#cb156-1" aria-hidden="true" tabindex="-1"></a>default_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-192" id="pnum-192" class="marginalized">21</a></span> <em>Returns</em>:
 <code class="sourceCode cpp">default_sentinel</code>.</p>
-<div class="sourceCode" id="cb155"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb155-1"><a href="#cb155-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> iconv_functions make_real_iconv_fns<span class="op">()</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-192" id="pnum-192" class="marginalized">21</a></span> <em>Returns</em>: An
+<div class="sourceCode" id="cb157"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb157-1"><a href="#cb157-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> iconv_functions make_real_iconv_fns<span class="op">()</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-193" id="pnum-193" class="marginalized">22</a></span> <em>Returns</em>: An
 <code class="sourceCode cpp">iconv_functions</code> whose members are
 the <code class="sourceCode cpp">iconv_open</code>,
 <code class="sourceCode cpp">iconv</code> and
 <code class="sourceCode cpp">iconv_close</code> functions supplied by
 the available POSIX-conforming <code class="sourceCode cpp">iconv</code>
 interface.</p>
-<div class="sourceCode" id="cb156"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb156-1"><a href="#cb156-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <em>see below</em> iconv_transcode<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-193" id="pnum-193" class="marginalized">22</a></span> <em>Preconditions</em>:
-<code class="sourceCode cpp">buf<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;=</span> iconv_min_buffer_size</code>
+<div class="sourceCode" id="cb158"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="dt">size_t</span> N <span class="op">=</span> iconv_default_buffer_size<span class="op">&gt;</span></span>
+<span id="cb158-2"><a href="#cb158-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <em>see below</em> iconv_transcode<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-194" id="pnum-194" class="marginalized">23</a></span> <em>Constraints</em>:
+<code class="sourceCode cpp">N <span class="op">&gt;=</span> iconv_min_buffer_size</code>
 is <code class="sourceCode cpp"><span class="kw">true</span></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-194" id="pnum-194" class="marginalized">23</a></span> <em>Returns</em>: A range adaptor
+<p><span class="marginalizedparent"><a href="#pnum-195" id="pnum-195" class="marginalized">24</a></span> <em>Returns</em>: A range adaptor
 object. Given a subexpression <code class="sourceCode cpp">E</code> that
 models <code class="sourceCode cpp">legacy_byte_range</code>,
-<code class="sourceCode cpp">iconv_transcode<span class="op">(</span>from<span class="op">,</span> to<span class="op">,</span> buf<span class="op">)(</span>E<span class="op">)</span></code>
+<code class="sourceCode cpp">iconv_transcode<span class="op">&lt;</span>N<span class="op">&gt;(</span>from<span class="op">,</span> to<span class="op">)(</span>E<span class="op">)</span></code>
 and
-<code class="sourceCode cpp">E <span class="op">|</span> iconv_transcode<span class="op">(</span>from<span class="op">,</span> to<span class="op">,</span> buf<span class="op">)</span></code>
+<code class="sourceCode cpp">E <span class="op">|</span> iconv_transcode<span class="op">&lt;</span>N<span class="op">&gt;(</span>from<span class="op">,</span> to<span class="op">)</span></code>
 are each expression-equivalent to an
-<code class="sourceCode cpp">iconv_transcode_view</code>
+<code class="sourceCode cpp">iconv_transcode_view<span class="op">&lt;</span>iconv_functions<span class="op">,</span> views<span class="op">::</span>all_t<span class="op">&lt;</span><span class="kw">decltype</span><span class="op">((</span>E<span class="op">))&gt;,</span> N<span class="op">&gt;</span></code>
 ([transcode.iconv]) over <code class="sourceCode cpp">E</code>,
 <code class="sourceCode cpp">make_real_iconv_fns<span class="op">()</span></code>,
-<code class="sourceCode cpp">from</code>,
-<code class="sourceCode cpp">to</code> and
-<code class="sourceCode cpp">buf</code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-195" id="pnum-195" class="marginalized">24</a></span> <em>Remarks</em>:
-<code class="sourceCode cpp">buf</code> is the caller’s, and every
-iterator the adaptor produces converts into it. Two ranges adapted with
-the same buffer must not be iterated at the same time.</p>
-<div class="sourceCode" id="cb157"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb157-1"><a href="#cb157-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <em>see below</em> iconv_transcode_or_error<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> span<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> buf<span class="op">);</span></span></code></pre></div>
+<code class="sourceCode cpp">from</code> and
+<code class="sourceCode cpp">to</code>.</p>
+<div class="sourceCode" id="cb159"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb159-1"><a href="#cb159-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="dt">size_t</span> N <span class="op">=</span> iconv_default_buffer_size<span class="op">&gt;</span></span>
+<span id="cb159-2"><a href="#cb159-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <em>see below</em> iconv_transcode_or_error<span class="op">(</span><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-196" id="pnum-196" class="marginalized">25</a></span> <em>Returns</em>:
-<code class="sourceCode cpp">iconv_transcode<span class="op">(</span>from<span class="op">,</span> to<span class="op">,</span> buf<span class="op">)</span></code>
+<code class="sourceCode cpp">iconv_transcode<span class="op">&lt;</span>N<span class="op">&gt;(</span>from<span class="op">,</span> to<span class="op">)</span></code>
 with the errors reported rather than skipped: the view it adapts to has
 value type
 <code class="sourceCode cpp">expected<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> iconv_error<span class="op">&gt;</span></code>.</p>
 <p><span class="marginalizedparent"><a href="#pnum-197" id="pnum-197" class="marginalized">26</a></span> <em>Remarks</em>: Unlike
 <code class="sourceCode cpp">iconv_transcode</code>, this adaptor
-accepts a buffer of any size. If
+accepts any <code class="sourceCode cpp">N</code>. If
 <code class="sourceCode cpp">iconv</code> reports
 <code class="sourceCode cpp">E2BIG</code> without producing output, the
 adapted view reports
 <code class="sourceCode cpp">iconv_error<span class="op">::</span>output_full</code>.</p>
-<div class="sourceCode" id="cb158"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb158-2"><a href="#cb158-2" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb160"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb160-1"><a href="#cb160-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb160-2"><a href="#cb160-2" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-198" id="pnum-198" class="marginalized">27</a></span> <em>Returns</em>: A
 <code class="sourceCode cpp">Container</code> holding the bytes of
 <code class="sourceCode cpp">source</code> converted from
@@ -5120,13 +5134,13 @@ distinguishable here from an empty input. An unexpected system failure
 ends conversion and returns the bytes produced before the failure. Use
 <code class="sourceCode cpp">iconv_transcode_to_or_error</code> when
 either distinction matters.</p>
-<div class="sourceCode" id="cb159"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb159-1"><a href="#cb159-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb159-2"><a href="#cb159-2" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb161"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb161-1"><a href="#cb161-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb161-2"><a href="#cb161-2" aria-hidden="true" tabindex="-1"></a>  Container iconv_transcode_to<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-199" id="pnum-199" class="marginalized">28</a></span> <em>Returns</em>:
 <code class="sourceCode cpp">iconv_transcode_to<span class="op">&lt;</span>Container<span class="op">&gt;(</span>std<span class="op">::</span>forward<span class="op">&lt;</span>R<span class="op">&gt;(</span>source<span class="op">),</span> from<span class="op">,</span> to<span class="op">,</span> make_real_iconv_fns<span class="op">())</span></code>.</p>
-<div class="sourceCode" id="cb160"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb160-1"><a href="#cb160-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
-<span id="cb160-2"><a href="#cb160-2" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">,</span></span>
-<span id="cb160-3"><a href="#cb160-3" aria-hidden="true" tabindex="-1"></a>                              IconvFns fns<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb162"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb162-1"><a href="#cb162-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
+<span id="cb162-2"><a href="#cb162-2" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">,</span></span>
+<span id="cb162-3"><a href="#cb162-3" aria-hidden="true" tabindex="-1"></a>                              IconvFns fns<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-200" id="pnum-200" class="marginalized">29</a></span> <em>Effects</em>: Converts the bytes
 of <code class="sourceCode cpp">source</code> from
 <code class="sourceCode cpp">from</code> to
@@ -5142,13 +5156,13 @@ iterator is returned. This is not distinguishable from empty input; use
 <code class="sourceCode cpp">iconv_transcode_to_or_error</code> when the
 distinction matters. An unexpected system failure similarly returns the
 iterator after the last byte successfully written.</p>
-<div class="sourceCode" id="cb161"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb161-1"><a href="#cb161-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
-<span id="cb161-2"><a href="#cb161-2" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb163"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb163-1"><a href="#cb163-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>legacy_byte_range R<span class="op">,</span> output_iterator<span class="op">&lt;</span><span class="dt">char</span><span class="op">&gt;</span> Output<span class="op">&gt;</span></span>
+<span id="cb163-2"><a href="#cb163-2" aria-hidden="true" tabindex="-1"></a>  Output iconv_transcode_into<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> Output output<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-203" id="pnum-203" class="marginalized">32</a></span> <em>Returns</em>:
 <code class="sourceCode cpp">iconv_transcode_into<span class="op">(</span>std<span class="op">::</span>forward<span class="op">&lt;</span>R<span class="op">&gt;(</span>source<span class="op">),</span> from<span class="op">,</span> to<span class="op">,</span> std<span class="op">::</span>move<span class="op">(</span>output<span class="op">),</span> make_real_iconv_fns<span class="op">())</span></code>.</p>
-<div class="sourceCode" id="cb162"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb162-1"><a href="#cb162-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb162-2"><a href="#cb162-2" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
-<span id="cb162-3"><a href="#cb162-3" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb164"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb164-1"><a href="#cb164-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> <span class="kw">typename</span> IconvFns<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb164-2"><a href="#cb164-2" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
+<span id="cb164-3"><a href="#cb164-3" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">,</span> IconvFns fns<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-204" id="pnum-204" class="marginalized">33</a></span> <em>Returns</em>: A
 <code class="sourceCode cpp">Container</code> holding the converted
 bytes, or the first <code class="sourceCode cpp">iconv_error</code> the
@@ -5158,9 +5172,9 @@ form of <code class="sourceCode cpp">iconv_transcode_or_error</code>
 ([transcode.iconv]): it stops at the first failure rather than skipping
 it, which is the difference between a conversion a program wants to know
 about and one it wants to get through.</p>
-<div class="sourceCode" id="cb163"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb163-1"><a href="#cb163-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
-<span id="cb163-2"><a href="#cb163-2" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
-<span id="cb163-3"><a href="#cb163-3" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb165"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb165-1"><a href="#cb165-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span> Container <span class="op">=</span> string<span class="op">,</span> legacy_byte_range R<span class="op">&gt;</span></span>
+<span id="cb165-2"><a href="#cb165-2" aria-hidden="true" tabindex="-1"></a>  expected<span class="op">&lt;</span>Container<span class="op">,</span> iconv_error<span class="op">&gt;</span> iconv_transcode_to_or_error<span class="op">(</span>R<span class="op">&amp;&amp;</span> source<span class="op">,</span> <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> from<span class="op">,</span></span>
+<span id="cb165-3"><a href="#cb165-3" aria-hidden="true" tabindex="-1"></a>                                                               <span class="kw">const</span> <span class="dt">char</span><span class="op">*</span> to<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-206" id="pnum-206" class="marginalized">35</a></span> <em>Returns</em>:
 <code class="sourceCode cpp">iconv_transcode_to_or_error<span class="op">&lt;</span>Container<span class="op">&gt;(</span>std<span class="op">::</span>forward<span class="op">&lt;</span>R<span class="op">&gt;(</span>source<span class="op">),</span> from<span class="op">,</span> to<span class="op">,</span> make_real_iconv_fns<span class="op">())</span></code>.</p>
 <h3 class="unnumbered" id="classes-iconv_transcode_viewiterator-and-iconv_transcode_or_error_viewiterator-transcode.iconv.iterator">Classes
@@ -5168,14 +5182,14 @@ about and one it wants to get through.</p>
 and
 <code class="sourceCode cpp">iconv_transcode_or_error_view<span class="op">::</span>iterator</code>
 [transcode.iconv.iterator]<a href="#classes-iconv_transcode_viewiterator-and-iconv_transcode_or_error_viewiterator-transcode.iconv.iterator" class="self-link"></a></h3>
-<div class="sourceCode" id="cb164"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb164-1"><a href="#cb164-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb166"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb166-1"><a href="#cb166-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-207" id="pnum-207" class="marginalized">36</a></span> <em>Effects</em>: Takes over
 <code class="sourceCode cpp">other</code>’s conversion descriptor and
 leaves <code class="sourceCode cpp">other</code> holding none.</p>
 <p><span class="marginalizedparent"><a href="#pnum-208" id="pnum-208" class="marginalized">37</a></span> <em>Remarks</em>: The iterator is
 move-only. A conversion descriptor is an OS-owned handle that cannot be
 duplicated, so copying one would either close it twice or leak it.</p>
-<div class="sourceCode" id="cb165"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb165-1"><a href="#cb165-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb167"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb167-1"><a href="#cb167-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-209" id="pnum-209" class="marginalized">38</a></span> <em>Effects</em>: Closes the
 descriptor
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>
@@ -5184,15 +5198,15 @@ holds, if any, then takes over
 <code class="sourceCode cpp">other</code> holding none.</p>
 <p><span class="marginalizedparent"><a href="#pnum-210" id="pnum-210" class="marginalized">39</a></span> <em>Returns</em>:
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>.</p>
-<div class="sourceCode" id="cb166"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb166-1"><a href="#cb166-1" aria-hidden="true" tabindex="-1"></a><span class="op">~</span><em>iterator</em><span class="op">();</span></span></code></pre></div>
+<div class="sourceCode" id="cb168"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb168-1"><a href="#cb168-1" aria-hidden="true" tabindex="-1"></a><span class="op">~</span><em>iterator</em><span class="op">();</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-211" id="pnum-211" class="marginalized">40</a></span> <em>Effects</em>: Closes the
 conversion descriptor, if
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>
 holds one.</p>
-<div class="sourceCode" id="cb167"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb167-1"><a href="#cb167-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="kw">operator</span><span class="op">*()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb169"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb169-1"><a href="#cb169-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="kw">operator</span><span class="op">*()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-212" id="pnum-212" class="marginalized">41</a></span> <em>Returns</em>: The converted byte
 at the current position of the output buffer.</p>
-<div class="sourceCode" id="cb168"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb168-1"><a href="#cb168-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">++();</span></span></code></pre></div>
+<div class="sourceCode" id="cb170"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb170-1"><a href="#cb170-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">++();</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-213" id="pnum-213" class="marginalized">42</a></span> <em>Effects</em>: Advances to the
 next converted byte, converting more input when the buffer is exhausted;
 if no input and no unconverted bytes remain, makes
@@ -5207,14 +5221,14 @@ ends where the input does rather than at the first byte a converter
 refuses. A program that needs to know <em>that</em> it happened uses
 <code class="sourceCode cpp">iconv_transcode_or_error</code>
 ([transcode.iconv]).</p>
-<div class="sourceCode" id="cb169"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb169-1"><a href="#cb169-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="kw">operator</span><span class="op">++(</span><span class="dt">int</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb171"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb171-1"><a href="#cb171-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="kw">operator</span><span class="op">++(</span><span class="dt">int</span><span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-216" id="pnum-216" class="marginalized">45</a></span> <em>Effects</em>: Equivalent to:</p>
-<div class="sourceCode" id="cb170"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb170-1"><a href="#cb170-1" aria-hidden="true" tabindex="-1"></a><span class="op">++*</span><span class="kw">this</span><span class="op">;</span></span></code></pre></div>
-<div class="sourceCode" id="cb171"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb171-1"><a href="#cb171-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb172"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb172-1"><a href="#cb172-1" aria-hidden="true" tabindex="-1"></a><span class="op">++*</span><span class="kw">this</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb173"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb173-1"><a href="#cb173-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-217" id="pnum-217" class="marginalized">46</a></span> <em>Effects</em>: Takes over
 <code class="sourceCode cpp">other</code>’s conversion descriptor and
 leaves <code class="sourceCode cpp">other</code> holding none.</p>
-<div class="sourceCode" id="cb172"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb172-1"><a href="#cb172-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb174"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb174-1"><a href="#cb174-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><em>iterator</em><span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-218" id="pnum-218" class="marginalized">47</a></span> <em>Effects</em>: Closes the
 descriptor
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>
@@ -5223,17 +5237,17 @@ holds, if any, then takes over
 <code class="sourceCode cpp">other</code> holding none.</p>
 <p><span class="marginalizedparent"><a href="#pnum-219" id="pnum-219" class="marginalized">48</a></span> <em>Returns</em>:
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>.</p>
-<div class="sourceCode" id="cb173"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb173-1"><a href="#cb173-1" aria-hidden="true" tabindex="-1"></a><span class="op">~</span><em>iterator</em><span class="op">();</span></span></code></pre></div>
+<div class="sourceCode" id="cb175"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb175-1"><a href="#cb175-1" aria-hidden="true" tabindex="-1"></a><span class="op">~</span><em>iterator</em><span class="op">();</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-220" id="pnum-220" class="marginalized">49</a></span> <em>Effects</em>: Closes the
 conversion descriptor, if
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>
 holds one.</p>
-<div class="sourceCode" id="cb174"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb174-1"><a href="#cb174-1" aria-hidden="true" tabindex="-1"></a>expected<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> iconv_error<span class="op">&gt;</span> <span class="kw">operator</span><span class="op">*()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb176"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb176-1"><a href="#cb176-1" aria-hidden="true" tabindex="-1"></a>expected<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> iconv_error<span class="op">&gt;</span> <span class="kw">operator</span><span class="op">*()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-221" id="pnum-221" class="marginalized">50</a></span> <em>Returns</em>: The converted byte
 at the current position of the output buffer, or the
 <code class="sourceCode cpp">iconv_error</code> the conversion reported
 there.</p>
-<div class="sourceCode" id="cb175"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb175-1"><a href="#cb175-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">++();</span></span></code></pre></div>
+<div class="sourceCode" id="cb177"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb177-1"><a href="#cb177-1" aria-hidden="true" tabindex="-1"></a><em>iterator</em><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">++();</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-222" id="pnum-222" class="marginalized">51</a></span> <em>Effects</em>: Advances to the
 next element, converting more input when the buffer is exhausted; if no
 input and no unconverted bytes remain, makes
@@ -5241,48 +5255,48 @@ input and no unconverted bytes remain, makes
 equal to <code class="sourceCode cpp">default_sentinel</code>.</p>
 <p><span class="marginalizedparent"><a href="#pnum-223" id="pnum-223" class="marginalized">52</a></span> <em>Returns</em>:
 <code class="sourceCode cpp"><span class="op">*</span><span class="kw">this</span></code>.</p>
-<div class="sourceCode" id="cb176"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb176-1"><a href="#cb176-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="kw">operator</span><span class="op">++(</span><span class="dt">int</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb178"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb178-1"><a href="#cb178-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="kw">operator</span><span class="op">++(</span><span class="dt">int</span><span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-224" id="pnum-224" class="marginalized">53</a></span> <em>Effects</em>: Equivalent to:</p>
-<div class="sourceCode" id="cb177"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb177-1"><a href="#cb177-1" aria-hidden="true" tabindex="-1"></a><span class="op">++*</span><span class="kw">this</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb179"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb179-1"><a href="#cb179-1" aria-hidden="true" tabindex="-1"></a><span class="op">++*</span><span class="kw">this</span><span class="op">;</span></span></code></pre></div>
 </section>
 <section id="header-null_term-synopsis-null.term.syn" class="unnumbered wording">
 <h2 class="unnumbered">Header
 <code class="sourceCode cpp"><span class="op">&lt;</span>null_term<span class="op">&gt;</span></code>
 synopsis [null.term.syn]<a href="#header-null_term-synopsis-null.term.syn" class="self-link"></a></h2>
-<div class="sourceCode" id="cb178"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb178-1"><a href="#cb178-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb178-2"><a href="#cb178-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">struct</span> null_sentinel_t <span class="op">{</span></span>
-<span id="cb178-3"><a href="#cb178-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [null.term.sentinel], comparison</span></span>
-<span id="cb178-4"><a href="#cb178-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span>input_iterator I<span class="op">&gt;</span> <span class="kw">friend</span> <span class="kw">constexpr</span> <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="kw">const</span> I<span class="op">&amp;</span> it<span class="op">,</span> null_sentinel_t<span class="op">);</span></span>
-<span id="cb178-5"><a href="#cb178-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
-<span id="cb178-6"><a href="#cb178-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb178-7"><a href="#cb178-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">constexpr</span> null_sentinel_t null_sentinel<span class="op">{};</span></span>
-<span id="cb178-8"><a href="#cb178-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb178-9"><a href="#cb178-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span>contiguous_iterator I<span class="op">&gt;</span></span>
-<span id="cb178-10"><a href="#cb178-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">class</span> null_term_view <span class="op">:</span> <span class="kw">public</span> ranges<span class="op">::</span>view_interface<span class="op">&lt;</span>null_term_view<span class="op">&lt;</span>I<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
-<span id="cb178-11"><a href="#cb178-11" aria-hidden="true" tabindex="-1"></a>    I <em>ptr</em><span class="op">{};</span> <span class="co">// exposition only</span></span>
-<span id="cb178-12"><a href="#cb178-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb178-13"><a href="#cb178-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">public</span><span class="op">:</span></span>
-<span id="cb178-14"><a href="#cb178-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [null.term.view], construction and access</span></span>
-<span id="cb178-15"><a href="#cb178-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> null_term_view<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb178-16"><a href="#cb178-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="kw">explicit</span> null_term_view<span class="op">(</span>I ptr<span class="op">);</span></span>
-<span id="cb178-17"><a href="#cb178-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb178-18"><a href="#cb178-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> I begin<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
-<span id="cb178-19"><a href="#cb178-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> null_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
-<span id="cb178-20"><a href="#cb178-20" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
-<span id="cb178-21"><a href="#cb178-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb178-22"><a href="#cb178-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">namespace</span> views <span class="op">{</span></span>
-<span id="cb178-23"><a href="#cb178-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [null.term.adaptor], range adaptor object</span></span>
-<span id="cb178-24"><a href="#cb178-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb178-25"><a href="#cb178-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">inline</span> <span class="kw">constexpr</span> <em>unspecified</em> null_term<span class="op">;</span></span>
-<span id="cb178-26"><a href="#cb178-26" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb178-27"><a href="#cb178-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb180"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb180-1"><a href="#cb180-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
+<span id="cb180-2"><a href="#cb180-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">struct</span> null_sentinel_t <span class="op">{</span></span>
+<span id="cb180-3"><a href="#cb180-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [null.term.sentinel], comparison</span></span>
+<span id="cb180-4"><a href="#cb180-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span><span class="op">&lt;</span>input_iterator I<span class="op">&gt;</span> <span class="kw">friend</span> <span class="kw">constexpr</span> <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="kw">const</span> I<span class="op">&amp;</span> it<span class="op">,</span> null_sentinel_t<span class="op">);</span></span>
+<span id="cb180-5"><a href="#cb180-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
+<span id="cb180-6"><a href="#cb180-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb180-7"><a href="#cb180-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">inline</span> <span class="kw">constexpr</span> null_sentinel_t null_sentinel<span class="op">{};</span></span>
+<span id="cb180-8"><a href="#cb180-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb180-9"><a href="#cb180-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span>contiguous_iterator I<span class="op">&gt;</span></span>
+<span id="cb180-10"><a href="#cb180-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">class</span> null_term_view <span class="op">:</span> <span class="kw">public</span> ranges<span class="op">::</span>view_interface<span class="op">&lt;</span>null_term_view<span class="op">&lt;</span>I<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
+<span id="cb180-11"><a href="#cb180-11" aria-hidden="true" tabindex="-1"></a>    I <em>ptr</em><span class="op">{};</span> <span class="co">// exposition only</span></span>
+<span id="cb180-12"><a href="#cb180-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb180-13"><a href="#cb180-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">public</span><span class="op">:</span></span>
+<span id="cb180-14"><a href="#cb180-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [null.term.view], construction and access</span></span>
+<span id="cb180-15"><a href="#cb180-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> null_term_view<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb180-16"><a href="#cb180-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="kw">explicit</span> null_term_view<span class="op">(</span>I ptr<span class="op">);</span></span>
+<span id="cb180-17"><a href="#cb180-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb180-18"><a href="#cb180-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> I begin<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
+<span id="cb180-19"><a href="#cb180-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> null_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span>
+<span id="cb180-20"><a href="#cb180-20" aria-hidden="true" tabindex="-1"></a>  <span class="op">};</span></span>
+<span id="cb180-21"><a href="#cb180-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb180-22"><a href="#cb180-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">namespace</span> views <span class="op">{</span></span>
+<span id="cb180-23"><a href="#cb180-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">// [null.term.adaptor], range adaptor object</span></span>
+<span id="cb180-24"><a href="#cb180-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb180-25"><a href="#cb180-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">inline</span> <span class="kw">constexpr</span> <em>unspecified</em> null_term<span class="op">;</span></span>
+<span id="cb180-26"><a href="#cb180-26" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb180-27"><a href="#cb180-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </section>
 <section id="class-null_sentinel_t-null.term.sentinel" class="unnumbered wording">
 <h2 class="unnumbered">Class
 <code class="sourceCode cpp">null_sentinel_t</code>
 [null.term.sentinel]<a href="#class-null_sentinel_t-null.term.sentinel" class="self-link"></a></h2>
-<div class="sourceCode" id="cb179"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb179-1"><a href="#cb179-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>input_iterator I<span class="op">&gt;</span></span>
-<span id="cb179-2"><a href="#cb179-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">friend</span> <span class="kw">constexpr</span> <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="kw">const</span> I<span class="op">&amp;</span> it<span class="op">,</span> null_sentinel_t<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb181"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb181-1"><a href="#cb181-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>input_iterator I<span class="op">&gt;</span></span>
+<span id="cb181-2"><a href="#cb181-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">friend</span> <span class="kw">constexpr</span> <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="kw">const</span> I<span class="op">&amp;</span> it<span class="op">,</span> null_sentinel_t<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-225" id="pnum-225" class="marginalized">1</a></span> <em>Constraints</em>:
 <code class="sourceCode cpp"><span class="kw">requires</span><span class="op">(</span>I i<span class="op">)</span> <span class="op">{</span> <span class="op">{</span> <span class="op">*</span>i <span class="op">==</span> <span class="dv">0</span> <span class="op">};</span> <span class="op">}</span></code>
 is <code class="sourceCode cpp"><span class="kw">true</span></code>.</p>
@@ -5292,13 +5306,13 @@ is <code class="sourceCode cpp"><span class="kw">true</span></code>.</p>
 <section id="class-template-null_term_view-null.term.view" class="unnumbered wording">
 <h2 class="unnumbered">Class template
 <code class="sourceCode cpp">null_term_view</code> [null.term.view]<a href="#class-template-null_term_view-null.term.view" class="self-link"></a></h2>
-<div class="sourceCode" id="cb180"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb180-1"><a href="#cb180-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> null_term_view<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb182"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb182-1"><a href="#cb182-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> null_term_view<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-227" id="pnum-227" class="marginalized">1</a></span> <em>Remarks</em>: The resulting view
 is singular. It may be assigned to and destroyed, but iterating it
 results in undefined behavior because the iterator returned by
 <code class="sourceCode cpp">begin<span class="op">()</span></code> has
 no reachable terminator.</p>
-<div class="sourceCode" id="cb181"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb181-1"><a href="#cb181-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="kw">explicit</span> null_term_view<span class="op">(</span>I ptr<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb183"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb183-1"><a href="#cb183-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="kw">explicit</span> null_term_view<span class="op">(</span>I ptr<span class="op">);</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-228" id="pnum-228" class="marginalized">2</a></span> <em>Preconditions</em>: There is an
 iterator <code class="sourceCode cpp">i</code> reachable from
 <code class="sourceCode cpp">ptr</code> by a finite sequence of
@@ -5311,17 +5325,17 @@ of a single object.</p>
 <p><span class="marginalizedparent"><a href="#pnum-229" id="pnum-229" class="marginalized">3</a></span> <em>Effects</em>: Initializes
 <code class="sourceCode cpp"><em>ptr</em></code> with
 <code class="sourceCode cpp">ptr</code>.</p>
-<div class="sourceCode" id="cb182"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb182-1"><a href="#cb182-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> I begin<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb184"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb184-1"><a href="#cb184-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> I begin<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-230" id="pnum-230" class="marginalized">4</a></span> <em>Returns</em>:
 <code class="sourceCode cpp"><em>ptr</em></code>.</p>
-<div class="sourceCode" id="cb183"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb183-1"><a href="#cb183-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> null_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb185"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb185-1"><a href="#cb185-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> null_sentinel_t end<span class="op">()</span> <span class="kw">const</span><span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-231" id="pnum-231" class="marginalized">5</a></span> <em>Returns</em>:
 <code class="sourceCode cpp">null_sentinel_t<span class="op">()</span></code>.</p>
 </section>
 <section id="viewsnull_term-null.term.adaptor" class="unnumbered wording">
 <h2 class="unnumbered"><code class="sourceCode cpp">views<span class="op">::</span>null_term</code>
 [null.term.adaptor]<a href="#viewsnull_term-null.term.adaptor" class="self-link"></a></h2>
-<div class="sourceCode" id="cb184"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb184-1"><a href="#cb184-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <em>unspecified</em> views<span class="op">::</span>null_term<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb186"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb186-1"><a href="#cb186-1" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="kw">constexpr</span> <em>unspecified</em> views<span class="op">::</span>null_term<span class="op">;</span></span></code></pre></div>
 <p><span class="marginalizedparent"><a href="#pnum-232" id="pnum-232" class="marginalized">1</a></span> <em>Remarks</em>: The name
 <code class="sourceCode cpp">views<span class="op">::</span>null_term</code>
 denotes a range adaptor object. Given a subexpression
@@ -5463,13 +5477,13 @@ which represents UTF-16 code units already in the platform’s native byte
 order. This is appropriate for in-memory Unicode processing where the
 data originated from C++ code.</p>
 <p>This proposal instead decodes UTF-16 from raw byte streams:</p>
-<div class="sourceCode" id="cb185"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb185-1"><a href="#cb185-1" aria-hidden="true" tabindex="-1"></a><span class="co">// P2728: char16_t input (native byte order, already code units)</span></span>
-<span id="cb185-2"><a href="#cb185-2" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>u16string s <span class="op">=</span> <span class="st">u&quot;Hello&quot;</span><span class="op">;</span></span>
-<span id="cb185-3"><a href="#cb185-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> codepoints <span class="op">=</span> s <span class="op">|</span> std<span class="op">::</span>uc<span class="op">::</span>to_utf32<span class="op">;</span></span>
-<span id="cb185-4"><a href="#cb185-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb185-5"><a href="#cb185-5" aria-hidden="true" tabindex="-1"></a><span class="co">// This proposal: byte input with explicit byte order</span></span>
-<span id="cb185-6"><a href="#cb185-6" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span>std<span class="op">::</span>byte<span class="op">&gt;</span> network_data <span class="op">=</span> read_socket<span class="op">();</span></span>
-<span id="cb185-7"><a href="#cb185-7" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> codepoints <span class="op">=</span> network_data <span class="op">|</span> whatwg<span class="op">::</span>decode<span class="op">&lt;</span>whatwg<span class="op">::</span>encoding<span class="op">::</span>utf_16be<span class="op">&gt;;</span></span></code></pre></div>
+<div class="sourceCode" id="cb187"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb187-1"><a href="#cb187-1" aria-hidden="true" tabindex="-1"></a><span class="co">// P2728: char16_t input (native byte order, already code units)</span></span>
+<span id="cb187-2"><a href="#cb187-2" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>u16string s <span class="op">=</span> <span class="st">u&quot;Hello&quot;</span><span class="op">;</span></span>
+<span id="cb187-3"><a href="#cb187-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> codepoints <span class="op">=</span> s <span class="op">|</span> std<span class="op">::</span>uc<span class="op">::</span>to_utf32<span class="op">;</span></span>
+<span id="cb187-4"><a href="#cb187-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb187-5"><a href="#cb187-5" aria-hidden="true" tabindex="-1"></a><span class="co">// This proposal: byte input with explicit byte order</span></span>
+<span id="cb187-6"><a href="#cb187-6" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span>std<span class="op">::</span>byte<span class="op">&gt;</span> network_data <span class="op">=</span> read_socket<span class="op">();</span></span>
+<span id="cb187-7"><a href="#cb187-7" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> codepoints <span class="op">=</span> network_data <span class="op">|</span> whatwg<span class="op">::</span>decode<span class="op">&lt;</span>whatwg<span class="op">::</span>encoding<span class="op">::</span>utf_16be<span class="op">&gt;;</span></span></code></pre></div>
 <p>When UTF-16 data arrives from external sources — network protocols,
 file formats, binary blobs — it arrives as bytes with a specific byte
 order, determined by the protocol or the BOM. The host’s own endianness
@@ -5549,7 +5563,7 @@ string</td>
 <td><strong>Decode view</strong></td>
 <td><code class="sourceCode cpp">whatwg<span class="op">::</span>decode<span class="op">&lt;</span>C<span class="op">&gt;</span></code></td>
 <td><code class="sourceCode cpp">decode<span class="op">(</span>codec<span class="op">)</span></code></td>
-<td><code class="sourceCode cpp">iconv_transcode<span class="op">(</span>f<span class="op">,</span>t<span class="op">,</span>buf<span class="op">)</span></code></td>
+<td><code class="sourceCode cpp">iconv_transcode<span class="op">(</span>f<span class="op">,</span>t<span class="op">)</span></code></td>
 <td><code class="sourceCode cpp">views<span class="op">::</span>to_utf32</code></td>
 </tr>
 <tr>
@@ -5578,7 +5592,7 @@ string</td>
 <td><strong>Transcode pipeline</strong></td>
 <td><code class="sourceCode cpp">whatwg<span class="op">::</span>transcode<span class="op">&lt;</span>From<span class="op">,</span>To<span class="op">&gt;</span></code></td>
 <td><code class="sourceCode cpp">transcode<span class="op">(</span>f<span class="op">,</span>t<span class="op">)</span></code></td>
-<td><code class="sourceCode cpp">iconv_transcode<span class="op">(</span>f<span class="op">,</span>t<span class="op">,</span>buf<span class="op">)</span></code></td>
+<td><code class="sourceCode cpp">iconv_transcode<span class="op">(</span>f<span class="op">,</span>t<span class="op">)</span></code></td>
 <td>compose via
 <code class="sourceCode cpp"><span class="op">|</span></code></td>
 </tr>

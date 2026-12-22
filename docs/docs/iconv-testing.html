@@ -244,12 +244,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <hr />
 <h2 id="3-testing-execution-plan">3. Testing Execution Plan</h2>
 <p>Three steps. Build the pipeline —
-<code>auto transcoded = input_bytes | iconv_transcode("UTF-8", "UTF-16", std::span(buffer));</code>.
+<code>auto transcoded = input_bytes | iconv_transcode("UTF-8", "UTF-16");</code>.
 Force <code>EINVAL</code> across chunk boundaries by running the test
 vectors through <code>std::views::chunk</code> before piping them into
-the transcode view. Force <code>E2BIG</code> with a tiny static buffer
-in the test loop, which is what shows whether the iterator drops state
-between increments.</p>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/iconv-testing.md">docs/iconv-testing.md</a> at 8c4187bc6cd5.</footer>
+the transcode view. Force <code>E2BIG</code> with a tiny buffer,
+<code>iconv_transcode&lt;4&gt;</code>, in the test loop, which is what
+shows whether the iterator drops state between increments.</p>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/iconv-testing.md">docs/iconv-testing.md</a> at d9a29be5a538.</footer>
 </body>
 </html>

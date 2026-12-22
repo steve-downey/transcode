@@ -429,21 +429,20 @@ window.MathJax = {
 <h1><a href="../../beman.html">beman</a>::<a href="../transcoding.html">transcoding</a>::iconv_transcode</h1>
 <div class="symbol">
 <div class="header">
-<div class="brief">
-<p>expects <code>buf.size() &gt;&#x3D; iconv_min_buffer_size</code> is <code>true</code>.</p></div><!-- /brief -->
 </div><!-- /header -->
 <div class="synopsis">
 <h2>Synopsis</h2>
-<p>Declared in <code>&lt;<a href="https://github.com/steve-downey/transcode/blob/main/include/beman/transcode/iconv_real.hpp#L33">beman/transcode/iconv_real.hpp</a>&gt;</code></p>
-<pre><code class="source-code cpp">auto
+<p>Declared in <code>&lt;<a href="https://github.com/steve-downey/transcode/blob/main/include/beman/transcode/iconv_real.hpp#L28">beman/transcode/iconv_real.hpp</a>&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;size_t N = iconv_default_buffer_size&gt;
+requires (N &gt;&#x3D; iconv_min_buffer_size)
+auto
 iconv_transcode(
     char const* from,
-    char const* to,
-    std::span&lt;char&gt; buf);</code></pre>
+    char const* to);</code></pre>
 </div><!-- /synopsis -->
 <div class="return-value">
 <h2>Return Value</h2>
-<p>A range adaptor object. Given a subexpression <code>E</code> that models <code>legacy_byte_range</code>, <code>iconv_transcode(from, to, buf)(E)</code> and <code>E | iconv_transcode(from, to, buf)</code> are each expression-equivalent to an <code>iconv_transcode_view</code> <code>{transcode.iconv} over &#x60;E&#x60;, &#x60;make_real_iconv_fns()&#x60;, &#x60;from&#x60;, &#x60;to&#x60; and &#x60;buf&#x60;.</code></p>
+<p>A range adaptor object. Given a subexpression <code>E</code> that models <code>legacy_byte_range</code>, <code>iconv_transcode&lt;N&gt;(from, to)(E)</code> and <code>E | iconv_transcode&lt;N&gt;(from, to)</code> are each expression-equivalent to an <code>iconv_transcode_view&lt;iconv_functions, views::all_t&lt;decltype((E))&gt;, N&gt;</code> <code>{transcode.iconv} over &#x60;E&#x60;, &#x60;make_real_iconv_fns()&#x60;, &#x60;from&#x60; and &#x60;to&#x60;.</code></p>
 </div><!-- /return-value -->
 </div><!-- /symbol -->
 

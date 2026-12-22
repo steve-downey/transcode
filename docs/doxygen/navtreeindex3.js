@@ -1,9 +1,5 @@
 var NAVTREEINDEX3 =
 {
-"classmime__reader_1_1base64__decode__view_1_1iterator.html#ade916fbf658c414ab4e7086234ac18b3":[3,0,4,8,0,2],
-"classmime__reader_1_1base64__decode__view_1_1iterator.html#ae98ef1f67d845ba9478ba5cd172eb046":[1,0,8,11,0,14],
-"classmime__reader_1_1base64__decode__view_1_1iterator.html#ae98ef1f67d845ba9478ba5cd172eb046":[3,0,4,8,0,14],
-"classmime__reader_1_1base64__decode__view_1_1iterator.html#aeb60abe51007498979c5df01084b1766":[1,0,8,11,0,7],
 "classmime__reader_1_1base64__decode__view_1_1iterator.html#aeb60abe51007498979c5df01084b1766":[3,0,4,8,0,7],
 "classmime__reader_1_1base64__decode__view_1_1iterator.html#afc40bc1b7043570ab0744163bb680b41":[1,0,8,11,0,4],
 "classmime__reader_1_1base64__decode__view_1_1iterator.html#afc40bc1b7043570ab0744163bb680b41":[3,0,4,8,0,4],
@@ -225,6 +221,8 @@ var NAVTREEINDEX3 =
 "ibm866_8hpp_source.html":[4,0,2,0,0,0,0,5],
 "iconv__bulk_8hpp.html":[4,0,2,0,0,10],
 "iconv__bulk_8hpp_source.html":[4,0,2,0,0,10],
+"iconv__name_8hpp.html":[4,0,2,0,0,0,7],
+"iconv__name_8hpp_source.html":[4,0,2,0,0,0,7],
 "iconv__real_8hpp.html":[4,0,2,0,0,11],
 "iconv__real_8hpp_source.html":[4,0,2,0,0,11],
 "iconv__transcode__or__error__view_8hpp.html":[4,0,2,0,0,12],
@@ -233,8 +231,8 @@ var NAVTREEINDEX3 =
 "iconv__transcode__view_8hpp_source.html":[4,0,2,0,0,13],
 "index.html":[],
 "index.html#mainpage":[0],
-"iso2022jp_8hpp.html":[4,0,2,0,0,0,7],
-"iso2022jp_8hpp_source.html":[4,0,2,0,0,0,7],
+"iso2022jp_8hpp.html":[4,0,2,0,0,0,8],
+"iso2022jp_8hpp_source.html":[4,0,2,0,0,0,8],
 "iso__8859__10_8hpp.html":[4,0,2,0,0,0,0,6],
 "iso__8859__10_8hpp_source.html":[4,0,2,0,0,0,0,6],
 "iso__8859__13_8hpp.html":[4,0,2,0,0,0,0,7],
@@ -249,5 +247,7 @@ var NAVTREEINDEX3 =
 "iso__8859__2_8hpp_source.html":[4,0,2,0,0,0,0,11],
 "iso__8859__3_8hpp.html":[4,0,2,0,0,0,0,12],
 "iso__8859__3_8hpp_source.html":[4,0,2,0,0,0,0,12],
-"iso__8859__4_8hpp.html":[4,0,2,0,0,0,0,13]
+"iso__8859__4_8hpp.html":[4,0,2,0,0,0,0,13],
+"iso__8859__4_8hpp_source.html":[4,0,2,0,0,0,0,13],
+"iso__8859__5_8hpp.html":[4,0,2,0,0,0,0,14]
 };

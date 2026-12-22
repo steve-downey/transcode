@@ -434,8 +434,10 @@ window.MathJax = {
 </div><!-- /header -->
 <div class="synopsis">
 <h2>Synopsis</h2>
-<p>Declared in <code>&lt;<a href="https://github.com/steve-downey/transcode/blob/main/include/beman/transcode/iconv_transcode_view.hpp#L493">beman/transcode/iconv_transcode_view.hpp</a>&gt;</code></p>
-<pre><code class="source-code cpp">template&lt;typename IconvFns&gt;
+<p>Declared in <code>&lt;<a href="https://github.com/steve-downey/transcode/blob/main/include/beman/transcode/iconv_transcode_view.hpp#L502">beman/transcode/iconv_transcode_view.hpp</a>&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    typename IconvFns,
+    size_t N = iconv_default_buffer_size&gt;
 struct iconv_transcode_closure;</code></pre>
 </div><!-- /synopsis -->
 <h2>Member Functions</h2>
@@ -454,7 +456,6 @@ struct iconv_transcode_closure;</code></pre>
 <tr><th>Name</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="./iconv_transcode_closure/buffer_.html"><code>buffer_</code></a> </td></tr>
 <tr><td><a href="./iconv_transcode_closure/fns_.html"><code>fns_</code></a> </td></tr>
 <tr><td><a href="./iconv_transcode_closure/from_.html"><code>from_</code></a> </td></tr>
 <tr><td><a href="./iconv_transcode_closure/to_.html"><code>to_</code></a> </td></tr>
@@ -468,7 +469,7 @@ struct iconv_transcode_closure;</code></pre>
 <tr><th>Name</th><th>Description</th></tr>
 </thead>
 <tbody>
-<tr><td><code><a href="./operator_bitor-0e3.html">beman::transcoding::operator|</a></code></td><td></td></tr>
+<tr><td><code><a href="./operator_bitor-0ea.html">beman::transcoding::operator|</a></code></td><td></td></tr>
 </tbody>
 </table>
 </div><!-- /friends -->

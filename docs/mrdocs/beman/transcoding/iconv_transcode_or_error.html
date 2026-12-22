@@ -432,16 +432,16 @@ window.MathJax = {
 </div><!-- /header -->
 <div class="synopsis">
 <h2>Synopsis</h2>
-<p>Declared in <code>&lt;<a href="https://github.com/steve-downey/transcode/blob/main/include/beman/transcode/iconv_real.hpp#L44">beman/transcode/iconv_real.hpp</a>&gt;</code></p>
-<pre><code class="source-code cpp">auto
+<p>Declared in <code>&lt;<a href="https://github.com/steve-downey/transcode/blob/main/include/beman/transcode/iconv_real.hpp#L41">beman/transcode/iconv_real.hpp</a>&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;size_t N = iconv_default_buffer_size&gt;
+auto
 iconv_transcode_or_error(
     char const* from,
-    char const* to,
-    std::span&lt;char&gt; buf);</code></pre>
+    char const* to);</code></pre>
 </div><!-- /synopsis -->
 <div class="return-value">
 <h2>Return Value</h2>
-<p><code>iconv_transcode(from, to, buf)</code> with the errors reported rather than skipped: the view it adapts to has value type <code>expected&lt;char, iconv_error&gt;</code>.</p>
+<p><code>iconv_transcode&lt;N&gt;(from, to)</code> with the errors reported rather than skipped: the view it adapts to has value type <code>expected&lt;char, iconv_error&gt;</code>.</p>
 </div><!-- /return-value -->
 </div><!-- /symbol -->
 

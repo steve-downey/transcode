@@ -187,8 +187,11 @@ Functions</h2></td></tr>
 <tr class="memitem:ae7f6863870578b4e9fb2fce0890f1ce9" id="r_ae7f6863870578b4e9fb2fce0890f1ce9"><td class="memTemplParams" colspan="2">template&lt;typename Container = std::string, legacy_byte_range R&gt; </td></tr>
 <tr class="memitem:ae7f6863870578b4e9fb2fce0890f1ce9 template"><td class="memItemLeft" align="right" valign="top">std::expected&lt; Container, <a class="el" href="#aab196b86b3b7eea71d38ca7ca6e65730">iconv_error</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7f6863870578b4e9fb2fce0890f1ce9">iconv_transcode_to_or_error</a> (R &amp;&amp;source, const char *from, const char *to)</td></tr>
 <tr class="memitem:a8052302218d5a4ad20fe0e26e198765b" id="r_a8052302218d5a4ad20fe0e26e198765b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structbeman_1_1transcoding_1_1iconv__functions.html">iconv_functions</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8052302218d5a4ad20fe0e26e198765b">make_real_iconv_fns</a> () noexcept</td></tr>
-<tr class="memitem:aab66a3b96e24d01f79bc11a5b9731dcb" id="r_aab66a3b96e24d01f79bc11a5b9731dcb"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab66a3b96e24d01f79bc11a5b9731dcb">iconv_transcode</a> (const char *from, const char *to, std::span&lt; char &gt; buf)</td></tr>
-<tr class="memitem:a0b9d1350ae333361ebeca4ed71a3d2cd" id="r_a0b9d1350ae333361ebeca4ed71a3d2cd"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0b9d1350ae333361ebeca4ed71a3d2cd">iconv_transcode_or_error</a> (const char *from, const char *to, std::span&lt; char &gt; buf)</td></tr>
+<tr class="memitem:ad3b4f78397f1ccf6d7a5d46d21b60e35" id="r_ad3b4f78397f1ccf6d7a5d46d21b60e35"><td class="memTemplParams" colspan="2">template&lt;size_t N = iconv_default_buffer_size&gt; <br />
+requires (N &gt;= <a class="el" href="#a49fa4c4325f073aeceeb43c34600a236">iconv_min_buffer_size</a>)</td></tr>
+<tr class="memitem:ad3b4f78397f1ccf6d7a5d46d21b60e35 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3b4f78397f1ccf6d7a5d46d21b60e35">iconv_transcode</a> (const char *from, const char *to)</td></tr>
+<tr class="memitem:ad271c23272d8c251d6240597aa70def0" id="r_ad271c23272d8c251d6240597aa70def0"><td class="memTemplParams" colspan="2">template&lt;size_t N = iconv_default_buffer_size&gt; </td></tr>
+<tr class="memitem:ad271c23272d8c251d6240597aa70def0 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad271c23272d8c251d6240597aa70def0">iconv_transcode_or_error</a> (const char *from, const char *to)</td></tr>
 <tr class="memitem:a603156a9d20e68760ab8a23fb1e64f70" id="r_a603156a9d20e68760ab8a23fb1e64f70"><td class="memTemplParams" colspan="2">template&lt;std::contiguous_iterator I&gt; </td></tr>
 <tr class="memitem:a603156a9d20e68760ab8a23fb1e64f70 template"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a603156a9d20e68760ab8a23fb1e64f70">null_term_view</a> (I) -&gt; null_term_view&lt; I &gt;</td></tr>
 <tr class="memdesc:a603156a9d20e68760ab8a23fb1e64f70"><td class="mdescLeft">&#160;</td><td class="mdescRight">\omit  <br /></td></tr>
@@ -204,6 +207,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a51c614ab370846ad687e12691645601e" id="r_a51c614ab370846ad687e12691645601e"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51c614ab370846ad687e12691645601e">iconv_error_rc</a> = static_cast&lt;size_t&gt;(-1)</td></tr>
 <tr class="memdesc:a51c614ab370846ad687e12691645601e"><td class="mdescLeft">&#160;</td><td class="mdescRight">\omit  <br /></td></tr>
 <tr class="memitem:a49fa4c4325f073aeceeb43c34600a236" id="r_a49fa4c4325f073aeceeb43c34600a236"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49fa4c4325f073aeceeb43c34600a236">iconv_min_buffer_size</a> = 4</td></tr>
+<tr class="memitem:aeb844eb77424f8d73ad259656821b832" id="r_aeb844eb77424f8d73ad259656821b832"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb844eb77424f8d73ad259656821b832">iconv_default_buffer_size</a> = 256</td></tr>
+<tr class="memitem:ad9ec1c125f81d436554cb2bc38db8620" id="r_ad9ec1c125f81d436554cb2bc38db8620"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9ec1c125f81d436554cb2bc38db8620">iconv_max_name_size</a> = 63</td></tr>
 <tr class="memitem:afd0d40bb9a9bf664c3f2573d5f941311" id="r_afd0d40bb9a9bf664c3f2573d5f941311"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="structbeman_1_1transcoding_1_1null__sentinel__t.html">null_sentinel_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd0d40bb9a9bf664c3f2573d5f941311">null_sentinel</a> {}</td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
@@ -443,11 +448,14 @@ template&lt;typename Container = std::string, unicode_scalar_range R, text_encod
 
 </div>
 </div>
-<a id="aab66a3b96e24d01f79bc11a5b9731dcb" name="aab66a3b96e24d01f79bc11a5b9731dcb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aab66a3b96e24d01f79bc11a5b9731dcb">&#9670;&#160;</a></span>iconv_transcode()</h2>
+<a id="ad3b4f78397f1ccf6d7a5d46d21b60e35" name="ad3b4f78397f1ccf6d7a5d46d21b60e35"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3b4f78397f1ccf6d7a5d46d21b60e35">&#9670;&#160;</a></span>iconv_transcode()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<div class="memtemplate">
+template&lt;size_t N = iconv_default_buffer_size&gt; <br />
+requires (N &gt;= <a class="el" href="#a49fa4c4325f073aeceeb43c34600a236">iconv_min_buffer_size</a>)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -460,12 +468,7 @@ template&lt;typename Container = std::string, unicode_scalar_range R, text_encod
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>to</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::span&lt; char &gt;</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>to</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -474,8 +477,7 @@ template&lt;typename Container = std::string, unicode_scalar_range R, text_encod
   </tr>
 </table>
 </div><div class="memdoc">
-<p>\expects <span class="tt">buf.size() &gt;= <a class="el" href="#a49fa4c4325f073aeceeb43c34600a236">iconv_min_buffer_size</a></span> is <span class="tt">true</span>. \seebelow </p><dl class="section return"><dt>Returns</dt><dd>A range adaptor object. Given a subexpression <span class="tt">E</span> that models <span class="tt"><a class="el" href="conceptbeman_1_1transcoding_1_1legacy__byte__range.html">legacy_byte_range</a></span>, <span class="tt">iconv_transcode(from, to, buf)(E)</span> and <span class="tt">E | iconv_transcode(from, to, buf)</span> are each expression-equivalent to an <span class="tt"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view.html">iconv_transcode_view</a></span> \iref{transcode.iconv} over <span class="tt">E</span>, <span class="tt"><a class="el" href="#a8052302218d5a4ad20fe0e26e198765b">make_real_iconv_fns()</a></span>, <span class="tt">from</span>, <span class="tt">to</span> and <span class="tt">buf</span>. </dd></dl>
-<dl class="section remark"><dt>Remarks</dt><dd><span class="tt">buf</span> is the caller's, and every iterator the adaptor produces converts into it. Two ranges adapted with the same buffer must not be iterated at the same time. </dd></dl>
+<p>\seebelow </p><dl class="section return"><dt>Returns</dt><dd>A range adaptor object. Given a subexpression <span class="tt">E</span> that models <span class="tt"><a class="el" href="conceptbeman_1_1transcoding_1_1legacy__byte__range.html">legacy_byte_range</a></span>, <span class="tt"><a class="el" href="#ad3b4f78397f1ccf6d7a5d46d21b60e35">iconv_transcode</a>&lt;N&gt;(from, to)(E)</span> and <span class="tt">E | <a class="el" href="#ad3b4f78397f1ccf6d7a5d46d21b60e35">iconv_transcode</a>&lt;N&gt;(from, to)</span> are each expression-equivalent to an <span class="tt"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view.html">iconv_transcode_view</a>&lt;<a class="el" href="structbeman_1_1transcoding_1_1iconv__functions.html">iconv_functions</a>, views::all_t&lt;decltype((E))&gt;, N&gt;</span> \iref{transcode.iconv} over <span class="tt">E</span>, <span class="tt"><a class="el" href="#a8052302218d5a4ad20fe0e26e198765b">make_real_iconv_fns()</a></span>, <span class="tt">from</span> and <span class="tt">to</span>. </dd></dl>
 
 </div>
 </div>
@@ -553,11 +555,13 @@ template&lt;typename IconvFns, legacy_byte_range R, std::output_iterator&lt; cha
 
 </div>
 </div>
-<a id="a0b9d1350ae333361ebeca4ed71a3d2cd" name="a0b9d1350ae333361ebeca4ed71a3d2cd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0b9d1350ae333361ebeca4ed71a3d2cd">&#9670;&#160;</a></span>iconv_transcode_or_error()</h2>
+<a id="ad271c23272d8c251d6240597aa70def0" name="ad271c23272d8c251d6240597aa70def0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad271c23272d8c251d6240597aa70def0">&#9670;&#160;</a></span>iconv_transcode_or_error()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<div class="memtemplate">
+template&lt;size_t N = iconv_default_buffer_size&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -570,12 +574,7 @@ template&lt;typename IconvFns, legacy_byte_range R, std::output_iterator&lt; cha
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>to</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::span&lt; char &gt;</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>to</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -584,8 +583,8 @@ template&lt;typename IconvFns, legacy_byte_range R, std::output_iterator&lt; cha
   </tr>
 </table>
 </div><div class="memdoc">
-<p>\seebelow </p><dl class="section return"><dt>Returns</dt><dd><span class="tt">iconv_transcode(from, to, buf)</span> with the errors reported rather than skipped: the view it adapts to has value type <span class="tt">expected&lt;char, <a class="el" href="#aab196b86b3b7eea71d38ca7ca6e65730">iconv_error</a>&gt;</span>. </dd></dl>
-<dl class="section remark"><dt>Remarks</dt><dd>Unlike <span class="tt"><a class="el" href="#aab66a3b96e24d01f79bc11a5b9731dcb">iconv_transcode</a></span>, this adaptor accepts a buffer of any size. If <span class="tt">iconv</span> reports <span class="tt">E2BIG</span> without producing output, the adapted view reports <span class="tt"><a class="el" href="#aab196b86b3b7eea71d38ca7ca6e65730aefef0bd65ad4ef2af1b0447312f78844">iconv_error::output_full</a></span>. </dd></dl>
+<p>\seebelow </p><dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="#ad3b4f78397f1ccf6d7a5d46d21b60e35">iconv_transcode</a>&lt;N&gt;(from, to)</span> with the errors reported rather than skipped: the view it adapts to has value type <span class="tt">expected&lt;char, <a class="el" href="#aab196b86b3b7eea71d38ca7ca6e65730">iconv_error</a>&gt;</span>. </dd></dl>
+<dl class="section remark"><dt>Remarks</dt><dd>Unlike <span class="tt"><a class="el" href="#ad3b4f78397f1ccf6d7a5d46d21b60e35">iconv_transcode</a></span>, this adaptor accepts any <span class="tt">N</span>. If <span class="tt">iconv</span> reports <span class="tt">E2BIG</span> without producing output, the adapted view reports <span class="tt"><a class="el" href="#aab196b86b3b7eea71d38ca7ca6e65730aefef0bd65ad4ef2af1b0447312f78844">iconv_error::output_full</a></span>. </dd></dl>
 
 </div>
 </div>
@@ -712,7 +711,7 @@ template&lt;typename Container = std::string, typename IconvFns, legacy_byte_ran
       </table>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>A <span class="tt">Container</span> holding the converted bytes, or the first <span class="tt"><a class="el" href="#aab196b86b3b7eea71d38ca7ca6e65730">iconv_error</a></span> the conversion reported. </dd></dl>
-<dl class="section remark"><dt>Remarks</dt><dd>This is the eager form of <span class="tt"><a class="el" href="#a0b9d1350ae333361ebeca4ed71a3d2cd">iconv_transcode_or_error</a></span> \iref{transcode.iconv}: it stops at the first failure rather than skipping it, which is the difference between a conversion a program wants to know about and one it wants to get through. </dd></dl>
+<dl class="section remark"><dt>Remarks</dt><dd>This is the eager form of <span class="tt"><a class="el" href="#ad271c23272d8c251d6240597aa70def0">iconv_transcode_or_error</a></span> \iref{transcode.iconv}: it stops at the first failure rather than skipping it, which is the difference between a conversion a program wants to know about and one it wants to get through. </dd></dl>
 
 </div>
 </div>
@@ -797,6 +796,29 @@ template&lt;text_decoder From, text_encoder To&gt; </div>
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="aeb844eb77424f8d73ad259656821b832" name="aeb844eb77424f8d73ad259656821b832"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb844eb77424f8d73ad259656821b832">&#9670;&#160;</a></span>iconv_default_buffer_size</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t beman::transcoding::iconv_default_buffer_size = 256</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section remark"><dt>Remarks</dt><dd>The size of the output buffer each iterator of an iconv view holds, when the program does not choose one. </dd></dl>
+
+</div>
+</div>
 <a id="a51c614ab370846ad687e12691645601e" name="a51c614ab370846ad687e12691645601e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a51c614ab370846ad687e12691645601e">&#9670;&#160;</a></span>iconv_error_rc</h2>
 
@@ -821,6 +843,29 @@ template&lt;text_decoder From, text_encoder To&gt; </div>
 
 </div>
 </div>
+<a id="ad9ec1c125f81d436554cb2bc38db8620" name="ad9ec1c125f81d436554cb2bc38db8620"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9ec1c125f81d436554cb2bc38db8620">&#9670;&#160;</a></span>iconv_max_name_size</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t beman::transcoding::iconv_max_name_size = 63</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section remark"><dt>Remarks</dt><dd>The longest encoding name, in bytes, an iconv view keeps. A view copies the names it is given, so they need not outlive it; a longer name is not opened, and the view behaves as if <span class="tt">open</span> had failed. </dd></dl>
+
+</div>
+</div>
 <a id="a49fa4c4325f073aeceeb43c34600a236" name="a49fa4c4325f073aeceeb43c34600a236"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a49fa4c4325f073aeceeb43c34600a236">&#9670;&#160;</a></span>iconv_min_buffer_size</h2>
 
@@ -840,7 +885,7 @@ template&lt;text_decoder From, text_encoder To&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section remark"><dt>Remarks</dt><dd>The smallest output buffer accepted by <span class="tt"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view.html">iconv_transcode_view</a></span>. An <span class="tt">iconv</span> implementation can still report <span class="tt">E2BIG</span> without producing a byte when a destination encoding needs a larger indivisible output unit. </dd></dl>
+<dl class="section remark"><dt>Remarks</dt><dd>The smallest output buffer <span class="tt"><a class="el" href="classbeman_1_1transcoding_1_1iconv__transcode__view.html">iconv_transcode_view</a></span> accepts. An <span class="tt">iconv</span> implementation can still report <span class="tt">E2BIG</span> without producing a byte when a destination encoding needs a larger indivisible output unit. </dd></dl>
 
 </div>
 </div>

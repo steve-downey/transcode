@@ -314,12 +314,10 @@ pointer arithmetic, error code inspection, and careful resource cleanup.
 The range adaptor handles all of that:</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;beman/transcode/transcode.hpp&gt;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;array&gt;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>array<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> <span class="dv">256</span><span class="op">&gt;</span> buffer<span class="op">{};</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> byte <span class="op">:</span> input <span class="op">|</span> beman<span class="op">::</span>transcoding<span class="op">::</span>iconv_transcode<span class="op">(</span><span class="st">&quot;UTF-8&quot;</span><span class="op">,</span> <span class="st">&quot;UTF-32LE&quot;</span><span class="op">,</span> <span class="bu">std::</span>span<span class="op">(</span>buffer<span class="op">)))</span> <span class="op">{</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    output<span class="op">.</span>push_back<span class="op">(</span>byte<span class="op">);</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> byte <span class="op">:</span> input <span class="op">|</span> beman<span class="op">::</span>transcoding<span class="op">::</span>iconv_transcode<span class="op">(</span><span class="st">&quot;UTF-8&quot;</span><span class="op">,</span> <span class="st">&quot;UTF-32LE&quot;</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    output<span class="op">.</span>push_back<span class="op">(</span>byte<span class="op">);</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Compare with the raw <code>iconv</code> equivalent, 30+ lines of
 buffer management, error handling, and resource cleanup, in <a
 href="https://github.com/steve-downey/transcode/blob/main/examples/paper_iconv_view.cpp"><code>examples/paper_iconv_view.cpp</code></a>.</p>
@@ -376,7 +374,7 @@ UTF-to-UTF conversion.</p>
 <td><strong>Decode view</strong></td>
 <td>✅ <code>whatwg::decode&lt;C&gt;</code></td>
 <td>✅ <code>decode(codec)</code></td>
-<td>✅ <code>iconv_transcode(f,t,buf)</code></td>
+<td>✅ <code>iconv_transcode(f,t)</code></td>
 <td>✅ <code>views::to_utf32</code></td>
 </tr>
 <tr>
@@ -404,7 +402,7 @@ UTF-to-UTF conversion.</p>
 <td><strong>Transcode pipeline</strong></td>
 <td>✅ <code>whatwg::transcode&lt;From,To&gt;</code></td>
 <td>✅ <code>transcode(f,t)</code></td>
-<td>✅ <code>iconv_transcode(f,t,buf)</code></td>
+<td>✅ <code>iconv_transcode(f,t)</code></td>
 <td>✅ compose views via <code>|</code></td>
 </tr>
 <tr>
@@ -649,9 +647,9 @@ decoding runs at compile time</li>
 cases where the encoding name comes from user input, HTTP headers, or
 HTML meta tags</li>
 <li><strong>System iconv interop</strong> via
-<code>iconv_transcode("UTF-8", "EUC-TW", buffer)</code> — string labels
-passed directly to the platform's iconv, giving access to every encoding
-the system supports without this library needing to implement it</li>
+<code>iconv_transcode("UTF-8", "EUC-TW")</code> — string labels passed
+directly to the platform's iconv, giving access to every encoding the
+system supports without this library needing to implement it</li>
 </ul>
 <h2 id="performance">Performance</h2>
 <p>Measured with GCC 16.1.1,
@@ -1274,6 +1272,6 @@ class="sourceCode c++"><code class="sourceCode cpp"><span id="cb21-1"><a href="#
 spell the include target another way (e.g.
 <code>#include &lt;transcode.hpp&gt;</code>) is unsupported.</p>
 </div>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/README.md">README.md</a> at 8c4187bc6cd5.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/README.md">README.md</a> at d9a29be5a538.</footer>
 </body>
 </html>
