@@ -2,19 +2,18 @@
 name: Lint Check (pre-commit)
 
 on:
-  # We have to use pull_request_target here as pull_request does not grant
-  # enough permission for reviewdog
-  pull_request_target:
+  # The shared workflow refuses pull_request_target: it would run a fork's own
+  # hooks with a write token. Under pull_request, reviewdog still gets a write
+  # token for pull requests from this repository.
+  pull_request:
   push:
     branches:
       - main
 
 permissions:
   contents: read
-  checks: write
-  issues: write
   pull-requests: write
 
 jobs:
   pre-commit:
-    uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-pre-commit.yml@1.7.5
+    uses: bemanproject/infra-workflows/.github/workflows/reusable-beman-pre-commit.yml@1.7.6
