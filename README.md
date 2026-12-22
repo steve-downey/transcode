@@ -218,10 +218,8 @@ that:
 
 ```cpp
 #include <beman/transcode/transcode.hpp>
-#include <array>
 
-std::array<char, 256> buffer{};
-for (char byte : input | beman::transcoding::iconv_transcode("UTF-8", "UTF-32LE", std::span(buffer))) {
+for (char byte : input | beman::transcoding::iconv_transcode("UTF-8", "UTF-32LE")) {
     output.push_back(byte);
 }
 ```
@@ -261,11 +259,11 @@ Legend: ✅ implemented · n/a architectural model doesn't support this ·
 | API | WHATWG | Pluggable codec | iconv | P2728 |
 |-----|--------|-----------------|-------|----------|
 | **Codec identity** | `whatwg::encoding::utf_8` enum | `my_codec{}` type | `"UTF-8"` string | `char8_t`/`char16_t`/`char32_t` |
-| **Decode view** | ✅ `whatwg::decode<C>` | ✅ `decode(codec)` | ✅ `iconv_transcode(f,t,buf)` | ✅ `views::to_utf32` |
+| **Decode view** | ✅ `whatwg::decode<C>` | ✅ `decode(codec)` | ✅ `iconv_transcode(f,t)` | ✅ `views::to_utf32` |
 | **Decode or-error view** | ✅ `whatwg::decode_or_error<C>` | ✅ `decode_or_error(codec)` | ✅ `iconv_transcode_or_error(…)` | ✅ `views::to_utf32_or_error` |
 | **Encode view** | ✅ `whatwg::encode<C>` | ✅ `encode(codec)` | n/a ¹ | ✅ `views::to_utf8` / `to_utf16` |
 | **Encode or-error view** | ✅ `whatwg::encode_or_error<C>` | ✅ `encode_or_error(codec)` | n/a ¹ | ✅ `views::to_utf8_or_error` |
-| **Transcode pipeline** | ✅ `whatwg::transcode<From,To>` | ✅ `transcode(f,t)` | ✅ `iconv_transcode(f,t,buf)` | ✅ compose views via `\|` |
+| **Transcode pipeline** | ✅ `whatwg::transcode<From,To>` | ✅ `transcode(f,t)` | ✅ `iconv_transcode(f,t)` | ✅ compose views via `\|` |
 | **Bulk decode → container** | ✅ `whatwg::decode_to<C>(r)` | ✅ `decode_to(r,codec)` | n/a ¹ | ✅ `v\|ranges::to<>()` |
 | **Bulk encode → container** | ✅ `whatwg::encode_to<C,Cont>(r)` | ✅ `encode_to(r,codec)` | n/a ¹ | ✅ `v\|ranges::to<>()` |
 | **Bulk transcode → container** | n/a ² | n/a ² | ✅ `iconv_transcode_to(range,f,t)` | n/a ² |
@@ -403,7 +401,7 @@ labels you already have.
 - **Runtime label resolution** via `whatwg::get_encoding("utf-8")` and
   `whatwg::transcode_string(data, "shift_jis", "utf-8")` — for cases where the encoding
   name comes from user input, HTTP headers, or HTML meta tags
-- **System iconv interop** via `iconv_transcode("UTF-8", "EUC-TW", buffer)` —
+- **System iconv interop** via `iconv_transcode("UTF-8", "EUC-TW")` —
   string labels passed directly to the platform's iconv, giving access to every
   encoding the system supports without this library needing to implement it
 

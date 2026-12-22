@@ -26,9 +26,8 @@ using namespace beman::transcoding::tests;
 // ---------------------------------------------------------------------------
 
 TEST_CASE("null_term string literal piped to iconv_transcode_view mock identity", "[transcoding::iconv_null_term]") {
-    std::array<char, 16>                     buf{};
-    iconv_functions                          fns{mock_iconv_open, mock_iconv, mock_iconv_close};
-    iconv_transcode_closure<iconv_functions> closure{fns, "ASCII", "ASCII", std::span(buf)};
+    iconv_functions                              fns{mock_iconv_open, mock_iconv, mock_iconv_close};
+    iconv_transcode_closure<iconv_functions, 16> closure{fns, "ASCII", "ASCII"};
 
     auto        v = views::null_term("Hello") | closure;
     std::string result;
@@ -38,9 +37,8 @@ TEST_CASE("null_term string literal piped to iconv_transcode_view mock identity"
 }
 
 TEST_CASE("null_term char pointer piped to iconv_transcode_view mock identity", "[transcoding::iconv_null_term]") {
-    std::array<char, 16>                     buf{};
-    iconv_functions                          fns{mock_iconv_open, mock_iconv, mock_iconv_close};
-    iconv_transcode_closure<iconv_functions> closure{fns, "ASCII", "ASCII", std::span(buf)};
+    iconv_functions                              fns{mock_iconv_open, mock_iconv, mock_iconv_close};
+    iconv_transcode_closure<iconv_functions, 16> closure{fns, "ASCII", "ASCII"};
 
     const char* s = "world";
     auto        v = views::null_term(s) | closure;
@@ -52,9 +50,8 @@ TEST_CASE("null_term char pointer piped to iconv_transcode_view mock identity", 
 
 TEST_CASE("null_term empty string piped to iconv_transcode_view mock produces empty output",
           "[transcoding::iconv_null_term]") {
-    std::array<char, 16>                     buf{};
-    iconv_functions                          fns{mock_iconv_open, mock_iconv, mock_iconv_close};
-    iconv_transcode_closure<iconv_functions> closure{fns, "ASCII", "ASCII", std::span(buf)};
+    iconv_functions                              fns{mock_iconv_open, mock_iconv, mock_iconv_close};
+    iconv_transcode_closure<iconv_functions, 16> closure{fns, "ASCII", "ASCII"};
 
     auto        v = views::null_term("") | closure;
     std::string result;
@@ -68,9 +65,8 @@ TEST_CASE("null_term empty string piped to iconv_transcode_view mock produces em
 // ---------------------------------------------------------------------------
 
 TEST_CASE("null_term piped to iconv_transcode_or_error_view mock identity", "[transcoding::iconv_null_term]") {
-    std::array<char, 16>                              buf{};
-    iconv_functions                                   fns{mock_iconv_open, mock_iconv, mock_iconv_close};
-    iconv_transcode_or_error_closure<iconv_functions> closure{fns, "ASCII", "ASCII", std::span(buf)};
+    iconv_functions                                       fns{mock_iconv_open, mock_iconv, mock_iconv_close};
+    iconv_transcode_or_error_closure<iconv_functions, 16> closure{fns, "ASCII", "ASCII"};
 
     auto        v = views::null_term("Hello") | closure;
     std::string result;
@@ -104,9 +100,8 @@ TEST_CASE("iconv_transcode_to with null_term char pointer source (mock identity)
 // ---------------------------------------------------------------------------
 
 TEST_CASE("null_term piped to iconv_transcode UTF-8 identity (real iconv)", "[transcoding::iconv_null_term]") {
-    std::array<char, 64> buf{};
-    auto                 v = views::null_term("Hello") | iconv_transcode("UTF-8", "UTF-8", std::span(buf));
-    std::string          result;
+    auto        v = views::null_term("Hello") | iconv_transcode<64>("UTF-8", "UTF-8");
+    std::string result;
     for (char c : v)
         result.push_back(c);
     CHECK(result == "Hello");
@@ -114,8 +109,7 @@ TEST_CASE("null_term piped to iconv_transcode UTF-8 identity (real iconv)", "[tr
 
 TEST_CASE("null_term piped to iconv_transcode UTF-8 to UTF-32LE (real iconv)", "[transcoding::iconv_null_term]") {
     // "A" in UTF-32LE is four bytes: 0x41, 0x00, 0x00, 0x00
-    std::array<char, 64>       buf{};
-    auto                       v = views::null_term("A") | iconv_transcode("UTF-8", "UTF-32LE", std::span(buf));
+    auto                       v = views::null_term("A") | iconv_transcode<64>("UTF-8", "UTF-32LE");
     std::vector<unsigned char> result;
     for (char c : v)
         result.push_back(static_cast<unsigned char>(c));

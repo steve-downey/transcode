@@ -27,11 +27,6 @@ const std::string einval_corpus(64, 'A');
 // then returns E2BIG, exercising the recovery loop once per output byte.
 const std::string e2big_corpus(48, 'X');
 
-// Output buffer shared across mock-iconv benchmark iterations.
-// 256 bytes far exceeds any single mock conversion; benchmarks are
-// single-threaded so no data-race concern.
-alignas(64) std::array<char, 256> mock_out_buf;
-
 } // namespace
 
 // ── Chunked whatwg::decode restart overhead ──────────────────────────────────
@@ -105,11 +100,10 @@ TEST_CASE("Mock-iconv EINVAL stress: pairwise staging", "[benchmark][boundary][s
     (Catch::Benchmark::Chronometer meter) {
         iconv_functions       fns{mock_iconv_open, mock_iconv_pairwise, mock_iconv_close};
         std::span<const char> data{einval_corpus.data(), einval_corpus.size()};
-        std::span<char>       out{mock_out_buf};
         record_input("64 × 'A'", data.size());
         measure(meter, [&] {
             return count_elements(
-                iconv_transcode_view<iconv_functions, std::span<const char>>(data, fns, "X", "X", out));
+                iconv_transcode_view<iconv_functions, std::span<const char>, 256>(data, fns, "X", "X"));
         });
     };
 }
@@ -132,11 +126,10 @@ TEST_CASE("Mock-iconv E2BIG stress: buffer exhaustion recovery", "[benchmark][bo
     (Catch::Benchmark::Chronometer meter) {
         iconv_functions       fns{mock_iconv_open, mock_iconv_e2big, mock_iconv_close};
         std::span<const char> data{e2big_corpus.data(), e2big_corpus.size()};
-        std::span<char>       out{mock_out_buf};
         record_input("48 × 'X'", data.size());
         measure(meter, [&] {
             return count_elements(
-                iconv_transcode_view<iconv_functions, std::span<const char>>(data, fns, "X", "X", out));
+                iconv_transcode_view<iconv_functions, std::span<const char>, 256>(data, fns, "X", "X"));
         });
     };
 }

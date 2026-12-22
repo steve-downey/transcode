@@ -131,11 +131,10 @@ TEST_CASE("iconv_transcode_to skips invalid UTF-8 without producing malformed UT
 }
 
 TEST_CASE("eager and lazy lossy iconv conversions agree", "[transcoding::iconv_bulk]") {
-    std::vector<char>                       input{'A', static_cast<char>(0xFF), 'B'};
-    std::array<char, iconv_min_buffer_size> buffer{};
+    std::vector<char> input{'A', static_cast<char>(0xFF), 'B'};
 
     auto        eager     = iconv_transcode_to<std::string>(input, "UTF-8", "UTF-16LE");
-    auto        lazy_view = input | iconv_transcode("UTF-8", "UTF-16LE", std::span(buffer));
+    auto        lazy_view = input | iconv_transcode<iconv_min_buffer_size>("UTF-8", "UTF-16LE");
     std::string lazy;
     for (char byte : lazy_view)
         lazy.push_back(byte);

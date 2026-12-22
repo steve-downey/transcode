@@ -52,9 +52,8 @@ int main() {
 
     // iconv: the id's registered name goes to the platform's iconv.
     const std::text_encoding registered{id};
-    std::array<char, 256>    buffer{};
     std::vector<char>        raw;
-    for (char b : bytes | iconv_transcode(registered.name(), "UTF-32LE", std::span(buffer)))
+    for (char b : bytes | iconv_transcode<256>(registered.name(), "UTF-32LE"))
         raw.push_back(b);
     std::vector<char32_t> from_iconv;
     for (std::size_t i = 0; i + 4 <= raw.size(); i += 4) {

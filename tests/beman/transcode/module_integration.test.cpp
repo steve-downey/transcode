@@ -56,10 +56,9 @@ TEST_CASE("module: make_real_iconv_fns accessible", "[transcoding::module]") {
 
 TEST_CASE("module: iconv_transcode pipe via import", "[transcoding::module]") {
     std::vector<char> utf8{'h', 'i'};
-    std::vector<char> buf(64);
     std::vector<char> result;
 
-    for (char ch : utf8 | iconv_transcode("UTF-8", "UTF-32LE", buf)) {
+    for (char ch : utf8 | iconv_transcode("UTF-8", "UTF-32LE")) {
         result.push_back(ch);
     }
 

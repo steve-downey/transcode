@@ -60,9 +60,8 @@ int main() {
 
     // Test 6: iconv_transcode via module
     std::vector<char> iconv_utf8{'h', 'i'};
-    std::vector<char> buf(64);
     std::vector<char> iconv_result;
-    for (char ch : iconv_utf8 | iconv_transcode("UTF-8", "UTF-32LE", buf)) {
+    for (char ch : iconv_utf8 | iconv_transcode("UTF-8", "UTF-32LE")) {
         iconv_result.push_back(ch);
     }
     if (iconv_result.size() != 8) {

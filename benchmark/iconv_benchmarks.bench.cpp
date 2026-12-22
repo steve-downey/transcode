@@ -139,8 +139,7 @@ TEST_CASE("iconv baselines", "[benchmark][iconv]") {
     BENCHMARK_ADVANCED("iconv_transcode_view: UTF-8 to UTF-32LE English")
     (Catch::Benchmark::Chronometer meter) {
         auto data = corpus_span("en_mars_utf8.txt");
-        measure(meter,
-                [&] { return count_elements(data | iconv_transcode("UTF-8", "UTF-32LE", std::span(out_buf))); });
+        measure(meter, [&] { return count_elements(data | iconv_transcode<sizeof(out_buf)>("UTF-8", "UTF-32LE")); });
     };
 
     describe({.conversion = "Shift_JIS → UTF-8", .library = "iconv", .api = "iconv(3) loop"});
@@ -172,8 +171,7 @@ TEST_CASE("iconv baselines", "[benchmark][iconv]") {
     BENCHMARK_ADVANCED("iconv_transcode_view: Shift-JIS to UTF-8 Japanese")
     (Catch::Benchmark::Chronometer meter) {
         auto data = corpus_span("ja_mars_shiftjis.bin");
-        measure(meter,
-                [&] { return count_elements(data | iconv_transcode("SHIFT_JIS", "UTF-8", std::span(out_buf))); });
+        measure(meter, [&] { return count_elements(data | iconv_transcode<sizeof(out_buf)>("SHIFT_JIS", "UTF-8")); });
     };
 }
 
@@ -253,8 +251,7 @@ TEST_CASE("iconv large corpus", "[benchmark][iconv]") {
     BENCHMARK_ADVANCED("iconv_transcode_view: Shift-JIS → UTF-8, Genji (2.3 MB)")
     (Catch::Benchmark::Chronometer meter) {
         auto data = corpus_span("genji_monogatari_shiftjis.bin");
-        measure(meter,
-                [&] { return count_elements(data | iconv_transcode("SHIFT_JIS", "UTF-8", std::span(out_buf))); });
+        measure(meter, [&] { return count_elements(data | iconv_transcode<sizeof(out_buf)>("SHIFT_JIS", "UTF-8")); });
     };
 
     describe({.conversion = "GB18030 → UTF-8", .library = "iconv", .api = "iconv_transcode_to"});

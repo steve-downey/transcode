@@ -129,8 +129,8 @@ size_t mock_iconv(void* /*cd*/,
 ## 3. Testing Execution Plan
 
 Three steps.  Build the pipeline —
-`auto transcoded = input_bytes | iconv_transcode("UTF-8", "UTF-16", std::span(buffer));`.
+`auto transcoded = input_bytes | iconv_transcode("UTF-8", "UTF-16");`.
 Force `EINVAL` across chunk boundaries by running the test vectors through
 `std::views::chunk` before piping them into the transcode view.  Force `E2BIG`
-with a tiny static buffer in the test loop, which is what shows whether the
+with a tiny buffer, `iconv_transcode<4>`, in the test loop, which is what shows whether the
 iterator drops state between increments.

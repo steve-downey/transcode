@@ -566,8 +566,9 @@ The proposal adds five user-facing adaptor families:
   `d` models `text_decoder` and `e` models `text_encoder`; `decode_or_error(d)` and `encode_or_error(e)` are the report-mode forms.
   `whatwg::decode<C>` is `decode(whatwg::decoder<C>{})`, and `whatwg::transcode<From, To>` is `transcode(whatwg::decoder<From>{}, whatwg::encoder<To>{})`.
 
-- **`iconv_transcode_view` / `iconv_transcode(from, to, buf)`** and **`iconv_transcode_or_error_view` / `iconv_transcode_or_error(from, to, buf)`**:
-  Runtime-selected transcoding through the platform `iconv` implementation, using caller-provided staging storage.
+- **`iconv_transcode_view` / `iconv_transcode<N>(from, to)`** and **`iconv_transcode_or_error_view` / `iconv_transcode_or_error<N>(from, to)`**:
+  Runtime-selected transcoding through the platform `iconv` implementation.
+  Each iterator converts into an output buffer of `N` bytes that it holds itself, so the adaptor allocates nothing and two iterators never share a buffer.
 
 Four eager bulk helpers, each specified as the pipeline it names:
 
@@ -1093,10 +1094,8 @@ if (auto utf8 = whatwg::transcode_string(bytes, "shift_jis", "utf-8")) {
 For encodings outside the WHATWG set, the `iconv` adaptor provides a runtime-selected escape hatch:
 
 ```cpp
-std::array<char, 256> buffer{};
-
 std::vector<char> utf32le = input
-  | iconv_transcode("UTF-8", "UTF-32LE", std::span(buffer))
+  | iconv_transcode("UTF-8", "UTF-32LE")
   | std::ranges::to<std::vector>();
 ```
 
