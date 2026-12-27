@@ -203,8 +203,7 @@ runs it:</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> bench-matrix       <span class="co"># smoke filter per slice (fast)</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> bench-matrix-full  <span class="co"># full [benchmark] filter per slice (slow)</span></span></code></pre></div>
-<p>The matrix runner (<code>infra/scripts/bench-matrix.sh</code>)
-will:</p>
+<p>The matrix runner (<code>scripts/bench-matrix.sh</code>) will:</p>
 <ol type="1">
 <li>Print environment metadata (timestamp, hostname, OS, CPU, compiler
 versions).</li>
@@ -216,7 +215,7 @@ versions).</li>
 </ol>
 <p>You can also invoke the script directly with a custom tag filter:</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">infra/scripts/bench-matrix.sh</span> <span class="st">&quot;[benchmark][utf]&quot;</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">scripts/bench-matrix.sh</span> <span class="st">&quot;[benchmark][utf]&quot;</span></span></code></pre></div>
 <h3 id="matrix-slices">Matrix Slices</h3>
 <table>
 <thead>
@@ -274,6 +273,6 @@ benchmarking.</li>
 pinning frequency with <code>cpupower</code> if precise comparisons
 matter.</li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/benchmarks/RUNNING.md">docs/benchmarks/RUNNING.md</a> at 8ee308558e48.</footer>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/benchmarks/RUNNING.md">docs/benchmarks/RUNNING.md</a> at afb0cf19eea8.</footer>
 </body>
 </html>
