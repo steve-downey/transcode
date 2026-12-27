@@ -81,7 +81,7 @@ else
 	_cmake_top_level?=$(_vcpkg_toolchain)
 	export PROJECT_VCPKG_TOOLCHAIN=$(_local_toolchain)
 	_toolchain:=$(_local_toolchain)
-	_args=-DVCPKG_OVERLAY_TRIPLETS=$(CURDIR)/cmake -DVCPKG_TARGET_TRIPLET=x64-linux-custom
+	_args=-DVCPKG_OVERLAY_TRIPLETS=$(CURDIR)/cmake -DVCPKG_TARGET_TRIPLET=x64-linux-custom -DVCPKG_HOST_TRIPLET=x64-linux-custom
 	# for debugging add 	-DVCPKG_INSTALL_OPTIONS="--debug"
 endif
 
@@ -461,11 +461,11 @@ bench-env: ## Print environment metadata (compiler versions, CPU, OS)
 
 .PHONY: bench-matrix
 bench-matrix: ## Run the full compiler/optimization matrix (skips unavailable slices)
-	infra/scripts/bench-matrix.sh "[smoke]"
+	scripts/bench-matrix.sh "[smoke]"
 
 .PHONY: bench-matrix-full
 bench-matrix-full: ## Run the full compiler/optimization matrix with all benchmarks
-	infra/scripts/bench-matrix.sh "[benchmark]"
+	scripts/bench-matrix.sh "[benchmark]"
 
 # The suites the instruction counts and the runner-stability job measure.
 BENCH_CORE_SUITES ?= smoke utf whatwg pluggable iconv boundary
@@ -669,6 +669,12 @@ clean-testinstall:
 clean: clean-testinstall
 
 realclean: clean-testinstall
+
+COPIER_REF ?= copier-extended
+
+.PHONY: copier-update
+copier-update: ## Merge template changes into this project with copier
+	uvx copier update --trust --vcs-ref=$(COPIER_REF)
 
 ifeq ($(UV),)
 define install_uv_cmd

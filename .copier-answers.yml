@@ -1,14 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Standard answers and internal state managed by Copier
-_commit: v2.4.0-26-gdab6527
-_src_path: git+file:///home/sdowney/src/steve-downey/exemplar/copier/
+# _src_path is pinned to the fork carrying the extended template, so that
+# 'copier update' works even when the project was copied from a local checkout.
+# Update with 'make copier-update': the template lives on the copier-extended
+# branch, not in a tag or on the default branch.
+_commit: v2.4.1-89-g1b2a709
+_src_path: https://github.com/steve-downey/exemplar.git
+ci_tests_cron: 11 9 * * 1
 description: Transcoding Views and Ranges
 maintainer: steve-downey
 minimum_cpp_build_version: '20'
+owner: bemanproject
 paper: PnnnnRr
+pre_commit_update_cron: 29 12 * * 4
 project_name: transcode
 unit_test_library: catch2
-# Hidden variables manually tracked because 'when: false' omits them from _copier_answers
-generating_exemplar: false
-owner: "bemanproject"
-ci_tests_cron: "11 9 * * 1"
-pre_commit_update_cron: "29 12 * * 4"

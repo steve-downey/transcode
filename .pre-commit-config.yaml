@@ -96,6 +96,11 @@ repos:
   #   hooks:
   #   - id: beman-tidy
 
+  - repo: https://github.com/ptsouchlos/embd-pre-commit
+    rev: v0.5.0
+    hooks:
+      - id: embd-status
+
 # papers/wg21/ and papers/wg21org/ are vendored publishing frameworks; keep
 # them pristine (no autoformatting/linting) so upstream updates stay clean.
 exclude: 'template/|copier/|infra/|port/|papers/wg21/|papers/wg21org/'
