@@ -66,7 +66,7 @@ make bench-matrix       # smoke filter per slice (fast)
 make bench-matrix-full  # full [benchmark] filter per slice (slow)
 ```
 
-The matrix runner (`infra/scripts/bench-matrix.sh`) will:
+The matrix runner (`scripts/bench-matrix.sh`) will:
 
 1. Print environment metadata (timestamp, hostname, OS, CPU, compiler versions).
 2. Attempt each slice in order: GCC -O3, GCC -O3 -flto, Clang -O3 -flto.
@@ -76,7 +76,7 @@ The matrix runner (`infra/scripts/bench-matrix.sh`) will:
 You can also invoke the script directly with a custom tag filter:
 
 ```bash
-infra/scripts/bench-matrix.sh "[benchmark][utf]"
+scripts/bench-matrix.sh "[benchmark][utf]"
 ```
 
 ### Matrix Slices

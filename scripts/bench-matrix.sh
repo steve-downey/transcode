@@ -7,7 +7,7 @@
 # before results, and skips unavailable slices cleanly.
 #
 # Usage:
-#   infra/scripts/bench-matrix.sh [TAG_FILTER]
+#   scripts/bench-matrix.sh [TAG_FILTER]
 #
 # TAG_FILTER defaults to "[smoke]".  Pass "[benchmark]" for the full run.
 
@@ -15,7 +15,7 @@ set -euo pipefail
 
 TAG_FILTER="${1:-[smoke]}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 TIMESTAMP="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
 # ---------------------------------------------------------------------------

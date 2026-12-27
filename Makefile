@@ -461,11 +461,11 @@ bench-env: ## Print environment metadata (compiler versions, CPU, OS)
 
 .PHONY: bench-matrix
 bench-matrix: ## Run the full compiler/optimization matrix (skips unavailable slices)
-	infra/scripts/bench-matrix.sh "[smoke]"
+	scripts/bench-matrix.sh "[smoke]"
 
 .PHONY: bench-matrix-full
 bench-matrix-full: ## Run the full compiler/optimization matrix with all benchmarks
-	infra/scripts/bench-matrix.sh "[benchmark]"
+	scripts/bench-matrix.sh "[benchmark]"
 
 # The suites the instruction counts and the runner-stability job measure.
 BENCH_CORE_SUITES ?= smoke utf whatwg pluggable iconv boundary

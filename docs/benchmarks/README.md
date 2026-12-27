@@ -31,7 +31,7 @@ The benchmark infrastructure comprises:
 | `data/benchmarks/` | Large downloaded corpus files (full-scale) |
 | `data/benchmarks/results/` | Generated XML results and reports |
 | `tools/process_benchmark_results.py` | Post-processing: XML + sidecar → Markdown, HTML, SVG, Vega-Lite |
-| `infra/scripts/bench-matrix.sh` | Multi-toolchain matrix runner |
+| `scripts/bench-matrix.sh` | Multi-toolchain matrix runner |
 | `docs/benchmarks/RUNNING.md` | How to run each benchmark suite |
 
 ---
