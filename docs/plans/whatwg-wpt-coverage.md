@@ -140,3 +140,27 @@ cases and ranges, even when a source file contains additional tests.
    Stage intended outputs, regenerate and require no unstaged differences
    in generated files. Confirm the new headers participate in formatting.
    Run the shared checks above and report the inventory before review.
+
+## Step 2. GB18030 and GBK ranges
+
+Work on `wpt-02-gb-ranges`. Extend `wpt_gb18030.test.cpp`. Keep the
+existing replacement checks and run the new range vectors through both
+`whatwg::decode` and `whatwg::decode_or_error` for both labels. Include
+the source ID, label and bytes in Catch2 diagnostics.
+
+1. Start with `84 31 A4 37` (39417). Require exactly one successful value
+   equal to U+FFFD. The current implementation reports an error. Contrast
+   `84 31 A5 30` (39420), which produces U+FFFD in replacement mode and an
+   error in reporting mode. Assert success before reading a value.
+2. Fix the distinction in `detail/gb18030.hpp`. Represent a missing range
+   result separately from every valid scalar. Check all callers and direct
+   helper tests. Preserve the special pointer 7457 and the range gaps.
+3. Activate the rest of the imported version and range cases, including
+   four-byte boundaries and the invalid fourth byte in `FE 39 FE 40`.
+   Expect U+FFFD, U+0039, U+FA0C there. For each WPT fatal failure require
+   an error somewhere in the reporting view. For every WPT fatal success
+   require all values and exact text. A fatal browser decoder stops at the
+   first error, whereas the view can continue.
+4. Run the GBK pointer controls for GBK using the generated expected code
+   points. Record the number of cases per label. Keep independent expected
+   results even when both decoders use the same helper.
