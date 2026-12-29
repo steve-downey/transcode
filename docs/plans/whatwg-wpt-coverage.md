@@ -219,3 +219,33 @@ Run one red/green cycle per item. Follow existing public view tests under
    checks. Replace the JIS0212-only success expectation with rejection
    for entries without a legal mapping, respecting special mappings.
    Run the reverse-index and roundtrip suites as well as the new WPT cases.
+
+## Step 5. ISO-2022-JP encoder and final audit
+
+Work on `wpt-05-iso-2022-jp`. Use the stateful encoding group. Run one
+cycle per item against `detail/iso2022jp.hpp`. Keep the existing decoder
+suite running. Use independent expected bytes, including the final flush.
+
+1. Start with U+FF61 giving 1B 24 42 21 23 1B 28 42. Exercise all 63
+   Katakana mappings with the WPT index. Require U+2212 to give
+   1B 24 42 21 5D 1B 28 42. Include the Greek control case U+0393.
+2. Run the mixed WPT basics string. In Roman state ordinary ASCII such
+   as s stays Roman. Backslash and tilde require returning to ASCII.
+   Check the exact placement and number of escape sequences.
+3. Enable the SO, SI and ESC cases (U+000E, U+000F and U+001B), first
+   from ASCII, then with the Roman, Katakana and JIS0208 prefixes. Each
+   prohibited input must produce an error. Verify recovery on the final x.
+   Test literal U+FFFD separately under the same prefixes.
+4. Use `encode_or_error` for the ordered error events. In replacement mode
+   assert the library's question mark policy and its return to ASCII on
+   error. Do not compare a browser character reference directly with a
+   question mark. Account for the library's earlier return from Roman
+   when testing the suffix. Verify flush emits a single reset if needed
+   and a second flush emits nothing.
+5. Count active cases per group against the step 1 inventory. Fail the
+   audit on missing or multiply assigned source IDs. Check the actual
+   assertions run through CTest, including cases that previously passed.
+   Run a clean generation, `make test`, `make check`, `make lint` and
+   `make wording-check`. Inspect the cumulative diff against origin/main.
+   Update #200 with results, browser-specific limitations and outstanding
+   local-only regressions. Wait for fresh checks after this step merges.
