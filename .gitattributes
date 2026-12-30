@@ -4,3 +4,4 @@ copier/** linguist-vendored
 *.bib -linguist-detectable
 *.tex -linguist-detectable
 papers/* linguist-documentation
+docs/wpt/**/*.html binary

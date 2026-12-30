@@ -596,7 +596,8 @@ def test_legacy_import() -> None:
     assert dec["sjis_single"][0].data == b"\x80"
     enc = encode_groups()
     assert [(r.text, r.data) for r in enc["euc_jp"]] == [
-        ("\u2212", b"\xa1\xdd"), ("\u02d8", None)
+        ("\u2212", b"\xa1\xdd"),
+        ("\u02d8", None),
     ]
 
 
@@ -606,3 +607,36 @@ def test_legacy_import_rejects_missing_assertion() -> None:
 
     with pytest.raises(ValueError):
         html_cases(b"<span>\xb01</span>", "")
+
+
+def test_selected_groups(tmp_path: Path) -> None:
+    import re
+
+    from wpt_legacy import decode_groups, encode_groups, render_legacy
+
+    counts = {name: len(rows) for name, rows in decode_groups().items()}
+    assert counts == {
+        "gb_ranges": 27,
+        "gbk_index": 82,
+        "jis0212": 4,
+        "shift_jis_replacement": 1,
+        "shift_jis_sticky": 2,
+        "big5_replacement": 5,
+        "big5_sticky": 2,
+        "euc_kr_replacement": 3,
+        "euc_kr_sticky": 2,
+        "euc_jp": 11,
+        "euc_kr": 8,
+        "big5": 8,
+        "sjis_single": 1,
+    }
+    assert {name: len(rows) for name, rows in encode_groups().items()} == {
+        "euc_jp": 2,
+        "shift_jis": 2,
+        "iso_2022_jp": 64,
+        "iso_href": 12,
+    }
+    header = tmp_path / "test.hpp"
+    render_legacy(header)
+    ids = re.findall(r'"((?:decode|encode)/[^"]+)"', header.read_text())
+    assert len(set(ids)) == len(ids) == 236
