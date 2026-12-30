@@ -95,16 +95,16 @@ def _format_row(values: list[int], byte_start: int) -> str:
     return f"    {entries},  // {byte_start:02X}–{byte_end:02X}"
 
 
-def render_hpp(name: str, table: list[int]) -> str:
+def render_hpp(name: str, table: list[int], *, first: int = 0x80) -> str:
     """Render a C++ header file for the given codec table."""
     guard = codec_to_guard(name)
     ident = codec_to_identifier(name)
     index_file = f"index-{name}.txt"
 
     rows: list[str] = []
-    for i in range(0, 128, 8):
+    for i in range(0, len(table), 8):
         chunk = table[i : i + 8]
-        byte_start = 0x80 + i
+        byte_start = first + i
         rows.append(_format_row(chunk, byte_start))
 
     # Fix trailing comma on last row
@@ -124,7 +124,7 @@ def render_hpp(name: str, table: list[int]) -> str:
 
 namespace beman::transcoding::detail::tables {{
 
-inline constexpr char32_t {ident}[128] = {{
+inline constexpr char32_t {ident}[{len(table)}] = {{
 {array_body}
 }};
 
@@ -170,6 +170,29 @@ def generate_single_byte(
         clang_format_file(hpp_path)
 
     print(f"  generated: {ident}.bin + {ident}.hpp")
+
+
+def generate_katakana(in_dir: Path, out_dir: Path, run_clang_format: bool) -> None:
+    """Generate the ISO-2022-JP encoder mapping for U+FF61 through U+FF9F."""
+    name = "iso-2022-jp-katakana"
+    source = in_dir / f"index-{name}.txt"
+    if not source.exists():
+        print(f"  WARNING: {source} not found, skipping")
+        return
+    table = []
+    for line in source.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            pointer, cp, *_ = line.split()
+            if int(pointer) != len(table):
+                raise ValueError("Katakana index pointers must be consecutive")
+            table.append(int(cp, 16))
+    if len(table) != 63:
+        raise ValueError("Expected 63 Katakana mappings")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    header = out_dir / f"{codec_to_identifier(name)}.hpp"
+    header.write_text(render_hpp(name, table, first=0xFF61), encoding="utf-8")
+    if run_clang_format:
+        clang_format_file(header)
 
 
 def parse_gbk_index(path: Path) -> list[int]:
@@ -771,6 +794,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Generating EUC-JP JIS X 0212 table from {in_dir}/ → {include_tables_dir}/")
     generate_euc_jp_jis0212(in_dir, include_tables_dir, run_clang_format=run_cf)
+    generate_katakana(in_dir, include_tables_dir, run_clang_format=run_cf)
 
     print(f"Generating EUC-KR table from {in_dir}/ → {include_tables_dir}/")
     generate_euc_kr(in_dir, include_tables_dir, run_clang_format=run_cf)
@@ -778,7 +802,7 @@ def main(argv: list[str] | None = None) -> int:
     n = len(SINGLE_BYTE_INDEXES)
     print(
         f"Done. {n} single-byte + GBK + GB18030 ranges"
-        " + Big5 + Shift_JIS + EUC-JP JIS X 0212 + EUC-KR."
+        " + Big5 + Shift_JIS + EUC-JP JIS X 0212 + ISO-2022-JP Katakana + EUC-KR."
     )
     return 0
 
