@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <beman/transcode/whatwg/decode_view.hpp>
+#include <beman/transcode/whatwg/encode_view.hpp>
+#include <algorithm>
 #include <tests/beman/transcode/wpt_legacy_vectors.hpp>
 #include <catch2/catch_all.hpp>
 #include <iterator>
@@ -104,4 +106,33 @@ TEST_CASE("WPT Shift_JIS recovery on a single pass", "[wpt::legacy]") {
     REQUIRE(++it != decoded.end());
     CHECK(*it == std::unexpected(web::error::truncated_sequence));
     CHECK(++it == decoded.end());
+}
+
+namespace {
+template <encoding C>
+void check_encode(const wpt::LegacyEncode& row) {
+    INFO(row.id);
+    std::vector<int> reported;
+    for (auto item : row.input | web::encode_or_error<C>) {
+        if (!item)
+            CHECK(item.error() == web::error::unmapped_codepoint);
+        reported.push_back(item ? static_cast<unsigned char>(*item) : -1);
+    }
+    CHECK(reported == row.expected);
+    std::vector<int> bytes;
+    for (auto byte : row.input | web::encode<C>)
+        bytes.push_back(static_cast<unsigned char>(byte));
+    auto expected = row.expected;
+    std::ranges::replace(expected, -1, static_cast<int>('?'));
+    CHECK(bytes == expected);
+}
+} // namespace
+
+TEST_CASE("WPT Shift_JIS and EUC-JP mappings", "[wpt::legacy]") {
+    for (const auto& row : wpt::decode_sjis_single)
+        check_decode<encoding::shift_jis>(row);
+    for (const auto& row : wpt::encode_shift_jis)
+        check_encode<encoding::shift_jis>(row);
+    for (const auto& row : wpt::encode_euc_jp)
+        check_encode<encoding::euc_jp>(row);
 }
