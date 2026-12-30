@@ -55,12 +55,19 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end) {
     if (lead < 0x80)
         return {static_cast<char32_t>(lead), {}, false};
 
+    // An ASCII byte can never be a trail. Leave it for the next call.
+    const auto read_trail = [&current] {
+        auto byte = static_cast<unsigned char>(*current);
+        if (byte >= 0x80)
+            ++current;
+        return byte;
+    };
+
     // SS2 prefix: half-width katakana
     if (lead == 0x8E) {
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto byte2 = static_cast<unsigned char>(*current);
-        ++current;
+        auto byte2 = read_trail();
         if (byte2 < 0xA1 || byte2 > 0xDF)
             return {{}, whatwg::error::invalid_byte, true};
         return {static_cast<char32_t>(0xFF61 + (byte2 - 0xA1)), {}, false};
@@ -70,14 +77,12 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end) {
     if (lead == 0x8F) {
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto b1 = static_cast<unsigned char>(*current);
-        ++current;
+        auto b1 = read_trail();
         if (b1 < 0xA1 || b1 > 0xFE)
             return {{}, whatwg::error::invalid_byte, true};
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto b2 = static_cast<unsigned char>(*current);
-        ++current;
+        auto b2 = read_trail();
         if (b2 < 0xA1 || b2 > 0xFE)
             return {{}, whatwg::error::invalid_byte, true};
         int      pointer = ((b1 - 0xA1) * 94) + (b2 - 0xA1);
@@ -91,8 +96,7 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end) {
     if (lead >= 0xA1 && lead <= 0xFE) {
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto trail = static_cast<unsigned char>(*current);
-        ++current;
+        auto trail = read_trail();
         if (trail < 0xA1 || trail > 0xFE)
             return {{}, whatwg::error::invalid_byte, true};
         int      pointer = ((lead - 0xA1) * 94) + (trail - 0xA1);

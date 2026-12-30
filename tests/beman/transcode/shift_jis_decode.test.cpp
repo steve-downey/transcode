@@ -100,20 +100,22 @@ TEST_CASE("shift_jis decode invalid lead byte 0xA0 -> U+FFFD", "[transcoding::sh
     CHECK(result[0] == U'\xFFFD');
 }
 
-TEST_CASE("shift_jis decode invalid trail byte 0x81 0x3F -> U+FFFD", "[transcoding::shift_jis]") {
+TEST_CASE("shift_jis decode invalid trail byte 0x81 0x3F preserves ASCII", "[transcoding::shift_jis]") {
     // Trail byte 0x3F < 0x40: invalid trail byte -> U+FFFD
     std::vector<char> bytes{'\x81', '\x3F'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::shift_jis>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\x3F');
 }
 
-TEST_CASE("shift_jis decode invalid trail byte 0x81 0x7F -> U+FFFD", "[transcoding::shift_jis]") {
+TEST_CASE("shift_jis decode invalid trail byte 0x81 0x7F preserves ASCII", "[transcoding::shift_jis]") {
     // Trail byte 0x7F is excluded -> U+FFFD
     std::vector<char> bytes{'\x81', '\x7F'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::shift_jis>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\x7F');
 }
 
 TEST_CASE("shift_jis decode truncated lead byte 0x81 -> U+FFFD", "[transcoding::shift_jis]") {
@@ -200,7 +202,8 @@ TEST_CASE("shift_jis or_error: truncated sequence yields error", "[transcoding::
 TEST_CASE("shift_jis or_error: invalid trail byte yields error", "[transcoding::shift_jis_or_error]") {
     std::vector<char> bytes{'\x81', '\x7F'};
     auto              result = collect_or_error(bytes | whatwg::decode_or_error<whatwg::encoding::shift_jis>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(!result[0].has_value());
     CHECK(result[0].error() == whatwg::error::invalid_byte);
+    CHECK(result[1] == U'\x7F');
 }
