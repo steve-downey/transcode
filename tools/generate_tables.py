@@ -179,7 +179,7 @@ def generate_katakana(in_dir: Path, out_dir: Path, run_clang_format: bool) -> No
     if not source.exists():
         print(f"  WARNING: {source} not found, skipping")
         return
-    table = []
+    table: list[int] = []
     for line in source.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
             pointer, cp, *_ = line.split()
