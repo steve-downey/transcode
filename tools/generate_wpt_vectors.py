@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from wpt_legacy import render_legacy
+
 WPT_DIR = Path("docs/wpt")
 TEST_DIR = Path("tests/beman/transcode")
 
@@ -1014,6 +1016,7 @@ def render_encoder_surrogates_vectors_hpp(
 
 
 def main() -> int:
+    render_legacy(TEST_DIR / "wpt_legacy_vectors.hpp")
     gb18030_content = GB18030_JS.read_text()
     gb18030_vectors = parse_gb18030_decode_vectors(gb18030_content)
     print(f"Parsed {len(gb18030_vectors)} GB18030 decode vectors")
@@ -1100,6 +1103,7 @@ def main() -> int:
 
     if run_cf:
         for hpp in [
+            TEST_DIR / "wpt_legacy_vectors.hpp",
             TEST_DIR / "wpt_gb18030_vectors.hpp",
             TEST_DIR / "wpt_utf8_vectors.hpp",
             TEST_DIR / "wpt_iso2022jp_vectors.hpp",
