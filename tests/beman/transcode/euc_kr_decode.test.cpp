@@ -79,31 +79,31 @@ TEST_CASE("euc_kr decode invalid lead byte 0xFF -> U+FFFD", "[transcoding::euc_k
     CHECK(result[0] == U'\xFFFD');
 }
 
-TEST_CASE("euc_kr decode trail byte 0x7F -> U+FFFD", "[transcoding::euc_kr]") {
+TEST_CASE("euc_kr decode trail byte 0x7F preserves ASCII", "[transcoding::euc_kr]") {
     // WHATWG admits 0x7F as a trail byte, but index euc-kr maps no pointer
     // with that trail, so the result is the same as an invalid byte.
     std::vector<char> bytes{'\x81', '\x7F'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::euc_kr>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\x7F');
 }
 
-TEST_CASE("euc_kr decode invalid trail byte 0x40 -> U+FFFD", "[transcoding::euc_kr]") {
+TEST_CASE("euc_kr decode invalid trail byte 0x40 preserves ASCII", "[transcoding::euc_kr]") {
     // trail must be >= 0x41
     std::vector<char> bytes{'\x81', '\x40'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::euc_kr>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\x40');
 }
 
-TEST_CASE("euc_kr decode unmapped pointer (pointer 26): 0x81 0x5B -> U+FFFD", "[transcoding::euc_kr]") {
-    // pointer = (0x81-0x81)*190 + (0x5B-0x41) = 20 -> unmapped (table[20]==0 but actually..
-    // trail=0x5B: pointer = 0x5B - 0x41 = 26
-    // pointer = 0*190 + 26 = 26, euc_kr[26] == 0 -> U+FFFD
+TEST_CASE("euc_kr decode unmapped pointer (pointer 26): 0x81 0x5B preserves ASCII", "[transcoding::euc_kr]") {
     std::vector<char> bytes{'\x81', '\x5B'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::euc_kr>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\x5B');
 }
 
 TEST_CASE("euc_kr decode truncated sequence: lone lead 0x81 -> U+FFFD", "[transcoding::euc_kr]") {
@@ -189,7 +189,8 @@ TEST_CASE("euc_kr or_error: truncated sequence yields error", "[transcoding::euc
 TEST_CASE("euc_kr or_error: invalid trail byte yields error", "[transcoding::euc_kr_or_error]") {
     std::vector<char> bytes{'\x81', '\x7F'};
     auto              result = collect_or_error(bytes | whatwg::decode_or_error<whatwg::encoding::euc_kr>);
-    REQUIRE(result.size() == 1);
+    REQUIRE(result.size() == 2);
     CHECK(!result[0].has_value());
     CHECK(result[0].error() == whatwg::error::invalid_byte);
+    CHECK(result[1] == U'\x7F');
 }

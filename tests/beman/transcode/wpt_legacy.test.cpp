@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+#include <beman/transcode/whatwg/decode_view.hpp>
+#include <tests/beman/transcode/wpt_legacy_vectors.hpp>
+#include <catch2/catch_all.hpp>
+#include <iterator>
+#include <sstream>
+#include <expected>
+#include <ranges>
+
+namespace wpt = beman::transcoding::tests::wpt;
+
+TEST_CASE("WPT legacy multibyte fixture inventory", "[wpt::legacy]") {
+    REQUIRE(std::size(wpt::decode_gb_ranges) == 27);
+    CHECK(std::size(wpt::decode_gbk_index) == 82);
+    CHECK(std::size(wpt::decode_jis0212) == 4);
+    CHECK(std::size(wpt::decode_shift_jis_replacement) == 1);
+    CHECK(std::size(wpt::decode_shift_jis_sticky) == 2);
+    CHECK(std::size(wpt::decode_big5_replacement) == 5);
+    CHECK(std::size(wpt::decode_big5_sticky) == 2);
+    CHECK(std::size(wpt::decode_euc_kr_replacement) == 3);
+    CHECK(std::size(wpt::decode_euc_kr_sticky) == 2);
+    CHECK(std::size(wpt::decode_euc_jp) == 11);
+    CHECK(std::size(wpt::decode_euc_kr) == 8);
+    CHECK(std::size(wpt::decode_big5) == 8);
+    CHECK(std::size(wpt::decode_sjis_single) == 1);
+    CHECK(std::size(wpt::encode_euc_jp) == 2);
+    CHECK(std::size(wpt::encode_shift_jis) == 2);
+    CHECK(std::size(wpt::encode_iso_2022_jp) == 64);
+    CHECK(std::size(wpt::encode_iso_href) == 12);
+    CHECK(wpt::decode_gb_ranges[1].expected == wpt::decode_gb_ranges[4].expected);
+    CHECK(wpt::decode_gb_ranges[1].fatal == false);
+    CHECK(wpt::decode_gb_ranges[4].fatal == true);
+    CHECK_FALSE(wpt::decode_sjis_single[0].fatal.has_value());
+}
+
+namespace web = beman::transcoding::whatwg;
+using web::encoding;
+
+namespace {
+template <encoding C>
+void check_decode(const wpt::LegacyDecode& row) {
+    INFO(row.id);
+    CAPTURE(row.input);
+    std::vector<char32_t> text;
+    for (auto cp : row.input | web::decode<C>)
+        text.push_back(cp);
+    CHECK(text == row.expected);
+
+    text.clear();
+    bool failed = false;
+    for (auto cp : row.input | web::decode_or_error<C>) {
+        failed |= !cp.has_value();
+        text.push_back(cp.value_or(U'\uFFFD'));
+    }
+    CHECK(text == row.expected);
+    if (row.fatal.has_value())
+        CHECK(failed == *row.fatal);
+}
+} // namespace
+
+TEST_CASE("WPT GB18030 and GBK version and ranges", "[wpt::legacy]") {
+    for (const auto& row : wpt::decode_gb_ranges) {
+        check_decode<encoding::gb18030>(row);
+        check_decode<encoding::gbk>(row);
+    }
+    for (const auto& row : wpt::decode_gbk_index)
+        check_decode<encoding::gbk>(row);
+}
+
+TEST_CASE("WPT legacy decoder ASCII recovery", "[wpt::legacy]") {
+    for (const auto& row : wpt::decode_shift_jis_replacement)
+        check_decode<encoding::shift_jis>(row);
+    for (const auto& row : wpt::decode_shift_jis_sticky)
+        check_decode<encoding::shift_jis>(row);
+    for (const auto& row : wpt::decode_euc_kr_replacement)
+        check_decode<encoding::euc_kr>(row);
+    for (const auto& row : wpt::decode_euc_kr_sticky)
+        check_decode<encoding::euc_kr>(row);
+    for (const auto& row : wpt::decode_euc_kr)
+        check_decode<encoding::euc_kr>(row);
+    for (const auto& row : wpt::decode_euc_jp)
+        check_decode<encoding::euc_jp>(row);
+    for (const auto& row : wpt::decode_jis0212)
+        check_decode<encoding::euc_jp>(row);
+    for (const auto& row : wpt::decode_big5_replacement)
+        check_decode<encoding::big5>(row);
+    for (const auto& row : wpt::decode_big5_sticky)
+        check_decode<encoding::big5>(row);
+    for (const auto& row : wpt::decode_big5)
+        check_decode<encoding::big5>(row);
+}
+
+TEST_CASE("WPT Shift_JIS recovery on a single pass", "[wpt::legacy]") {
+    const auto&        bytes = wpt::decode_shift_jis_sticky[1].input;
+    std::istringstream stream(std::string(bytes.begin(), bytes.end()));
+    auto input   = std::ranges::subrange(std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{});
+    auto decoded = input | web::decode_or_error<encoding::shift_jis>;
+    auto it      = decoded.begin();
+    REQUIRE(it != decoded.end());
+    CHECK(*it == std::unexpected(web::error::invalid_byte));
+    REQUIRE(++it != decoded.end());
+    CHECK(*it == U':');
+    REQUIRE(++it != decoded.end());
+    CHECK(*it == std::unexpected(web::error::truncated_sequence));
+    CHECK(++it == decoded.end());
+}

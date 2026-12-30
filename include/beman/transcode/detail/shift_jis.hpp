@@ -71,19 +71,17 @@ constexpr shift_jis_decode_result shift_jis_decode_one(I& current, S end) {
     if (current == end)
         return {{}, whatwg::error::truncated_sequence, true};
 
-    auto trail = static_cast<unsigned char>(*current);
-    ++current;
+    auto     trail = static_cast<unsigned char>(*current);
+    char32_t cp{};
+    if ((trail >= 0x40 && trail <= 0x7E) || (trail >= 0x80 && trail <= 0xFC)) {
+        int lead_offset  = (lead <= 0x9F) ? lead - 0x81 : lead - 0xC1;
+        int trail_offset = (trail < 0x7F) ? trail - 0x40 : trail - 0x41;
+        cp               = tables::shift_jis[(lead_offset * 188) + trail_offset];
+    }
 
-    // Valid trail ranges: 0x40-0x7E and 0x80-0xFC (0x7F excluded)
-    bool valid_trail = (trail >= 0x40 && trail <= 0x7E) || (trail >= 0x80 && trail <= 0xFC);
-    if (!valid_trail)
-        return {{}, whatwg::error::invalid_byte, true};
-
-    int lead_offset  = (lead <= 0x9F) ? lead - 0x81 : lead - 0xC1;
-    int trail_offset = (trail < 0x7F) ? trail - 0x40 : trail - 0x41;
-    int pointer      = (lead_offset * 188) + trail_offset;
-
-    char32_t cp = tables::shift_jis[pointer];
+    // Leave an ASCII byte for the next call if the pair has no mapping.
+    if (cp != 0 || trail >= 0x80)
+        ++current;
     if (cp == 0)
         return {{}, whatwg::error::invalid_byte, true};
 
