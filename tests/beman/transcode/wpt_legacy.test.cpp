@@ -4,6 +4,9 @@
 #include <tests/beman/transcode/wpt_legacy_vectors.hpp>
 #include <catch2/catch_all.hpp>
 #include <iterator>
+#include <sstream>
+#include <expected>
+#include <ranges>
 
 namespace wpt = beman::transcoding::tests::wpt;
 
@@ -63,4 +66,42 @@ TEST_CASE("WPT GB18030 and GBK version and ranges", "[wpt::legacy]") {
     }
     for (const auto& row : wpt::decode_gbk_index)
         check_decode<encoding::gbk>(row);
+}
+
+TEST_CASE("WPT legacy decoder ASCII recovery", "[wpt::legacy]") {
+    for (const auto& row : wpt::decode_shift_jis_replacement)
+        check_decode<encoding::shift_jis>(row);
+    for (const auto& row : wpt::decode_shift_jis_sticky)
+        check_decode<encoding::shift_jis>(row);
+    for (const auto& row : wpt::decode_euc_kr_replacement)
+        check_decode<encoding::euc_kr>(row);
+    for (const auto& row : wpt::decode_euc_kr_sticky)
+        check_decode<encoding::euc_kr>(row);
+    for (const auto& row : wpt::decode_euc_kr)
+        check_decode<encoding::euc_kr>(row);
+    for (const auto& row : wpt::decode_euc_jp)
+        check_decode<encoding::euc_jp>(row);
+    for (const auto& row : wpt::decode_jis0212)
+        check_decode<encoding::euc_jp>(row);
+    for (const auto& row : wpt::decode_big5_replacement)
+        check_decode<encoding::big5>(row);
+    for (const auto& row : wpt::decode_big5_sticky)
+        check_decode<encoding::big5>(row);
+    for (const auto& row : wpt::decode_big5)
+        check_decode<encoding::big5>(row);
+}
+
+TEST_CASE("WPT Shift_JIS recovery on a single pass", "[wpt::legacy]") {
+    const auto&        bytes = wpt::decode_shift_jis_sticky[1].input;
+    std::istringstream stream(std::string(bytes.begin(), bytes.end()));
+    auto input   = std::ranges::subrange(std::istreambuf_iterator<char>{stream}, std::istreambuf_iterator<char>{});
+    auto decoded = input | web::decode_or_error<encoding::shift_jis>;
+    auto it      = decoded.begin();
+    REQUIRE(it != decoded.end());
+    CHECK(*it == std::unexpected(web::error::invalid_byte));
+    REQUIRE(++it != decoded.end());
+    CHECK(*it == U':');
+    REQUIRE(++it != decoded.end());
+    CHECK(*it == std::unexpected(web::error::truncated_sequence));
+    CHECK(++it == decoded.end());
 }
