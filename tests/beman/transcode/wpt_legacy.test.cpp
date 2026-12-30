@@ -152,7 +152,8 @@ TEST_CASE("WPT ISO-2022-JP mappings and control errors", "[wpt::legacy]") {
         auto                   replacement = row.expected;
         const std::vector<int> reset{0x1B, 0x28, 0x42};
         if (row.input.front() == 0x203E) {
-            REQUIRE(std::ranges::ends_with(replacement, reset));
+            REQUIRE(replacement.size() >= reset.size());
+            REQUIRE(std::equal(reset.rbegin(), reset.rend(), replacement.rbegin()));
             replacement.resize(replacement.size() - reset.size());
             replacement.insert(std::ranges::find(replacement, -1), reset.begin(), reset.end());
         }
