@@ -35,7 +35,7 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end);
 // ASCII (cp < 0x80) outputs 1 byte. U+00A5 maps to 0x5C; U+203E to 0x7E.
 // U+FF61-U+FF9F (half-width katakana) encode as 0x8E + 1 byte.
 // JIS X 0208 codepoints encode as 2 bytes (0xA1-0xFE range).
-// JIS X 0212 codepoints encode as 3 bytes (0x8F + 0xA1-0xFE + 0xA1-0xFE).
+// JIS X 0212 is used only for decoding.
 // Returns is_error=true if the codepoint is not representable in EUC-JP.
 constexpr encode_result euc_jp_encode_one(char32_t cp);
 
@@ -142,6 +142,9 @@ constexpr encode_result euc_jp_encode_one(char32_t cp) {
         return r;
     }
 
+    if (cp == 0x2212)
+        cp = 0xFF0D;
+
     // WHATWG: the index pointer for the code point in index jis0208.  Every
     // code point's first pointer there is below 8836, so the IBM extension
     // rows that only Shift_JIS can address never come up.
@@ -150,16 +153,6 @@ constexpr encode_result euc_jp_encode_one(char32_t cp) {
         r.bytes[0] = static_cast<unsigned char>((pointer / 94) + 0xA1);
         r.bytes[1] = static_cast<unsigned char>((pointer % 94) + 0xA1);
         r.count    = 2;
-        return r;
-    }
-
-    // Then index jis0212, as a three-byte sequence behind SS3.
-    if (int pointer = reverse_index_for<tables::euc_jp_jis0212>.find(cp); pointer >= 0) {
-        encode_result r{};
-        r.bytes[0] = 0x8F;
-        r.bytes[1] = static_cast<unsigned char>((pointer / 94) + 0xA1);
-        r.bytes[2] = static_cast<unsigned char>((pointer % 94) + 0xA1);
-        r.count    = 3;
         return r;
     }
 

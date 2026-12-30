@@ -84,12 +84,11 @@ TEST_CASE("shift_jis decode multibyte 0x88 0xEA -> U+4E00", "[transcoding::shift
     CHECK(result[0] == U'\x4E00');
 }
 
-TEST_CASE("shift_jis decode invalid lead byte 0x80 -> U+FFFD", "[transcoding::shift_jis]") {
-    // 0x80 is not ASCII, not katakana, not a valid lead byte -> U+FFFD
+TEST_CASE("shift_jis decode 0x80 -> U+0080", "[transcoding::shift_jis]") {
     std::vector<char> bytes{'\x80'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::shift_jis>);
     REQUIRE(result.size() == 1);
-    CHECK(result[0] == U'\xFFFD');
+    CHECK(result[0] == U'\x0080');
 }
 
 TEST_CASE("shift_jis decode invalid lead byte 0xA0 -> U+FFFD", "[transcoding::shift_jis]") {
@@ -183,8 +182,8 @@ TEST_CASE("shift_jis or_error: valid multibyte 0x81 0x40 -> U+3000", "[transcodi
     CHECK(result[0].value() == U'\x3000');
 }
 
-TEST_CASE("shift_jis or_error: invalid lead byte 0x80 yields error", "[transcoding::shift_jis_or_error]") {
-    std::vector<char> bytes{'\x80'};
+TEST_CASE("shift_jis or_error: invalid lead byte 0xA0 yields error", "[transcoding::shift_jis_or_error]") {
+    std::vector<char> bytes{'\xA0'};
     auto              result = collect_or_error(bytes | whatwg::decode_or_error<whatwg::encoding::shift_jis>);
     REQUIRE(result.size() == 1);
     CHECK(!result[0].has_value());
