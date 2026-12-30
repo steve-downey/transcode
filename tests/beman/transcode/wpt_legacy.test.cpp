@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <beman/transcode/whatwg/decode_view.hpp>
 #include <tests/beman/transcode/wpt_legacy_vectors.hpp>
 #include <catch2/catch_all.hpp>
 #include <iterator>
@@ -29,8 +30,6 @@ TEST_CASE("WPT legacy multibyte fixture inventory", "[wpt::legacy]") {
     CHECK(wpt::decode_gb_ranges[4].fatal == true);
     CHECK_FALSE(wpt::decode_sjis_single[0].fatal.has_value());
 }
-
-#include <beman/transcode/whatwg/decode_view.hpp>
 
 namespace web = beman::transcoding::whatwg;
 using web::encoding;
