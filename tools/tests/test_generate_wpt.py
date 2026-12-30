@@ -582,3 +582,27 @@ def test_render_encoder_surrogates_vectors_hpp(tmp_path: Path) -> None:
     assert "#ifndef TESTS_BEMAN_TRANSCODE_WPT_ENCODER_SURROGATES_VECTORS_HPP" in content
     assert "WptEncoderSurrogatesVector" in content
     assert "wpt_encoder_surrogates_vectors" in content
+
+
+def test_legacy_import() -> None:
+    from wpt_legacy import decode_groups, encode_groups
+
+    dec = decode_groups()
+    gb = {row.data: row for row in dec["gb_ranges"]}
+    assert gb[bytes.fromhex("8431a437")].text == "\ufffd"
+    assert gb[bytes.fromhex("8431a437")].fatal is False
+    assert gb[bytes.fromhex("8431a530")].fatal is True
+    assert any(r.data == b"\xb01" and r.text == "\ufffd1" for r in dec["euc_jp"])
+    assert dec["sjis_single"][0].data == b"\x80"
+    enc = encode_groups()
+    assert [(r.text, r.data) for r in enc["euc_jp"]] == [
+        ("\u2212", b"\xa1\xdd"), ("\u02d8", None)
+    ]
+
+
+def test_legacy_import_rejects_missing_assertion() -> None:
+    import pytest
+    from wpt_legacy import html_cases
+
+    with pytest.raises(ValueError):
+        html_cases(b"<span>\xb01</span>", "")
