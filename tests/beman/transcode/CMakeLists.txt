@@ -395,6 +395,17 @@ target_link_libraries(
     PRIVATE beman::transcode Catch2::Catch2WithMain
 )
 
+add_executable(beman.transcode.tests.wpt_legacy)
+target_sources(beman.transcode.tests.wpt_legacy PRIVATE wpt_legacy.test.cpp)
+target_include_directories(
+    beman.transcode.tests.wpt_legacy
+    PRIVATE ${TEST_INCLUDE_DIR}
+)
+target_link_libraries(
+    beman.transcode.tests.wpt_legacy
+    PRIVATE beman::transcode Catch2::Catch2WithMain
+)
+
 add_executable(beman.transcode.tests.wpt_gb18030)
 target_sources(beman.transcode.tests.wpt_gb18030 PRIVATE wpt_gb18030.test.cpp)
 target_include_directories(
@@ -743,6 +754,7 @@ catch_discover_tests(beman.transcode.tests.iso2022jp_encode)
 catch_discover_tests(beman.transcode.tests.euc_kr_decode)
 catch_discover_tests(beman.transcode.tests.euc_kr_encode)
 catch_discover_tests(beman.transcode.tests.roundtrip)
+catch_discover_tests(beman.transcode.tests.wpt_legacy)
 catch_discover_tests(beman.transcode.tests.wpt_gb18030)
 catch_discover_tests(beman.transcode.tests.wpt_utf8)
 catch_discover_tests(beman.transcode.tests.wpt_iso2022jp)

@@ -94,3 +94,49 @@ by CTest. Every imported case must have an owner and a running assertion.
 Verify a clean regeneration and publish the counts, remaining limitations
 and final CI links in the integration PR. Keep its description current as
 steps land.
+
+## Step 1. Import and convert the fixtures
+
+Work on `wpt-01-import`. No codec changes. Use the pin above for every path
+below, relative to WPT's `encoding/`. The units of import are the named
+cases and ranges, even when a source file contains additional tests.
+
+| Group | WPT sources and selection | Owner |
+|---|---|---|
+| GB ranges | `textdecoder-mistakes.any.js` version and ranges for both labels, including the invalid flag, and valid pointer controls from `legacy-mb-schinese/gbk/gbk-decoder.any.js` | 2 |
+| ASCII | Replacement and sticky-state byte/text pairs for Shift_JIS, EUC-KR and Big5, plus EUC-JP JIS0212 whole-input vectors in `textdecoder-mistakes.any.js` | 3 |
+| HTML errors | `legacy-mb-japanese/euc-jp/eucjp`, `legacy-mb-korean/euc-kr/euckr` and `legacy-mb-tchinese/big5/big5` with both suffixes `-decode-errors.html` and `_errors.html` | 3 |
+| Japanese | Under `legacy-mb-japanese/`, use `shift_jis/sjis-decode.html` and `sjis_chars.html` for 80, `sjis-encode-href.html` for U+0080 and U+2212, `euc-jp/eucjp-encode-href.html` for U+2212 and `eucjp-encode-href-errors-misc.html` for U+02D8 | 4 |
+| Stateful encoding | `iso-2022-jp-encoder.html` including mixed text, control and error cases, plus `legacy-mb-japanese/iso-2022-jp/iso2022jp-encode-href.html` for U+2212 and U+FF61 through U+FF9F | 5 |
+
+1. Start in `tools/tests/test_generate_wpt.py`. Write failing tests that
+   distinguish valid U+FFFD from an error, preserve a literal byte and a
+   recovered ASCII suffix, and distinguish a mapping from an encoder error.
+   Include a malformed input to prove that extraction fails loudly.
+2. Save pristine inputs in `docs/wpt/`. Update `SOURCE.md` with the revision,
+   URL, license and full SHA-256 of each file. Keep the original path layout
+   for new sources. Include referenced WPT helpers and indexes used to
+   compute expectations, including `resources/ranges.js`. For large fixtures,
+   use a reproducible, checksummed extraction of the selected rows and
+   document the command. Preserve existing UTF-8 extraction on refresh.
+3. Extend `tools/generate_wpt_vectors.py`. Parse HTML fixture spans as bytes
+   before interpreting the separate UTF-8 assertions. Pair them by ordinal.
+   Use the WPT reference functions and indexes for computed cases. Never
+   derive expected results from the library. Preserve literal URL characters
+   such as plus signs, decode percent escapes once, and represent numeric
+   character reference fallbacks as encoder errors. Keep raw WPT expectations
+   available for audit. Separate browser-specific formatting from codec output.
+4. Emit deterministic `tests/beman/transcode/wpt_*_vectors.hpp` groups with
+   source IDs, labels, input, exact output and explicit error expectations
+   where WPT supplies them. Keep unknown error status distinct from success.
+   Record source counts and generated counts per group. Assert counts and
+   representative values independently in pytest. Reject duplicate IDs,
+   missing sections and mismatched input/output counts.
+5. Add an always-running Catch2 inventory test that includes the headers
+   and verifies group sizes and selected fields. This step tests conversion
+   fidelity only. Subsequent PRs add codec assertions. Preserve every existing
+   test. List the cases deferred to later steps in the PR description.
+6. Run `make pytest`, `make mypy`, and `uv run tools/generate_wpt_vectors.py`.
+   Stage intended outputs, regenerate and require no unstaged differences
+   in generated files. Confirm the new headers participate in formatting.
+   Run the shared checks above and report the inventory before review.
