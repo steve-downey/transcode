@@ -6,6 +6,7 @@ var dir_56330be2367402bf2c78bcc1a3c20fc7 =
     [ "gb18030_ranges.hpp", "gb18030__ranges_8hpp.html", null ],
     [ "gbk.hpp", "tables_2gbk_8hpp.html", null ],
     [ "ibm866.hpp", "ibm866_8hpp.html", null ],
+    [ "iso_2022_jp_katakana.hpp", "iso__2022__jp__katakana_8hpp.html", null ],
     [ "iso_8859_10.hpp", "iso__8859__10_8hpp.html", null ],
     [ "iso_8859_13.hpp", "iso__8859__13_8hpp.html", null ],
     [ "iso_8859_14.hpp", "iso__8859__14_8hpp.html", null ],

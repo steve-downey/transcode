@@ -1,5 +1,7 @@
 var NAVTREEINDEX5 =
 {
+"namespacemime__reader_1_1parse.html#acd41c5dc6b9341c01bc713761267bedd":[1,0,8,0,16],
+"namespacemime__reader_1_1parse.html#ad63afc2affd33d98c53dfadcbfaf1274":[1,0,8,0,11],
 "namespacemime__reader_1_1parse.html#af441b105ffa173fe721914a34c9cc008":[1,0,8,0,19],
 "namespaces.html":[1,0],
 "namespacestd.html":[1,0,9],
@@ -247,7 +249,5 @@ var NAVTREEINDEX5 =
 "structmime__reader_1_1header__chunk.html":[1,0,8,8],
 "structmime__reader_1_1header__chunk.html":[3,0,4,5],
 "structmime__reader_1_1header__chunk.html#a2787997226e1718c8aa4be18c24b7154":[1,0,8,8,0],
-"structmime__reader_1_1header__chunk.html#a2787997226e1718c8aa4be18c24b7154":[3,0,4,5,0],
-"structmime__reader_1_1header__chunk.html#a2787997226e1718c8aa4be18c24b7154a1cb251ec0d568de6a929b520c4aed8d1":[1,0,8,8,0,1],
-"structmime__reader_1_1header__chunk.html#a2787997226e1718c8aa4be18c24b7154a1cb251ec0d568de6a929b520c4aed8d1":[3,0,4,5,0,1]
+"structmime__reader_1_1header__chunk.html#a2787997226e1718c8aa4be18c24b7154":[3,0,4,5,0]
 };

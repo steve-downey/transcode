@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>WHATWG codec coverage from Web Platform Tests -
+beman.transcode</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../site.css" />
+</head>
+<body>
+<nav class="site-nav"><a href="../../index.html">beman.transcode</a> <a href="../../doxygen/index.html">Doxygen</a> <a href="../../mrdocs/index.html">MrDocs</a> <a href="../../paper/transcode-view.html">Paper</a> <span class="site-nav-path">docs/plans/whatwg-wpt-coverage.md</span></nav>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#whatwg-codec-coverage-from-web-platform-tests"
+id="toc-whatwg-codec-coverage-from-web-platform-tests">WHATWG codec
+coverage from Web Platform Tests</a>
+<ul>
+<li><a href="#inputs-and-boundaries"
+id="toc-inputs-and-boundaries">Inputs and boundaries</a></li>
+<li><a href="#branches-review-and-ci"
+id="toc-branches-review-and-ci">Branches, review and CI</a></li>
+<li><a href="#red-green-refactor" id="toc-red-green-refactor">Red,
+green, refactor</a></li>
+<li><a href="#completion" id="toc-completion">Completion</a></li>
+<li><a href="#step-1-import-and-convert-the-fixtures"
+id="toc-step-1-import-and-convert-the-fixtures">Step 1. Import and
+convert the fixtures</a></li>
+<li><a href="#step-2-gb18030-and-gbk-ranges"
+id="toc-step-2-gb18030-and-gbk-ranges">Step 2. GB18030 and GBK
+ranges</a></li>
+<li><a href="#step-3-recover-ascii-in-multibyte-decoders"
+id="toc-step-3-recover-ascii-in-multibyte-decoders">Step 3. Recover
+ASCII in multibyte decoders</a></li>
+<li><a href="#step-4-shift_jis-and-euc-jp-mappings"
+id="toc-step-4-shift_jis-and-euc-jp-mappings">Step 4. Shift_JIS and
+EUC-JP mappings</a></li>
+<li><a href="#step-5-iso-2022-jp-encoder-and-final-audit"
+id="toc-step-5-iso-2022-jp-encoder-and-final-audit">Step 5. ISO-2022-JP
+encoder and final audit</a></li>
+</ul></li>
+</ul>
+</nav>
+<!--
+SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+-->
+
+<h1 id="whatwg-codec-coverage-from-web-platform-tests">WHATWG codec
+coverage from Web Platform Tests</h1>
+<p>Use this plan in steve-downey/transcode. Start with step 1. Each
+draft step PR adds its own instructions below. The planning commits
+alone do not complete a step. Implement and verify one step at a time in
+its existing branch and matching worktree. Record progress and test
+evidence on the PR.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Branch and worktree</th>
+<th>First test to write or enable</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>wpt-01-import</code></td>
+<td>Generator tests for the pinned sources below</td>
+<td>Reproducible C++ vectors compile, existing tests pass, codecs
+unchanged</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>wpt-02-gb-ranges</code></td>
+<td>GB18030 and GBK pointers 39417 and 39420</td>
+<td>Only the invalid pointer reports an error</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>wpt-03-ascii-recovery</code></td>
+<td>Shift_JIS and EUC-KR <code>81 3A</code>, EUC-JP
+<code>B0 31</code></td>
+<td>Complete text survives recovery, including existing Big5
+controls</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>wpt-04-japanese-mappings</code></td>
+<td>Shift_JIS <code>80</code>, both encoders U+2212, EUC-JP U+02D8</td>
+<td>Correct mappings and rejection of JIS0212-only output</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>wpt-05-iso-2022-jp</code></td>
+<td>ISO-2022-JP Katakana, minus sign and controls</td>
+<td>Exact bytes, error events and final state verified, all selected
+groups active</td>
+</tr>
+</tbody>
+</table>
+<h2 id="inputs-and-boundaries">Inputs and boundaries</h2>
+<p>Pin <a
+href="https://github.com/web-platform-tests/wpt/tree/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding">WPT
+encoding</a> at <code>b9f139053e1c7d62c34eebadc7e465ff931937cf</code>.
+Use only that directory for WPT inputs. Preserve upstream bytes,
+provenance and licensing. Keep normal builds and tests offline. Limit
+this stack to the WPT cases identified here. The review also found three
+cases without direct WPT fixtures, namely Big5 NUL recovery, consecutive
+multibyte characters after GB replay, and Shift_JIS private-use
+decoding. Track those separately as local regressions. The platform
+iconv backend is outside this stack.</p>
+<h2 id="branches-review-and-ci">Branches, review and CI</h2>
+<p>Keep <code>whatwg-wpt-coverage</code> open against <code>main</code>
+throughout. Leave the <code>main</code> worktree on <code>main</code>.
+Each step initially targets the preceding branch, with step 1 targeting
+<code>whatwg-wpt-coverage</code>. The bottom PR lands first. For every
+step after the first, wait for the preceding merge and a green
+integration PR. Retarget just the next PR to
+<code>whatwg-wpt-coverage</code> and bring that tip into the next
+worktree. Verify that only its step remains in the PR diff. Do not merge
+a child into its predecessor.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set step to the branch name in the table. Run in its matching worktree.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">test</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> branch <span class="at">--show-current</span><span class="va">)</span><span class="st">&quot;</span> = <span class="st">&quot;</span><span class="va">$step</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="fu">git</span> status <span class="at">--short</span> <span class="at">--branch</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> fetch origin</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> pr view <span class="st">&quot;</span><span class="va">$step</span><span class="st">&quot;</span> <span class="at">--json</span> url,baseRefName,headRefName,isDraft</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># After its predecessor lands, if the base still names the predecessor</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> pr edit <span class="st">&quot;</span><span class="va">$step</span><span class="st">&quot;</span> <span class="at">--base</span> whatwg-wpt-coverage</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge <span class="at">--no-ff</span> origin/whatwg-wpt-coverage</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--stat</span> origin/whatwg-wpt-coverage...HEAD</span></code></pre></div>
+<p>Stop if the checkout is wrong or has someone else's edits. Keep all
+implementation commits in the step worktree. Avoid rebasing, force
+pushes, squashes and direct updates to either shared branch. If the
+integration base moves, merge it into the step and rerun the checks
+before landing.</p>
+<h2 id="red-green-refactor">Red, green, refactor</h2>
+<ol type="1">
+<li>Establish a passing baseline with <code>make test</code>. Read the
+step instructions. Write the smallest new test or connect one generated
+group to Catch2. Register new binaries in
+<code>tests/beman/transcode/CMakeLists.txt</code> using the existing WPT
+targets and <code>catch_discover_tests</code> as examples.</li>
+<li>Run the focused test locally. Check that it actually ran and failed
+on the intended value or error. Capture the command, input, expected and
+observed output in the PR. Commit the test locally before the fix. For a
+case that already passes, retain the assertion and report it as existing
+behavior. Never manufacture a failure.</li>
+<li>Make the smallest change that passes. Run the same test again, then
+adjacent tests. Repeat per behavior. Keep the red commits local until
+the branch tip is green. Refactor only while tests pass. Preserve
+existing coverage when correcting contradictory assertions. No disabled
+tests, expected failures, relaxed checks or changes to upstream
+expectations.</li>
+<li>Run <code>make test</code>, <code>make lint</code> and
+<code>git diff --check</code>. Inspect formatter changes and rerun
+affected tests. For focused reruns after building use
+<code>uv run ctest --test-dir .build/build-system -C Asan -R 'WPT' --no-tests=error --output-on-failure</code>.
+Include WPT in new test names. Report the actual test count.</li>
+<li>Push the green tip with <code>git push origin HEAD</code>. Update
+the draft PR with red and green evidence and mark it ready. Check the
+base, approvals, current head SHA and
+<code>gh pr checks "$step" --watch</code>. Wait for every applicable
+check on the current revision. If a check fails, repair it on this
+branch. Do not bypass protections or enable automatic merging.</li>
+<li>When authorized and approved, use GitHub <strong>Create a merge
+commit</strong>
+(<code>gh pr merge "$step" --merge --match-head-commit "$(git rev-parse HEAD)"</code>).
+Verify the merge has two parents. Wait for the integration PR checks on
+the new SHA before advancing. If the integration PR fails, pause the
+stack and repair through a separate PR to the integration branch. Leave
+the integration PR open for final review and a non-fast-forward merge to
+main by the maintainer.</li>
+</ol>
+<h2 id="completion">Completion</h2>
+<p>Compare the selected fixture inventory with the groups actually
+exercised by CTest. Every imported case must have an owner and a running
+assertion. Verify a clean regeneration and publish the counts, remaining
+limitations and final CI links in the integration PR. Keep its
+description current as steps land.</p>
+<h2 id="step-1-import-and-convert-the-fixtures">Step 1. Import and
+convert the fixtures</h2>
+<p>Work on <code>wpt-01-import</code>. No codec changes. Use the pin
+above for every path below, relative to WPT's <code>encoding/</code>.
+The units of import are the named cases and ranges, even when a source
+file contains additional tests.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>WPT sources and selection</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GB ranges</td>
+<td><code>textdecoder-mistakes.any.js</code> version and ranges for both
+labels, including the invalid flag, and valid pointer controls from
+<code>legacy-mb-schinese/gbk/gbk-decoder.any.js</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>ASCII</td>
+<td>Replacement and sticky-state byte/text pairs for Shift_JIS, EUC-KR
+and Big5, plus EUC-JP JIS0212 whole-input vectors in
+<code>textdecoder-mistakes.any.js</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>HTML errors</td>
+<td><code>legacy-mb-japanese/euc-jp/eucjp</code>,
+<code>legacy-mb-korean/euc-kr/euckr</code> and
+<code>legacy-mb-tchinese/big5/big5</code> with both suffixes
+<code>-decode-errors.html</code> and <code>_errors.html</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>Japanese</td>
+<td>Under <code>legacy-mb-japanese/</code>, use
+<code>shift_jis/sjis-decode.html</code> and <code>sjis_chars.html</code>
+for 80, <code>sjis-encode-href.html</code> for U+0080 and U+2212,
+<code>euc-jp/eucjp-encode-href.html</code> for U+2212 and
+<code>eucjp-encode-href-errors-misc.html</code> for U+02D8</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Stateful encoding</td>
+<td><code>iso-2022-jp-encoder.html</code> including mixed text, control
+and error cases, plus
+<code>legacy-mb-japanese/iso-2022-jp/iso2022jp-encode-href.html</code>
+for U+2212 and U+FF61 through U+FF9F</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Start in <code>tools/tests/test_generate_wpt.py</code>. Write
+failing tests that distinguish valid U+FFFD from an error, preserve a
+literal byte and a recovered ASCII suffix, and distinguish a mapping
+from an encoder error. Include a malformed input to prove that
+extraction fails loudly.</li>
+<li>Save pristine inputs in <code>docs/wpt/</code>. Update
+<code>SOURCE.md</code> with the revision, URL, license and full SHA-256
+of each file. Keep the original path layout for new sources. Include
+referenced WPT helpers and indexes used to compute expectations,
+including <code>resources/ranges.js</code>. For large fixtures, use a
+reproducible, checksummed extraction of the selected rows and document
+the command. Preserve existing UTF-8 extraction on refresh.</li>
+<li>Extend <code>tools/generate_wpt_vectors.py</code>. Parse HTML
+fixture spans as bytes before interpreting the separate UTF-8
+assertions. Pair them by ordinal. Use the WPT reference functions and
+indexes for computed cases. Never derive expected results from the
+library. Preserve literal URL characters such as plus signs, decode
+percent escapes once, and represent numeric character reference
+fallbacks as encoder errors. Keep raw WPT expectations available for
+audit. Separate browser-specific formatting from codec output.</li>
+<li>Emit deterministic
+<code>tests/beman/transcode/wpt_*_vectors.hpp</code> groups with source
+IDs, labels, input, exact output and explicit error expectations where
+WPT supplies them. Keep unknown error status distinct from success.
+Record source counts and generated counts per group. Assert counts and
+representative values independently in pytest. Reject duplicate IDs,
+missing sections and mismatched input/output counts.</li>
+<li>Add an always-running Catch2 inventory test that includes the
+headers and verifies group sizes and selected fields. This step tests
+conversion fidelity only. Subsequent PRs add codec assertions. Preserve
+every existing test. List the cases deferred to later steps in the PR
+description.</li>
+<li>Run <code>make pytest</code>, <code>make mypy</code>, and
+<code>uv run tools/generate_wpt_vectors.py</code>. Stage intended
+outputs, regenerate and require no unstaged differences in generated
+files. Confirm the new headers participate in formatting. Run the shared
+checks above and report the inventory before review.</li>
+</ol>
+<h2 id="step-2-gb18030-and-gbk-ranges">Step 2. GB18030 and GBK
+ranges</h2>
+<p>Work on <code>wpt-02-gb-ranges</code>. Extend
+<code>wpt_gb18030.test.cpp</code>. Keep the existing replacement checks
+and run the new range vectors through both <code>whatwg::decode</code>
+and <code>whatwg::decode_or_error</code> for both labels. Include the
+source ID, label and bytes in Catch2 diagnostics.</p>
+<ol type="1">
+<li>Start with <code>84 31 A4 37</code> (39417). Require exactly one
+successful value equal to U+FFFD. The current implementation reports an
+error. Contrast <code>84 31 A5 30</code> (39420), which produces U+FFFD
+in replacement mode and an error in reporting mode. Assert success
+before reading a value.</li>
+<li>Fix the distinction in <code>detail/gb18030.hpp</code>. Represent a
+missing range result separately from every valid scalar. Check all
+callers and direct helper tests. Preserve the special pointer 7457 and
+the range gaps.</li>
+<li>Activate the rest of the imported version and range cases, including
+four-byte boundaries and the invalid fourth byte in
+<code>FE 39 FE 40</code>. Expect U+FFFD, U+0039, U+FA0C there. For each
+WPT fatal failure require an error somewhere in the reporting view. For
+every WPT fatal success require all values and exact text. A fatal
+browser decoder stops at the first error, whereas the view can
+continue.</li>
+<li>Run the GBK pointer controls for GBK using the generated expected
+code points. Record the number of cases per label. Keep independent
+expected results even when both decoders use the same helper.</li>
+</ol>
+<h2 id="step-3-recover-ascii-in-multibyte-decoders">Step 3. Recover
+ASCII in multibyte decoders</h2>
+<p>Work on <code>wpt-03-ascii-recovery</code>. Add a shared Catch2
+runner for the ASCII and HTML error groups. Compare every scalar and the
+final length. For reporting mode, check the positions of errors and
+surviving characters. Use the following order, making each row green
+before moving on.</p>
+<table>
+<thead>
+<tr>
+<th>Codec</th>
+<th>Input in hex</th>
+<th>Expected sequence in reporting mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shift_JIS</td>
+<td>81 3A 81</td>
+<td>invalid byte, U+003A, truncated sequence</td>
+</tr>
+<tr>
+<td>EUC-KR</td>
+<td>41 C7 41</td>
+<td>U+0041, invalid byte, U+0041</td>
+</tr>
+<tr>
+<td>EUC-KR</td>
+<td>81 5B</td>
+<td>invalid byte, U+005B</td>
+</tr>
+<tr>
+<td>EUC-KR and EUC-JP</td>
+<td>B0 31</td>
+<td>invalid byte, U+0031</td>
+</tr>
+<tr>
+<td>EUC-JP</td>
+<td>8F A2 20 A1 A1</td>
+<td>invalid byte, U+0020, U+3000</td>
+</tr>
+<tr>
+<td>Big5</td>
+<td>AB 31</td>
+<td>invalid byte, U+0031</td>
+</tr>
+</tbody>
+</table>
+<p>Run replacement mode against the WPT text, including
+<code>81 3A</code> for Shift_JIS and EUC-KR. Exercise one single-pass
+byte range in addition to a vector. Use whole inputs for stateful cases.
+A fresh view has no Web API streaming session. Document omitted browser
+reset and chunk assertions.</p>
+<p>Check <code>detail/shift_jis.hpp</code>,
+<code>detail/euc_kr.hpp</code> and <code>detail/euc_jp.hpp</code>. Leave
+an ASCII trail available after a failed mapping, including a valid trail
+with a null index entry. Consume non-ASCII errors as specified by the
+fixtures. Never rewind an input iterator. Keep Big5 as a passing
+control.</p>
+<p>Update conflicting size-one assertions in the corresponding decode
+tests, including Shift_JIS 81 3F and 81 7F. Preserve their original
+first-error checks. Run the full selected groups and report counts by
+encoding.</p>
+<h2 id="step-4-shift_jis-and-euc-jp-mappings">Step 4. Shift_JIS and
+EUC-JP mappings</h2>
+<p>Work on <code>wpt-04-japanese-mappings</code>. Use the Japanese group
+from step 1. Check raw bytes with unsigned comparisons and compare
+complete sequences. Run one red/green cycle per item. Follow existing
+public view tests under <code>tests/beman/transcode/</code> and use both
+replacement and reporting modes.</p>
+<ol type="1">
+<li>Confirm that the Shift_JIS fixture byte 80 produces a successful
+U+0080 and that the href mapping produces 80 for U+0080. Fix the
+separate paths in <code>detail/shift_jis.hpp</code>. Correct the tests
+that say 80 is an invalid lead. Keep an actual invalid lead such as A0
+under test.</li>
+<li>Require U+2212 to encode to 81 7C in Shift_JIS and A1 DD in EUC-JP.
+Apply the U+FF0D mapping before the respective reverse lookups. Keep
+each codec's own choice of duplicate pointers. Decode these bytes to
+U+FF0D. Round-tripping to U+2212 would be an incorrect assertion.</li>
+<li>Require EUC-JP to report <code>unmapped_codepoint</code> for U+02D8
+and to emit one question mark in replacement mode. The HTML numeric
+fallback denotes a failure to encode. Keep 8F A2 AF decoding to U+02D8.
+Remove the encoder's JIS0212 fallback in <code>detail/euc_jp.hpp</code>
+and fix stale comments. Preserve the JIS0212 decoder and its table.</li>
+<li>Review <code>euc_jp_encode.test.cpp</code>, including its exhaustive
+reverse-index checks. Replace the JIS0212-only success expectation with
+rejection for entries without a legal mapping, respecting special
+mappings. Run the reverse-index and roundtrip suites as well as the new
+WPT cases.</li>
+</ol>
+<h2 id="step-5-iso-2022-jp-encoder-and-final-audit">Step 5. ISO-2022-JP
+encoder and final audit</h2>
+<p>Work on <code>wpt-05-iso-2022-jp</code>. Use the stateful encoding
+group. Run one cycle per item against <code>detail/iso2022jp.hpp</code>.
+Keep the existing decoder suite running. Use independent expected bytes,
+including the final flush.</p>
+<ol type="1">
+<li>Start with U+FF61 giving 1B 24 42 21 23 1B 28 42. Exercise all 63
+Katakana mappings with the WPT index. Require U+2212 to give 1B 24 42 21
+5D 1B 28 42. Include the Greek control case U+0393.</li>
+<li>Run the mixed WPT basics string. In Roman state ordinary ASCII such
+as s stays Roman. Backslash and tilde require returning to ASCII. Check
+the exact placement and number of escape sequences.</li>
+<li>Enable the SO, SI and ESC cases (U+000E, U+000F and U+001B), first
+from ASCII, then with the Roman, Katakana and JIS0208 prefixes. Each
+prohibited input must produce an error. Verify recovery on the final x.
+Test literal U+FFFD separately under the same prefixes.</li>
+<li>Use <code>encode_or_error</code> for the ordered error events. In
+replacement mode assert the library's question mark policy and its
+return to ASCII on error. Do not compare a browser character reference
+directly with a question mark. Account for the library's earlier return
+from Roman when testing the suffix. Verify flush emits a single reset if
+needed and a second flush emits nothing.</li>
+<li>Count active cases per group against the step 1 inventory. Fail the
+audit on missing or multiply assigned source IDs. Check the actual
+assertions run through CTest, including cases that previously passed.
+Run a clean generation, <code>make test</code>, <code>make check</code>,
+<code>make lint</code> and <code>make wording-check</code>. Inspect the
+cumulative diff against origin/main. Update #200 with results,
+browser-specific limitations and outstanding local-only regressions.
+Wait for fresh checks after this step merges.</li>
+</ol>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/plans/whatwg-wpt-coverage.md">docs/plans/whatwg-wpt-coverage.md</a> at 93598118267c.</footer>
+</body>
+</html>

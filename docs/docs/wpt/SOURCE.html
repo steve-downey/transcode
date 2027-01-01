@@ -22,6 +22,71 @@ beman.transcode</title>
       vertical-align: middle;
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="../../site.css" />
 </head>
@@ -37,6 +102,8 @@ Encoding Test Vectors</a>
 Provenance</a></li>
 <li><a href="#full-checksums" id="toc-full-checksums">Full
 Checksums</a></li>
+<li><a href="#legacy-multibyte-cases"
+id="toc-legacy-multibyte-cases">Legacy multibyte cases</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -74,12 +141,6 @@ href="https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/i
 <td><a
 href="https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/single-byte-decoder.window.js">https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/single-byte-decoder.window.js</a></td>
 <td><code>bf6bf81bd813f6f4…</code></td>
-</tr>
-<tr>
-<td><code>textdecoder-mistakes.any.js</code></td>
-<td><a
-href="https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/textdecoder-mistakes.any.js">https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/textdecoder-mistakes.any.js</a></td>
-<td><code>96ac44e18bc2368a…</code></td>
 </tr>
 <tr>
 <td><code>textdecoder-utf16-surrogates.any.js</code></td>
@@ -139,8 +200,6 @@ href="https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/t
 <code>e9d05ede7253463f021107c2fd96f053739adb35011b61a59d5883b5238d0a31</code></li>
 <li><code>single-byte-decoder.window.js</code>:
 <code>bf6bf81bd813f6f42c3ef2c111d249aca18f48b3d040046aae156443ee7cb813</code></li>
-<li><code>textdecoder-mistakes.any.js</code>:
-<code>96ac44e18bc2368a560ddce46c4d01875b54374723b930608398ec8d4722af43</code></li>
 <li><code>textdecoder-utf16-surrogates.any.js</code>:
 <code>f04fabfe9a6fe3f24eb66e4967637cb73b6b874a33bd5214d27af1d38ed17f3f</code></li>
 <li><code>textdecoder-fatal.any.js</code>:
@@ -158,6 +217,163 @@ href="https://raw.githubusercontent.com/web-platform-tests/wpt/master/encoding/t
 <li><code>textencoder-utf16-surrogates.any.js</code>:
 <code>9f62d3946b7734822ce9a1be906f9204718315df50c034f779afae894ae0753f</code></li>
 </ul>
-<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/wpt/SOURCE.md">docs/wpt/SOURCE.md</a> at 723ba8abcf55.</footer>
+<h2 id="legacy-multibyte-cases">Legacy multibyte cases</h2>
+<p>These WPT encoding files were retrieved on 2026-12-30 under the same
+W3C 3-Clause BSD license. Links below pin the exact revision. The three
+Japanese encoder directories share a byte-identical jis0208 index. We
+store one copy under euc-jp. The Shift_JIS character fixture is reduced
+to its single selected span. Verify the full file hash below before
+extracting the row from the downloaded file in binary mode.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>(row,) <span class="op">=</span> re.findall(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="vs">rb&#39;&lt;span data-cp=&quot;80&quot; data-bytes=&quot;80&quot;&gt;</span><span class="dv">.</span><span class="op">*?</span><span class="vs">&lt;/span&gt;&#39;</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    Path(<span class="st">&quot;sjis_chars.html&quot;</span>).read_bytes(),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>Path(<span class="st">&quot;docs/wpt/legacy-mb-japanese/shift_jis/sjis_80.html&quot;</span>).write_bytes(row <span class="op">+</span> <span class="st">b&quot;</span><span class="ch">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+<p>After reviewing changes to the pinned JavaScript, refresh the
+captured reference results with Node.js. The normal Python and C++ tests
+use the checked-in capture and need neither Node.js nor a browser. Run
+from the repository root.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> tools/extract_wpt_legacy.mjs <span class="op">&gt;</span> tools/wpt_legacy.json</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run tools/generate_wpt_vectors.py</span></code></pre></div>
+<p>Case IDs give the direction, group and zero-based position in source
+order. The gb_ranges, replacement, sticky and jis0212 groups come from
+textdecoder-mistakes.any.js. We use the whole-input results, omitting
+browser session reset and chunk boundaries. The gbk_index group follows
+gbk-decoder.any.js. The remaining decoder groups pair the HTML spans and
+their assertions by position, except sjis_single which uses the selected
+span and the WPT decoder. The encoder groups use each href helper for
+the selected scalars in the extraction script. The iso_href group
+preserves the literal URL expectations from iso-2022-jp-encoder.html in
+the capture.</p>
+<table>
+<thead>
+<tr>
+<th>WPT source</th>
+<th>SHA-256 of upstream file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/iso-2022-jp-encoder.html"><code>iso-2022-jp-encoder.html</code></a></td>
+<td><code>904fc0bc930138c6490c7243591a01a1476376e890c923cfe58fe9004f6fbabf</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/euc-jp/eucjp-decode-errors.html"><code>legacy-mb-japanese/euc-jp/eucjp-decode-errors.html</code></a></td>
+<td><code>880608fb3dc599aa07e0e4db2172b5ac288a6f4b0d88a914f2cd9f576e37b6c0</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/euc-jp/eucjp-encode-href-errors-misc.html"><code>legacy-mb-japanese/euc-jp/eucjp-encode-href-errors-misc.html</code></a></td>
+<td><code>a54f27d83e646f81e338d3b6bbb08987c9e43be6b823cb2a55f4e0b1f9366cfa</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/euc-jp/eucjp-encode-href.html"><code>legacy-mb-japanese/euc-jp/eucjp-encode-href.html</code></a></td>
+<td><code>3e2258efda8fa490d6a65f138b37b660e2855bbe8b82123a0672523ec58af28f</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/euc-jp/eucjp-encoder.js"><code>legacy-mb-japanese/euc-jp/eucjp-encoder.js</code></a></td>
+<td><code>9e554c1474ac7f14020e0d69feb230b480dce512b0f5ab0fece3142f6f85c710</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/euc-jp/eucjp_errors.html"><code>legacy-mb-japanese/euc-jp/eucjp_errors.html</code></a></td>
+<td><code>d952219e16fe6cc1f34d3b769340e61bba6ad9ccac3d4e274fad1557835ccce9</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/euc-jp/jis0208_index.js"><code>legacy-mb-japanese/euc-jp/jis0208_index.js</code></a></td>
+<td><code>ed50c9cc0bdfad061b6974e989348b21349e790b6b910a5710f646f063032c36</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/iso-2022-jp/iso2022jp-encode-href.html"><code>legacy-mb-japanese/iso-2022-jp/iso2022jp-encode-href.html</code></a></td>
+<td><code>b60ddda210bd64e4d82095e3126355cbe7e6f096790db3766816b92a39a1c74a</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/iso-2022-jp/iso2022jp-encoder.js"><code>legacy-mb-japanese/iso-2022-jp/iso2022jp-encoder.js</code></a></td>
+<td><code>017d7055f3c2d5e9690c362feb2420899df2549893b851235ae1ae1b91f06d16</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/shift_jis/sjis-decode.html"><code>legacy-mb-japanese/shift_jis/sjis-decode.html</code></a></td>
+<td><code>f16d0c617ad5d9b9d76993cccc1a9e6cb3c6f2b8e032bf33676fdccf86242e06</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/shift_jis/sjis-decoder.js"><code>legacy-mb-japanese/shift_jis/sjis-decoder.js</code></a></td>
+<td><code>4e32a3c950a999fca2736c274fbfd7cb607f153aa8fa5418674e89f3ce7de502</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/shift_jis/sjis-encode-href.html"><code>legacy-mb-japanese/shift_jis/sjis-encode-href.html</code></a></td>
+<td><code>253619fcc49b3ca7b73fccba45e589e211fe46c2e5fd12880772ce5ced8de1b8</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/shift_jis/sjis-encoder.js"><code>legacy-mb-japanese/shift_jis/sjis-encoder.js</code></a></td>
+<td><code>7a67780f39a1538379d26c9b66ec45e3437f5c399ffb970aeb2a84fc36b849d1</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-japanese/shift_jis/sjis_chars.html"><code>legacy-mb-japanese/shift_jis/sjis_chars.html</code></a></td>
+<td><code>1009e8b18f1191684494cf7e4d582cf8ba2680dd698c3f201822438cb94f76cd</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-korean/euc-kr/euckr-decode-errors.html"><code>legacy-mb-korean/euc-kr/euckr-decode-errors.html</code></a></td>
+<td><code>11bbc1c1592d648a5a323b2ff22fe665231056f1e6de2faf017ae4c5c7f8adb5</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-korean/euc-kr/euckr_errors.html"><code>legacy-mb-korean/euc-kr/euckr_errors.html</code></a></td>
+<td><code>bd3f3d69755753290ebf11bb5d89615e8a3d72ba012385ae8fad777d8b24e702</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-schinese/gbk/gbk-decoder.any.js"><code>legacy-mb-schinese/gbk/gbk-decoder.any.js</code></a></td>
+<td><code>8ba750a62001e502135fdec8698e45744838bb1ff3008ac3e49f86fbcf8b4dbf</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-tchinese/big5/big5-decode-errors.html"><code>legacy-mb-tchinese/big5/big5-decode-errors.html</code></a></td>
+<td><code>a85ac2e7a3cb95957e9af04c30ddc42f252804b182414090115284d5cb075475</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/legacy-mb-tchinese/big5/big5_errors.html"><code>legacy-mb-tchinese/big5/big5_errors.html</code></a></td>
+<td><code>43510258c146da1be1c38d66ea9788ad19ed69b7b2f4f07f984fa5f71aa09ec4</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/resources/decode-common.js"><code>resources/decode-common.js</code></a></td>
+<td><code>c70d7f477e9b04682fd517b3b6caa489816ed34fa88c1e6e7a0636e5a98a46f0</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/resources/encode-href-common.js"><code>resources/encode-href-common.js</code></a></td>
+<td><code>d8a128a82b1b78c98c29271d52b69a761dfc04b37929799ecc510cdd8cd7a87f</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/resources/ranges.js"><code>resources/ranges.js</code></a></td>
+<td><code>2c689c24b453fe9f286afc71ee3c71b3a96fda0890c2cc63f263802c00493c02</code></td>
+</tr>
+<tr>
+<td><a
+href="https://raw.githubusercontent.com/web-platform-tests/wpt/b9f139053e1c7d62c34eebadc7e465ff931937cf/encoding/textdecoder-mistakes.any.js"><code>textdecoder-mistakes.any.js</code></a></td>
+<td><code>c2b542da6d049fc7117c3813e4b11f080c3f9c9a9d48b0893ffe24c1ff33ed5d</code></td>
+</tr>
+</tbody>
+</table>
+<footer class="site-footer">Rendered from <a href="https://github.com/steve-downey/transcode/blob/main/docs/wpt/SOURCE.md">docs/wpt/SOURCE.md</a> at 93598118267c.</footer>
 </body>
 </html>
