@@ -22,7 +22,7 @@ struct shift_jis_decode_result {
 };
 
 // Decode one Shift_JIS character from the range [current, end).
-// ASCII bytes (0x00-0x7F) pass through directly (1 byte consumed).
+// ASCII bytes and 0x80 pass through directly (1 byte consumed).
 // Half-width katakana (0xA1-0xDF) map to U+FF61-U+FF9F (1 byte consumed).
 // Lead bytes 0x81-0x9F and 0xE0-0xFC are followed by a trail byte.
 // Valid trail ranges: 0x40-0x7E and 0x80-0xFC (0x7F is excluded).
@@ -31,7 +31,7 @@ template <std::input_iterator I, std::sentinel_for<I> S>
 constexpr shift_jis_decode_result shift_jis_decode_one(I& current, S end);
 
 // Encode one Unicode codepoint as Shift_JIS.
-// ASCII (cp < 0x80) outputs 1 byte. U+00A5 maps to 0x5C; U+203E to 0x7E.
+// ASCII or U+0080 outputs 1 byte. U+00A5 maps to 0x5C; U+203E to 0x7E.
 // U+FF61-U+FF9F (half-width katakana) map to 0xA1-0xDF.
 // Other codepoints are looked up in shift_jis_index.
 // Returns is_error=true if the codepoint is not representable in Shift_JIS.
@@ -55,8 +55,8 @@ constexpr shift_jis_decode_result shift_jis_decode_one(I& current, S end) {
     auto lead = static_cast<unsigned char>(*current);
     ++current;
 
-    // ASCII passthrough
-    if (lead < 0x80)
+    // ASCII and U+0080 passthrough
+    if (lead <= 0x80)
         return {static_cast<char32_t>(lead), {}, false};
 
     // Half-width katakana (U+FF61-U+FF9F)
@@ -89,8 +89,8 @@ constexpr shift_jis_decode_result shift_jis_decode_one(I& current, S end) {
 }
 
 constexpr encode_result shift_jis_encode_one(char32_t cp) {
-    // ASCII passthrough
-    if (cp < 0x80) {
+    // ASCII and U+0080 passthrough
+    if (cp <= 0x80) {
         encode_result r{};
         r.bytes[0] = static_cast<unsigned char>(cp);
         r.count    = 1;
@@ -119,6 +119,8 @@ constexpr encode_result shift_jis_encode_one(char32_t cp) {
         return r;
     }
 
+    if (cp == 0x2212)
+        cp = 0xFF0D;
     int pointer = shift_jis_index.find(cp);
     if (pointer >= 0) {
         int           lead_offset  = pointer / 188;

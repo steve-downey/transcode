@@ -194,3 +194,28 @@ fixtures. Never rewind an input iterator. Keep Big5 as a passing control.
 Update conflicting size-one assertions in the corresponding decode tests,
 including Shift_JIS 81 3F and 81 7F. Preserve their original first-error
 checks. Run the full selected groups and report counts by encoding.
+
+## Step 4. Shift_JIS and EUC-JP mappings
+
+Work on `wpt-04-japanese-mappings`. Use the Japanese group from step 1.
+Check raw bytes with unsigned comparisons and compare complete sequences.
+Run one red/green cycle per item. Follow existing public view tests under
+`tests/beman/transcode/` and use both replacement and reporting modes.
+
+1. Confirm that the Shift_JIS fixture byte 80 produces a successful U+0080
+   and that the href mapping produces 80 for U+0080. Fix the separate
+   paths in `detail/shift_jis.hpp`. Correct the tests that say 80 is an
+   invalid lead. Keep an actual invalid lead such as A0 under test.
+2. Require U+2212 to encode to 81 7C in Shift_JIS and A1 DD in EUC-JP.
+   Apply the U+FF0D mapping before the respective reverse lookups. Keep
+   each codec's own choice of duplicate pointers. Decode these bytes to
+   U+FF0D. Round-tripping to U+2212 would be an incorrect assertion.
+3. Require EUC-JP to report `unmapped_codepoint` for U+02D8 and to emit
+   one question mark in replacement mode. The HTML numeric fallback
+   denotes a failure to encode. Keep 8F A2 AF decoding to U+02D8.
+   Remove the encoder's JIS0212 fallback in `detail/euc_jp.hpp` and fix
+   stale comments. Preserve the JIS0212 decoder and its table.
+4. Review `euc_jp_encode.test.cpp`, including its exhaustive reverse-index
+   checks. Replace the JIS0212-only success expectation with rejection
+   for entries without a legal mapping, respecting special mappings.
+   Run the reverse-index and roundtrip suites as well as the new WPT cases.
