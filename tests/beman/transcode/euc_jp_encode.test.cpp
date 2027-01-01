@@ -10,7 +10,9 @@
 #include <catch2/catch_all.hpp>
 #include <tests/beman/transcode/test_utilities.hpp>
 
+#include <algorithm>
 #include <array>
+#include <expected>
 #include <ranges>
 #include <span>
 #include <vector>
@@ -105,15 +107,9 @@ TEST_CASE("euc_jp encode U+4E00 (一) -> 0xB0 0xEC (JIS X 0208 pointer 1485)", "
     CHECK(result[1] == '\xEC');
 }
 
-TEST_CASE("euc_jp encode U+02D8 (BREVE) -> 0x8F 0xA2 0xAF (JIS X 0212 pointer 108)", "[transcoding::euc_jp_encode]") {
-    // pointer 108 in jis0212: lead=(108/94)+0xA1=1+0xA1=0xA2, trail=(108%94)+0xA1=14+0xA1=0xAF
-    // Encoded as: 0x8F (SS3) + 0xA2 + 0xAF
+TEST_CASE("euc_jp replaces JIS0212-only U+02D8", "[transcoding::euc_jp_encode]") {
     std::vector<char32_t> cps{U'\x02D8'};
-    auto                  result = collect(cps | whatwg::encode<whatwg::encoding::euc_jp>);
-    REQUIRE(result.size() == 3);
-    CHECK(result[0] == '\x8F');
-    CHECK(result[1] == '\xA2');
-    CHECK(result[2] == '\xAF');
+    CHECK(collect(cps | whatwg::encode<whatwg::encoding::euc_jp>) == std::vector<char>{'?'});
 }
 
 TEST_CASE("euc_jp encode unmapped codepoint -> '?'", "[transcoding::euc_jp_encode]") {
@@ -175,16 +171,11 @@ TEST_CASE("euc_jp or_error encode U+3000 -> 0xA1 0xA1", "[transcoding::euc_jp_en
     CHECK(result[1].value() == '\xA1');
 }
 
-TEST_CASE("euc_jp or_error encode U+02D8 -> 0x8F 0xA2 0xAF", "[transcoding::euc_jp_encode_or_error]") {
+TEST_CASE("euc_jp reports JIS0212-only U+02D8", "[transcoding::euc_jp_encode_or_error]") {
     std::vector<char32_t> cps{U'\x02D8'};
     auto                  result = collect_or_error(cps | whatwg::encode_or_error<whatwg::encoding::euc_jp>);
-    REQUIRE(result.size() == 3);
-    REQUIRE(result[0].has_value());
-    REQUIRE(result[1].has_value());
-    REQUIRE(result[2].has_value());
-    CHECK(result[0].value() == '\x8F');
-    CHECK(result[1].value() == '\xA2');
-    CHECK(result[2].value() == '\xAF');
+    REQUIRE(result.size() == 1);
+    CHECK(result[0] == std::unexpected(whatwg::error::unmapped_codepoint));
 }
 
 TEST_CASE("euc_jp or_error encode unmapped codepoint yields error", "[transcoding::euc_jp_encode_or_error]") {
@@ -217,29 +208,25 @@ TEST_CASE("euc_jp encode agrees with a linear scan of index jis0208 for every co
     }
 }
 
-TEST_CASE("euc_jp encode reaches index jis0212 for every code point not in jis0208", "[transcoding::euc_jp_encode]") {
+TEST_CASE("euc_jp decodes each JIS0212 entry and rejects decode-only scalars", "[transcoding::euc_jp_encode]") {
     for (int pointer = 0; pointer < 8836; ++pointer) {
         char32_t cp = detail::tables::euc_jp_jis0212[pointer];
         if (cp == 0)
             continue;
-        bool in_jis0208 = false;
-        for (char32_t other : detail::tables::shift_jis)
-            in_jis0208 = in_jis0208 || other == cp;
-        if (in_jis0208)
+        std::vector<unsigned char> bytes{
+            0x8F, static_cast<unsigned char>(pointer / 94 + 0xA1), static_cast<unsigned char>(pointer % 94 + 0xA1)};
+        CHECK(std::ranges::equal(bytes | whatwg::decode<whatwg::encoding::euc_jp>, std::array{cp}));
+        if (cp < 0x80 || cp == 0x00A5 || cp == 0x203E || cp == 0x2212 || (cp >= 0xFF61 && cp <= 0xFF9F) ||
+            std::ranges::find(detail::tables::shift_jis, cp) != std::ranges::end(detail::tables::shift_jis))
             continue;
-        int first = 0;
-        while (detail::tables::euc_jp_jis0212[first] != cp)
-            ++first;
         std::vector<char32_t> cps{cp};
-        auto                  result = collect(cps | whatwg::encode<whatwg::encoding::euc_jp>);
-        REQUIRE(result.size() == 3);
-        CHECK(static_cast<unsigned char>(result[0]) == 0x8F);
-        CHECK(static_cast<unsigned char>(result[1]) == (first / 94) + 0xA1);
-        CHECK(static_cast<unsigned char>(result[2]) == (first % 94) + 0xA1);
+        auto                  result = collect_or_error(cps | whatwg::encode_or_error<whatwg::encoding::euc_jp>);
+        REQUIRE(result.size() == 1);
+        CHECK(result[0] == std::unexpected(whatwg::error::unmapped_codepoint));
     }
 }
 
-TEST_CASE("euc_jp encode then decode round-trips every code point in both indexes", "[transcoding::euc_jp_encode]") {
+TEST_CASE("euc_jp encode then decode round-trips JIS0208", "[transcoding::euc_jp_encode]") {
     auto round_trip = [](char32_t cp) {
         std::vector<char32_t> cps{cp};
         auto                  bytes = collect(cps | whatwg::encode<whatwg::encoding::euc_jp>);
@@ -252,12 +239,9 @@ TEST_CASE("euc_jp encode then decode round-trips every code point in both indexe
     for (char32_t cp : detail::tables::shift_jis)
         if (cp != 0)
             round_trip(cp);
-    for (char32_t cp : detail::tables::euc_jp_jis0212)
-        if (cp != 0)
-            round_trip(cp);
 }
 
-TEST_CASE("euc_jp encode consteval two-byte and three-byte", "[transcoding::euc_jp_encode]") {
+TEST_CASE("euc_jp encode consteval two-byte and replacement", "[transcoding::euc_jp_encode]") {
     using beman::transcoding::tests::constify;
     constexpr auto encode = [](char32_t cp) consteval {
         std::array<char32_t, 1> cps{cp};
@@ -269,5 +253,5 @@ TEST_CASE("euc_jp encode consteval two-byte and three-byte", "[transcoding::euc_
         return out;
     };
     CHECK(constify(encode(U'\x4E00')) == std::array<char, 3>{'\xB0', '\xEC', 0});
-    CHECK(constify(encode(U'\x02D8')) == std::array<char, 3>{'\x8F', '\xA2', '\xAF'});
+    CHECK(constify(encode(U'\x02D8')) == std::array<char, 3>{'?', 0, 0});
 }

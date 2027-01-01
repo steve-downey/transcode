@@ -35,7 +35,7 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end);
 // ASCII (cp < 0x80) outputs 1 byte. U+00A5 maps to 0x5C; U+203E to 0x7E.
 // U+FF61-U+FF9F (half-width katakana) encode as 0x8E + 1 byte.
 // JIS X 0208 codepoints encode as 2 bytes (0xA1-0xFE range).
-// JIS X 0212 codepoints encode as 3 bytes (0x8F + 0xA1-0xFE + 0xA1-0xFE).
+// JIS X 0212 is used only for decoding.
 // Returns is_error=true if the codepoint is not representable in EUC-JP.
 constexpr encode_result euc_jp_encode_one(char32_t cp);
 
@@ -55,12 +55,19 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end) {
     if (lead < 0x80)
         return {static_cast<char32_t>(lead), {}, false};
 
+    // An ASCII byte can never be a trail. Leave it for the next call.
+    const auto read_trail = [&current] {
+        auto byte = static_cast<unsigned char>(*current);
+        if (byte >= 0x80)
+            ++current;
+        return byte;
+    };
+
     // SS2 prefix: half-width katakana
     if (lead == 0x8E) {
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto byte2 = static_cast<unsigned char>(*current);
-        ++current;
+        auto byte2 = read_trail();
         if (byte2 < 0xA1 || byte2 > 0xDF)
             return {{}, whatwg::error::invalid_byte, true};
         return {static_cast<char32_t>(0xFF61 + (byte2 - 0xA1)), {}, false};
@@ -70,14 +77,12 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end) {
     if (lead == 0x8F) {
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto b1 = static_cast<unsigned char>(*current);
-        ++current;
+        auto b1 = read_trail();
         if (b1 < 0xA1 || b1 > 0xFE)
             return {{}, whatwg::error::invalid_byte, true};
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto b2 = static_cast<unsigned char>(*current);
-        ++current;
+        auto b2 = read_trail();
         if (b2 < 0xA1 || b2 > 0xFE)
             return {{}, whatwg::error::invalid_byte, true};
         int      pointer = ((b1 - 0xA1) * 94) + (b2 - 0xA1);
@@ -91,8 +96,7 @@ constexpr euc_jp_decode_result euc_jp_decode_one(I& current, S end) {
     if (lead >= 0xA1 && lead <= 0xFE) {
         if (current == end)
             return {{}, whatwg::error::truncated_sequence, true};
-        auto trail = static_cast<unsigned char>(*current);
-        ++current;
+        auto trail = read_trail();
         if (trail < 0xA1 || trail > 0xFE)
             return {{}, whatwg::error::invalid_byte, true};
         int      pointer = ((lead - 0xA1) * 94) + (trail - 0xA1);
@@ -138,6 +142,9 @@ constexpr encode_result euc_jp_encode_one(char32_t cp) {
         return r;
     }
 
+    if (cp == 0x2212)
+        cp = 0xFF0D;
+
     // WHATWG: the index pointer for the code point in index jis0208.  Every
     // code point's first pointer there is below 8836, so the IBM extension
     // rows that only Shift_JIS can address never come up.
@@ -146,16 +153,6 @@ constexpr encode_result euc_jp_encode_one(char32_t cp) {
         r.bytes[0] = static_cast<unsigned char>((pointer / 94) + 0xA1);
         r.bytes[1] = static_cast<unsigned char>((pointer % 94) + 0xA1);
         r.count    = 2;
-        return r;
-    }
-
-    // Then index jis0212, as a three-byte sequence behind SS3.
-    if (int pointer = reverse_index_for<tables::euc_jp_jis0212>.find(cp); pointer >= 0) {
-        encode_result r{};
-        r.bytes[0] = 0x8F;
-        r.bytes[1] = static_cast<unsigned char>((pointer / 94) + 0xA1);
-        r.bytes[2] = static_cast<unsigned char>((pointer % 94) + 0xA1);
-        r.count    = 3;
         return r;
     }
 

@@ -829,3 +829,21 @@ def test_generated_tables_match_committed(tmp_path: Path) -> None:
     for name in generated_bins:
         expected = (committed_data / name).read_bytes()
         assert (out_dir / name).read_bytes() == expected, name
+
+
+def test_katakana_mapping(tmp_path: Path) -> None:
+    from generate_tables import generate_katakana
+
+    generate_katakana(Path("docs/whatwg"), tmp_path, run_clang_format=False)
+    header = (tmp_path / "iso_2022_jp_katakana.hpp").read_text()
+    assert "iso_2022_jp_katakana[63]" in header
+    assert "0x3002, 0x300C" in header
+    assert "0x309B, 0x309C" in header
+
+
+def test_katakana_rejects_missing_pointer(tmp_path: Path) -> None:
+    from generate_tables import generate_katakana
+
+    (tmp_path / "index-iso-2022-jp-katakana.txt").write_text("1 0x300C\n")
+    with pytest.raises(ValueError, match="consecutive"):
+        generate_katakana(tmp_path, tmp_path, run_clang_format=False)

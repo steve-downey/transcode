@@ -244,18 +244,20 @@ TEST_CASE("euc_jp decode truncated SS3: 0x8F only -> U+FFFD", "[transcoding::euc
     CHECK(result[0] == U'\xFFFD');
 }
 
-TEST_CASE("euc_jp decode SS3 invalid first trail: 0x8F 0x00 -> U+FFFD", "[transcoding::euc_jp]") {
+TEST_CASE("euc_jp decode SS3 invalid first trail: 0x8F 0x00 preserves NUL", "[transcoding::euc_jp]") {
     std::vector<char> bytes{'\x8F', '\x00'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::euc_jp>);
-    REQUIRE(!result.empty());
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\0');
 }
 
-TEST_CASE("euc_jp decode SS3 invalid second trail: 0x8F 0xA1 0x00 -> U+FFFD", "[transcoding::euc_jp]") {
+TEST_CASE("euc_jp decode SS3 invalid second trail: 0x8F 0xA1 0x00 preserves NUL", "[transcoding::euc_jp]") {
     std::vector<char> bytes{'\x8F', '\xA1', '\x00'};
     auto              result = collect(bytes | whatwg::decode<whatwg::encoding::euc_jp>);
-    REQUIRE(!result.empty());
+    REQUIRE(result.size() == 2);
     CHECK(result[0] == U'\xFFFD');
+    CHECK(result[1] == U'\0');
 }
 
 TEST_CASE("euc_jp decode SS3 unmapped JIS X 0212 pointer 0: 0x8F 0xA1 0xA1 -> U+FFFD", "[transcoding::euc_jp]") {

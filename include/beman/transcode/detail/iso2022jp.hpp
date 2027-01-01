@@ -13,6 +13,7 @@
 #include <beman/transcode/config.hpp>
 #include <beman/transcode/codec_result.hpp>
 #include <beman/transcode/detail/reverse_index.hpp>
+#include <beman/transcode/detail/tables/iso_2022_jp_katakana.hpp>
 #include <beman/transcode/detail/tables/shift_jis.hpp>
 #include <beman/transcode/whatwg/error.hpp>
 
@@ -233,7 +234,13 @@ constexpr encode_result iso2022jp_encode_one(iso2022jp_encode_state& st, char32_
         }
         return {{ascii_byte}, 1, false};
     }
+    // SO, SI and ESC cannot be emitted as literal data. Use the normal
+    // unmapped path below, including its reset for a non-ASCII state.
+    if (cp == 0x0E || cp == 0x0F || cp == 0x1B)
+        cp = 0xFFFD;
     if (cp < 0x80) {
+        if (st.state == 1 && cp != 0x5C && cp != 0x7E)
+            return {{static_cast<unsigned char>(cp)}, 1, false};
         const auto ascii_byte = static_cast<unsigned char>(cp);
         if (st.state != 0) {
             st.state = 0;
@@ -241,6 +248,11 @@ constexpr encode_result iso2022jp_encode_one(iso2022jp_encode_state& st, char32_
         }
         return {{ascii_byte}, 1, false};
     }
+    if (cp == 0x2212)
+        cp = 0xFF0D;
+    if (cp >= 0xFF61 && cp <= 0xFF9F)
+        cp = tables::iso_2022_jp_katakana[cp - 0xFF61];
+
     // WHATWG: the index pointer for the code point in index jis0208; every
     // code point's first pointer there fits the 94x94 plane.
     if (int pointer = reverse_index_for<tables::shift_jis>.find(cp); pointer >= 0) {

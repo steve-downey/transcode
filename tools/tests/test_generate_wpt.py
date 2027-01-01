@@ -582,3 +582,61 @@ def test_render_encoder_surrogates_vectors_hpp(tmp_path: Path) -> None:
     assert "#ifndef TESTS_BEMAN_TRANSCODE_WPT_ENCODER_SURROGATES_VECTORS_HPP" in content
     assert "WptEncoderSurrogatesVector" in content
     assert "wpt_encoder_surrogates_vectors" in content
+
+
+def test_legacy_import() -> None:
+    from wpt_legacy import decode_groups, encode_groups
+
+    dec = decode_groups()
+    gb = {row.data: row for row in dec["gb_ranges"]}
+    assert gb[bytes.fromhex("8431a437")].text == "\ufffd"
+    assert gb[bytes.fromhex("8431a437")].fatal is False
+    assert gb[bytes.fromhex("8431a530")].fatal is True
+    assert any(r.data == b"\xb01" and r.text == "\ufffd1" for r in dec["euc_jp"])
+    assert dec["sjis_single"][0].data == b"\x80"
+    enc = encode_groups()
+    assert [(r.text, r.data) for r in enc["euc_jp"]] == [
+        ("\u2212", b"\xa1\xdd"),
+        ("\u02d8", None),
+    ]
+
+
+def test_legacy_import_rejects_missing_assertion() -> None:
+    import pytest
+    from wpt_legacy import html_cases
+
+    with pytest.raises(ValueError):
+        html_cases(b"<span>\xb01</span>", "")
+
+
+def test_selected_groups(tmp_path: Path) -> None:
+    import re
+
+    from wpt_legacy import decode_groups, encode_groups, render_legacy
+
+    counts = {name: len(rows) for name, rows in decode_groups().items()}
+    assert counts == {
+        "gb_ranges": 27,
+        "gbk_index": 82,
+        "jis0212": 4,
+        "shift_jis_replacement": 1,
+        "shift_jis_sticky": 2,
+        "big5_replacement": 5,
+        "big5_sticky": 2,
+        "euc_kr_replacement": 3,
+        "euc_kr_sticky": 2,
+        "euc_jp": 11,
+        "euc_kr": 8,
+        "big5": 8,
+        "sjis_single": 1,
+    }
+    assert {name: len(rows) for name, rows in encode_groups().items()} == {
+        "euc_jp": 2,
+        "shift_jis": 2,
+        "iso_2022_jp": 64,
+        "iso_href": 12,
+    }
+    header = tmp_path / "test.hpp"
+    render_legacy(header)
+    ids = re.findall(r'"((?:decode|encode)/[^"]+)"', header.read_text())
+    assert len(set(ids)) == len(ids) == 236

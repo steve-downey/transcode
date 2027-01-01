@@ -398,13 +398,16 @@ TEST_CASE("whatwg::encoder: encoding in a constant expression", "[whatwg_encoder
     CHECK(sjis[3] == '\x5C');
     CHECK(sjis[4] == 'z');
 
-    // ISO-2022-JP: a, ESC $ B 24 22 (U+3042), ESC ( J 5C (U+00A5), ESC ( B z,
-    // and no trailing escape because the input ends in ASCII.
+    // ISO-2022-JP: a, ESC $ B 24 22 (U+3042), ESC ( J 5C (U+00A5), z, ESC ( B.
+    // The z stays in Roman mode until the final flush.
     constexpr auto jp = constify(encode_in_constant_expression<encoding::iso_2022_jp>());
     CHECK(jp[15] == 1 + 5 + 4 + 4);
     CHECK(jp[0] == 'a');
     CHECK(jp[1] == '\x1B');
-    CHECK(jp[13] == 'z');
+    CHECK(jp[10] == 'z');
+    CHECK(jp[11] == '\x1B');
+    CHECK(jp[12] == '(');
+    CHECK(jp[13] == 'B');
 
     constexpr auto trailing = constify([] {
         std::array<char, 16> out{};
