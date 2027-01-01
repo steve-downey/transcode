@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
+#include <beman/transcode/whatwg/decode_view.hpp>
 #include <tests/beman/transcode/wpt_legacy_vectors.hpp>
 #include <catch2/catch_all.hpp>
 #include <iterator>
@@ -28,4 +29,38 @@ TEST_CASE("WPT legacy multibyte fixture inventory", "[wpt::legacy]") {
     CHECK(wpt::decode_gb_ranges[1].fatal == false);
     CHECK(wpt::decode_gb_ranges[4].fatal == true);
     CHECK_FALSE(wpt::decode_sjis_single[0].fatal.has_value());
+}
+
+namespace web = beman::transcoding::whatwg;
+using web::encoding;
+
+namespace {
+template <encoding C>
+void check_decode(const wpt::LegacyDecode& row) {
+    INFO(row.id);
+    CAPTURE(row.input);
+    std::vector<char32_t> text;
+    for (auto cp : row.input | web::decode<C>)
+        text.push_back(cp);
+    CHECK(text == row.expected);
+
+    text.clear();
+    bool failed = false;
+    for (auto cp : row.input | web::decode_or_error<C>) {
+        failed |= !cp.has_value();
+        text.push_back(cp.value_or(U'\uFFFD'));
+    }
+    CHECK(text == row.expected);
+    if (row.fatal.has_value())
+        CHECK(failed == *row.fatal);
+}
+} // namespace
+
+TEST_CASE("WPT GB18030 and GBK version and ranges", "[wpt::legacy]") {
+    for (const auto& row : wpt::decode_gb_ranges) {
+        check_decode<encoding::gb18030>(row);
+        check_decode<encoding::gbk>(row);
+    }
+    for (const auto& row : wpt::decode_gbk_index)
+        check_decode<encoding::gbk>(row);
 }

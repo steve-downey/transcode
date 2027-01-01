@@ -13,6 +13,7 @@
 #if !BEMAN_TRANSCODE_USE_MODULES()
     #include <cstdint>
     #include <iterator>
+    #include <optional>
     #include <utility>
 
 #endif
@@ -73,11 +74,11 @@ constexpr encode_result gb18030_encode_one(char32_t cp);
 // ---------------------------------------------------------------------------
 
 // Binary search the ranges table to convert a linear 4-byte pointer to a codepoint.
-// Returns U+FFFD if the pointer falls in a gap between ranges or exceeds U+10FFFF.
+// Returns nullopt if the pointer falls in a gap between ranges or exceeds U+10FFFF.
 // WHATWG special cases: pointer 7457 → U+E7C7; gaps above pointer 39419.
-constexpr char32_t gb18030_ranges_decode(std::uint32_t pointer) {
+constexpr std::optional<char32_t> gb18030_ranges_decode(std::uint32_t pointer) {
     if ((pointer > 39419 && pointer < 189000) || pointer > 1237575)
-        return U'\xFFFD';
+        return std::nullopt;
     if (pointer == 7457)
         return static_cast<char32_t>(0xE7C7);
     const auto* table = tables::gb18030_ranges;
@@ -176,10 +177,10 @@ constexpr gb18030_decode_result gb18030_decode_one(I& current, S end) {
 
         std::uint32_t pointer =
             ((((lead - 0x81u) * 10u) + (second - 0x30u)) * 126u * 10u) + ((third - 0x81u) * 10u) + (fourth - 0x30u);
-        char32_t cp = gb18030_ranges_decode(pointer);
-        if (cp == U'\xFFFD')
+        const auto cp = gb18030_ranges_decode(pointer);
+        if (!cp)
             return {{}, whatwg::error::invalid_byte, true};
-        return {cp, {}, false};
+        return {*cp, {}, false};
     }
 
     // 2-byte GBK: trail byte 0x40–0xFE, not 0x7F.
