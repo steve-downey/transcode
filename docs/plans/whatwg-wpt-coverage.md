@@ -164,3 +164,33 @@ the source ID, label and bytes in Catch2 diagnostics.
 4. Run the GBK pointer controls for GBK using the generated expected code
    points. Record the number of cases per label. Keep independent expected
    results even when both decoders use the same helper.
+
+## Step 3. Recover ASCII in multibyte decoders
+
+Work on `wpt-03-ascii-recovery`. Add a shared Catch2 runner for the ASCII
+and HTML error groups. Compare every scalar and the final length. For
+reporting mode, check the positions of errors and surviving characters.
+Use the following order, making each row green before moving on.
+
+| Codec | Input in hex | Expected sequence in reporting mode |
+|---|---|---|
+| Shift_JIS | 81 3A 81 | invalid byte, U+003A, truncated sequence |
+| EUC-KR | 41 C7 41 | U+0041, invalid byte, U+0041 |
+| EUC-KR | 81 5B | invalid byte, U+005B |
+| EUC-KR and EUC-JP | B0 31 | invalid byte, U+0031 |
+| EUC-JP | 8F A2 20 A1 A1 | invalid byte, U+0020, U+3000 |
+| Big5 | AB 31 | invalid byte, U+0031 |
+
+Run replacement mode against the WPT text, including `81 3A` for
+Shift_JIS and EUC-KR. Exercise one single-pass byte range in addition to a
+vector. Use whole inputs for stateful cases. A fresh view has no Web API
+streaming session. Document omitted browser reset and chunk assertions.
+
+Check `detail/shift_jis.hpp`, `detail/euc_kr.hpp` and `detail/euc_jp.hpp`.
+Leave an ASCII trail available after a failed mapping, including a valid
+trail with a null index entry. Consume non-ASCII errors as specified by the
+fixtures. Never rewind an input iterator. Keep Big5 as a passing control.
+
+Update conflicting size-one assertions in the corresponding decode tests,
+including Shift_JIS 81 3F and 81 7F. Preserve their original first-error
+checks. Run the full selected groups and report counts by encoding.

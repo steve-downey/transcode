@@ -23,7 +23,7 @@ struct euc_kr_decode_result {
 
 // Decode one EUC-KR character from the range [current, end).
 // ASCII bytes (0x00-0x7F) pass through directly (1 byte consumed).
-// Lead 0x81-0xFE followed by trail 0x41-0xFE (excluding 0x7F) yields 2 bytes.
+// Lead 0x81-0xFE followed by trail 0x41-0xFE can form a two-byte character.
 // Advances current by the number of bytes consumed.
 template <std::input_iterator I, std::sentinel_for<I> S>
 constexpr euc_kr_decode_result euc_kr_decode_one(I& current, S end);
@@ -54,17 +54,14 @@ constexpr euc_kr_decode_result euc_kr_decode_one(I& current, S end) {
     if (current == end)
         return {{}, whatwg::error::truncated_sequence, true};
 
-    auto trail = static_cast<unsigned char>(*current);
-    ++current;
+    auto     trail = static_cast<unsigned char>(*current);
+    char32_t cp{};
+    if (trail >= 0x41 && trail <= 0xFE)
+        cp = tables::euc_kr[((lead - 0x81) * 190) + (trail - 0x41)];
 
-    // WHATWG: trail bytes run 0x41-0xFE without a gap; 0x7F is a trail byte
-    // too, one that index euc-kr leaves unmapped.
-    if (trail < 0x41 || trail > 0xFE)
-        return {{}, whatwg::error::invalid_byte, true};
-
-    int pointer = ((lead - 0x81) * 190) + (trail - 0x41);
-
-    char32_t cp = tables::euc_kr[pointer];
+    // Leave an ASCII byte for the next call if the pair has no mapping.
+    if (cp != 0 || trail >= 0x80)
+        ++current;
     if (cp == 0)
         return {{}, whatwg::error::invalid_byte, true};
     return {cp, {}, false};
