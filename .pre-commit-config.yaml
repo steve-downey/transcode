@@ -24,7 +24,7 @@ repos:
 
     # CMake linting and formatting
   - repo: https://github.com/BlankSpruce/gersemi-pre-commit
-    rev: 0.29.2
+    rev: 0.30.0
     hooks:
     - id: gersemi
       name: CMake linting
@@ -66,7 +66,7 @@ repos:
         exclude: ^papers/wording/
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
     - id: ruff
       args: [--fix]
