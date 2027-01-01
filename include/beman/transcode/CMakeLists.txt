@@ -67,6 +67,7 @@ set(BEMAN_TRANSCODE_HEADERS
     detail/tables/big5.hpp
     detail/tables/euc_jp_jis0212.hpp
     detail/tables/euc_kr.hpp
+    detail/tables/iso_2022_jp_katakana.hpp
     detail/tables/shift_jis.hpp
     detail/tables/gb18030_ranges.hpp
     detail/tables/gbk.hpp

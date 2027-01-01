@@ -136,3 +136,56 @@ TEST_CASE("WPT Shift_JIS and EUC-JP mappings", "[wpt::legacy]") {
     for (const auto& row : wpt::encode_euc_jp)
         check_encode<encoding::euc_jp>(row);
 }
+
+TEST_CASE("WPT ISO-2022-JP mappings and control errors", "[wpt::legacy]") {
+    for (const auto& row : wpt::encode_iso_2022_jp)
+        check_encode<encoding::iso_2022_jp>(row);
+    for (const auto& row : wpt::encode_iso_href) {
+        INFO(row.id);
+        auto first = std::ranges::find(row.expected, -1);
+        if (first == row.expected.end()) {
+            check_encode<encoding::iso_2022_jp>(row);
+            continue;
+        }
+        // WPT emits an HTML reference for each error. Our replacement
+        // policy returns to ASCII with the first '?' even in Roman mode.
+        auto                   replacement = row.expected;
+        const std::vector<int> reset{0x1B, 0x28, 0x42};
+        if (row.input.front() == 0x203E) {
+            REQUIRE(replacement.size() >= reset.size());
+            REQUIRE(std::equal(reset.rbegin(), reset.rend(), replacement.rbegin()));
+            replacement.resize(replacement.size() - reset.size());
+            replacement.insert(std::ranges::find(replacement, -1), reset.begin(), reset.end());
+        }
+        auto reported = replacement;
+        // Reporting yields just the error for that scalar, including when
+        // the reset would have been part of its replacement bytes.
+        if (auto pos = std::ranges::search(reported, reset); !pos.empty())
+            reported.erase(pos.begin(), pos.end());
+        std::ranges::replace(replacement, -1, static_cast<int>('?'));
+        std::vector<int> actual;
+        for (auto b : row.input | web::encode<encoding::iso_2022_jp>)
+            actual.push_back(static_cast<unsigned char>(b));
+        CHECK(actual == replacement);
+        actual.clear();
+        for (auto item : row.input | web::encode_or_error<encoding::iso_2022_jp>) {
+            if (!item)
+                CHECK(item.error() == web::error::unmapped_codepoint);
+            actual.push_back(item ? static_cast<unsigned char>(*item) : -1);
+        }
+        CHECK(actual == reported);
+    }
+}
+
+TEST_CASE("WPT ISO-2022-JP Katakana flush returns to ASCII once", "[wpt::legacy]") {
+    web::encoder<encoding::iso_2022_jp> encoder;
+    auto                                result = encoder.encode_one(U'\uFF61');
+    CHECK_FALSE(result.is_error);
+    const auto reset = encoder.flush();
+    REQUIRE(reset.has_value());
+    REQUIRE(reset->count == 3);
+    CHECK(reset->bytes[0] == 0x1B);
+    CHECK(reset->bytes[1] == 0x28);
+    CHECK(reset->bytes[2] == 0x42);
+    CHECK_FALSE(encoder.flush().has_value());
+}
